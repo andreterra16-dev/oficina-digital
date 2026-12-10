@@ -10,6 +10,7 @@ import { logoMark } from './logo-mark';
 import { whatsAppLink } from './whatsapp';
 import { TRANSLATIONS } from '../data/translations';
 import type { LinhaItem } from '../oficina/linha';
+import { pranchetaLabels } from '../data/prancheta';
 import type {
   ComponentProps,
   ComponentState,
@@ -100,6 +101,8 @@ interface RenderVals {
   featuredProjects: readonly FeaturedView[];
   /** Every project as JSON, for the 3D production line (<linha-producao items>). */
   lineItems: string;
+  /** The about section's drawing sheet labels, as JSON (<prancheta-trajetoria labels>). */
+  pranchetaLabels: string;
   activeProject: EnrichedProject | null;
   openProject: (ev: ReactMouseEvent) => void;
   closeProject: () => void;
@@ -586,6 +589,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       projects: PROJECTS.filter((p) => !FEATURED[p.id]).map((p) => this.enrichProject(p, lang)),
       featuredProjects: this.featuredViews(lang),
       lineItems: LINE_ITEMS,
+      pranchetaLabels: JSON.stringify(pranchetaLabels(lang)),
       activeProject: activeProjectSource ? this.enrichProject(activeProjectSource, lang) : null,
       openProject: this.openProject,
       closeProject: this.closeProject,

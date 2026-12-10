@@ -1,6 +1,8 @@
 # A Oficina (cena 3D)
 
-Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura, a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA, o **painel de ferramentas** da Bancada de IA (veja [Painel de ferramentas](#painel-de-ferramentas-bancada-de-ia)) e a **linha de produção** dos Projetos (veja [Linha de produção](#linha-de-produção-projetos)).
+Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura, a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA, o **painel de ferramentas** da Bancada de IA (veja [Painel de ferramentas](#painel-de-ferramentas-bancada-de-ia)) a **linha de produção** dos Projetos (veja [Linha de produção](#linha-de-produção-projetos)), a **prancheta** do Sobre e o **fim do expediente** no Contato (veja [Prancheta e fim do expediente](#prancheta-sobre-e-fim-do-expediente-contato)).
+
+**Tema na iluminação:** Warm Forge ilumina tudo com luz de forja, quente, e Cold Steel com luz fria de aço azulado. A troca é ao vivo, com transição de 0,8 s, nas três cenas: a oficina (GSAP, em `stage.ts`), o painel e a esteira (`ColorFade`, em `src/oficina/fade.ts`), que acompanham cor da luz, do ambiente, do quadro e da cor de destaque.
 
 Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface), com a luz "assada" numa textura; a chapa, o laser e as faíscas são montados em **Three.js**; uma timeline do **GSAP** coreografa tudo e a rolagem só define o ponto dessa timeline; o **Lenis** suaviza a rolagem. Sem WebGL, com "reduzir movimento" ou em modo leitura, a página é a de sempre e `#corte` vira uma seção estática com os quatro passos.
 
@@ -26,6 +28,9 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | `src/components/linha-producao.ts` | O elemento `<linha-producao>` (~2 KB gzip, carregado sempre): repassa a lista de projetos e o avanço da rolagem. |
 | `src/components/linha-stage.ts` | Ponto de entrada do módulo sob demanda `components/linha-stage.js`. |
 | `src/oficina/linha.ts` | A cena da esteira: correia, portal, peças com blueprint e sólido, capas impressas. |
+| `src/components/prancheta-trajetoria.ts` | A folha de desenho técnico do Sobre (SVG, sem WebGL), desenhada pela rolagem; textos em `src/data/prancheta.ts`. |
+| `src/components/fim-expediente.ts` | Mede a chegada ao Contato e escreve `--expediente` no `<html>`; o CSS faz a luz. |
+| `src/oficina/fade.ts` | Transição de cores na troca de tema, para o painel e a esteira. |
 | `src/oficina/lazy-stage.ts` | Ciclo de vida comum das cenas dentro do fluxo da página (painel e esteira): nível, carga por proximidade, render só visível, troca de elemento, modo leitura, clique virando evento. |
 
 ## A sequência (`#corte`, 0 → 1 da rolagem)
@@ -109,6 +114,18 @@ Antes dos projetos principais, uma esteira leva os seis projetos como peças de 
 
 Estado em `<html data-linha>`, com as mesmas regras do painel.
 
+## Prancheta (Sobre) e fim do expediente (Contato)
+
+**Prancheta.** Abaixo do texto do Sobre, uma folha de desenho técnico conta a trajetória engenharia → software e se desenha conforme a rolagem: a peça A (um suporte em Z, de corte e dobra, com cotas e linhas de dobra) segue por uma linha de centro até a peça B (uma janela de software). Balões numerados apontam para as duas, e a **lista de materiais** ao lado é a própria trajetória, uma linha por balão: projetos mecânicos, elétricos e civis; PCP de corte e dobra; laudos e relatórios técnicos; dev web na Salomão Santos; IA aplicada. O carimbo fecha a folha.
+
+- É SVG puro, sem WebGL: aparece para todo mundo. Cada traço tem `pathLength="1"` e é "desenhado" pelo `stroke-dashoffset`; textos entram por opacidade, cada um na sua janela do progresso.
+- Com "reduzir movimento" ou no modo leitura, a folha já aparece completa.
+- Dois layouts escolhidos pela largura do próprio elemento: lado a lado (≥ 720 px) ou empilhado no celular. Uma linha longa da lista diminui a fonte para caber na coluna.
+- As cores vêm do tema: no Cold Steel a folha vira um blueprint azul.
+- Decorativa (`aria-hidden`): o texto acima diz o mesmo em palavras.
+
+**Fim do expediente.** Quando o Contato sobe na tela, o expediente da oficina termina: as luzes da seção baixam para um tom quente, uma luminária pendente desce e acende sobre o personagem (que já acena), e aparece "18:00 · fim do expediente". `<fim-expediente>` só mede a rolagem e escreve `--expediente` (0 → 1) no `<html>`; o CSS (`#contato-luz`, `#contato-lampada`, `#contato-expediente`) faz o resto. No modo leitura fica em 0.
+
 ## Orçamento (transferência, gzip)
 
 | Item | Tamanho |
@@ -124,6 +141,7 @@ Estado em `<html data-linha>`, com as mesmas regras do painel.
 | `linha-producao.js` (todos os visitantes) | ~2 KB |
 | `linha-stage.js` | ~4 KB |
 | `linha.glb` (esteira e portal, ~7,5 mil triângulos) | ~61 KB |
+| `prancheta-trajetoria.js` + `fim-expediente.js` (todos os visitantes) | ~4 KB |
 
 Otimizações: tudo carrega depois do conteúdo e só para quem vai ver; Three.js num só chunk (`components/chunks/`, nome com hash); quadro pulado quando nada mudou (rolagem parada, sem faíscas no ar); render parado fora de `#corte` e com a aba oculta; teto de pixels por nível; `dispose` completo ao desligar.
 
