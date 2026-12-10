@@ -20,48 +20,14 @@
 //     for the attributes, into the snapshot's own <style>.
 // Scripts and comments are dropped.
 //
-// Needs a browser: Edge locally (PRERENDER_CHANNEL, default "msedge"); the CI
-// sets PRERENDER_CHANNEL= and installs Playwright's Chromium. The hosting
-// build doesn't run this: the snapshot is committed.
-import { createServer, type Server } from 'node:http';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+// Needs a browser (scripts/browser.ts). The hosting build doesn't run this:
+// the snapshot is committed, and the CI checks it is current.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
+import { launch, root, serve } from './browser';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, '..');
 export const SNAPSHOT = path.join(root, 'prerender', 'pt.html');
-
-const TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary',
-  '.ico': 'image/x-icon', '.woff2': 'font/woff2',
-};
-
-/** A static server over the repository, on a free port. */
-export async function serve(): Promise<{ server: Server; url: string }> {
-  const server = createServer((req, res) => {
-    void (async () => {
-      try {
-        let p = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
-        if (p.endsWith('/')) p += 'index.html';
-        const file = path.join(root, p);
-        if (!file.startsWith(root)) throw new Error('outside');
-        await stat(file);
-        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' });
-        res.end(await readFile(file));
-      } catch {
-        res.writeHead(404);
-        res.end('not found');
-      }
-    })();
-  });
-  await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
-  const addr = server.address();
-  const port = typeof addr === 'object' && addr ? addr.port : 0;
-  return { server, url: `http://127.0.0.1:${port}/` };
-}
 
 /** Runs in the page: the inert snapshot of #dc-root and its CSS. */
 function serialize(): { html: string; css: string } {
@@ -147,8 +113,7 @@ function serialize(): { html: string; css: string } {
 
 /** Renders the page and returns the snapshot file's content. */
 export async function render(url: string): Promise<string> {
-  const channel = process.env['PRERENDER_CHANNEL'] ?? 'msedge';
-  const browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+  const browser = await launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();

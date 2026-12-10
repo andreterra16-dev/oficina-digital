@@ -11,6 +11,7 @@
     "prerender": "tsx scripts/prerender.ts && npm run build",
     "prerender:check": "tsx scripts/prerender.ts --check",
     "og-card": "tsx scripts/og-card.ts",
+    "test": "tsx --test tests/site.test.ts",
     "assets:oficina": "tsx scripts/blender/run.ts oficina",
     "assets:ferramentas": "tsx scripts/blender/run.ts ferramentas",
     "assets:linha": "tsx scripts/blender/run.ts linha"
@@ -19,6 +20,7 @@
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
     "@types/three": "^0.187.0",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2",
     "tsx": "^4.19.2",

@@ -1,0 +1,48 @@
+# On every pull request and on main: the source type-checks and builds, the
+# committed build output and pre-rendered snapshot match the source, and the
+# page passes its browser tests (rendering, Kanban, lazy 3D, axe).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Playwright's own Chromium instead of Edge (scripts/browser.ts).
+      BROWSER_CHANNEL: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium
+
+      - name: Type-check and build
+        run: npm run verify
+
+      - name: Build output is committed
+        run: git diff --exit-code
+
+      - name: Browser tests
+        run: npm test
+
+      - name: Pre-rendered snapshot is current
+        run: npm run prerender:check

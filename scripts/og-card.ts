@@ -2,18 +2,14 @@
 // assets/og-card.jpg, 1200×630 — the top of the page itself, in Portuguese and
 // the default theme, captured in a headless browser (same setup as
 // scripts/prerender.ts). Re-run it when the hero changes.
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
-import { serve } from './prerender';
+import { launch, root, serve } from './browser';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'assets', 'og-card.jpg');
 
 async function main(): Promise<void> {
   const { server, url } = await serve();
-  const channel = process.env['PRERENDER_CHANNEL'] ?? 'msedge';
-  const browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+  const browser = await launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     await page.addInitScript(() => {
