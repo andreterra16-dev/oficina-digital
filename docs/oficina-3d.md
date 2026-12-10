@@ -1,6 +1,6 @@
 # A Oficina (cena 3D)
 
-Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura e a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA.
+Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura, a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA, e o **painel de ferramentas** da Bancada de IA (veja [Painel de ferramentas](#painel-de-ferramentas-bancada-de-ia)).
 
 Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface), com a luz "assada" numa textura; a chapa, o laser e as faíscas são montados em **Three.js**; uma timeline do **GSAP** coreografa tudo e a rolagem só define o ponto dessa timeline; o **Lenis** suaviza a rolagem. Sem WebGL, com "reduzir movimento" ou em modo leitura, a página é a de sempre e `#corte` vira uma seção estática com os quatro passos.
 
@@ -9,7 +9,8 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | Arquivo | Papel |
 | --- | --- |
 | `scripts/blender/oficina.py` | Modela a oficina, faz o bake da luz e exporta `assets/3d/oficina/` (GLB, light map, manifesto). |
-| `scripts/blender/run.ts` | `npm run assets:oficina`: acha o Blender e roda o script acima. |
+| `scripts/blender/ferramentas.py` | Modela as 14 ferramentas do painel e exporta `assets/3d/oficina/ferramentas.glb`. |
+| `scripts/blender/run.ts` | `npm run assets:oficina` / `assets:ferramentas`: acha o Blender e roda o script pedido. |
 | `src/components/oficina-scene.ts` | O elemento `<oficina-scene>` (~8 KB gzip, carregado sempre): decide o nível de qualidade, liga o Lenis, mede a rolagem, controla as legendas e só então importa o renderizador. |
 | `src/components/oficina-stage.ts` | Ponto de entrada do módulo sob demanda `components/oficina-stage.js`. |
 | `src/oficina/stage.ts` | Renderer, câmera, timeline do GSAP, sequência de acender as luzes, pós-processamento. |
@@ -17,7 +18,10 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | `src/oficina/sheet.ts` | A chapa: sucata, painéis articulados, costura do corte, cabeçote do laser, faíscas. |
 | `src/oficina/screen.ts` | O terminal desenhado na tela do monitor (canvas). |
 | `src/oficina/quality.ts` | Níveis `off` / `low` / `high`. |
-| `src/oficina/palette.ts` | Lê as cores do tema direto das variáveis CSS da página. |
+| `src/oficina/palette.ts` | Lê as cores do tema (e dos três ramos) direto das variáveis CSS da página. |
+| `src/components/painel-ferramentas.ts` | O elemento `<painel-ferramentas>` (~2 KB gzip, carregado sempre): nível de qualidade, carga por proximidade, ponteiro e clique. |
+| `src/components/ferramentas-stage.ts` | Ponto de entrada do módulo sob demanda `components/ferramentas-stage.js`. |
+| `src/oficina/ferramentas.ts` | A cena do painel: chapa perfurada, ganchos, etiquetas, fitas dos ramos, animação das ferramentas. |
 
 ## A sequência (`#corte`, 0 → 1 da rolagem)
 
@@ -65,6 +69,29 @@ Para testar um nível: `?oficina=off|low|high` na URL.
 
 Qualquer falha (módulo, WebGL, contexto perdido) remove as duas classes e volta à página original.
 
+## Painel de ferramentas (Bancada de IA)
+
+Acima do terminal da Bancada de IA, cada comando é uma ferramenta pendurada numa chapa perfurada, agrupada por ramo sob uma fita na cor do ramo. O terminal continua sendo a interface; o painel é um espelho dele, nos dois sentidos:
+
+- a peça selecionada no terminal (clique ou digitação) sai do gancho, vem para a frente e gira, com um brilho na cor do ramo; clicar de novo no mesmo comando repete o movimento (atributo `nonce`);
+- um comando de ramo (`ia`, `web`, `dados`) acende a fita daquele ramo e faz as ferramentas dele balançarem;
+- clicar numa ferramenta dispara o evento `oficina-skill` (`detail.id`), que a lógica da página trata exatamente como o clique no comando;
+- passar o mouse dá um leve empurrão na ferramenta (pêndulo) e a câmera se inclina com o ponteiro.
+
+| Peça | Ferramenta | Peça | Ferramenta |
+| --- | --- | --- | --- |
+| `llm` | furadeira | `ts` | nível de bolha |
+| `rag` | lupa | `ux` | pincel |
+| `agent` | chave inglesa | `sql` | alicate |
+| `auto` | catraca | `pg` | martelo |
+| `eval` | paquímetro | `docker` | contêiner corrugado |
+| `react` | trilho de soquetes | `dash` | manômetro |
+| `next` | esquadro | `node` | chave estrela |
+
+O layout escolhe 1, 2 ou 3 fileiras conforme o formato da área (no celular, uma fileira por ramo), com o espaço de cada ferramenta medido do próprio modelo. A iluminação é em tempo real (as peças se movem): uma luz principal com sombra sobre a chapa, ambiente e reflexos do `RoomEnvironment`. O clique usa caixas fixas na posição de repouso, para que uma ferramenta balançando (ou fina) não fuja do cursor.
+
+Estado em `<html data-painel="off|pending|live">` (no `<html>` porque o runtime da página descarta atributos que um elemento põe em si mesmo): `pending` já reserva o espaço e o módulo só é baixado quando o painel chega a uma tela de distância; desenha só enquanto visível. Nível `off` ou modo leitura: o painel some e fica só o terminal.
+
 ## Orçamento (transferência, gzip)
 
 | Item | Tamanho |
@@ -74,6 +101,9 @@ Qualquer falha (módulo, WebGL, contexto perdido) remove as duas classes e volta
 | Three.js (chunk compartilhado com o personagem) | ~153 KB, dos quais ~18 KB novos |
 | `oficina.glb` (~4,7 mil triângulos, sem normais) | ~70–174 KB |
 | `oficina-light.webp` (1024², sem perdas) | ~640 KB |
+| `painel-ferramentas.js` (todos os visitantes) | ~2 KB |
+| `ferramentas-stage.js` + chunk do `GLTFLoader` (compartilhado) | ~4 KB + ~15 KB |
+| `ferramentas.glb` (14 ferramentas, ~9,3 mil triângulos) | ~71 KB |
 
 Otimizações: tudo carrega depois do conteúdo e só para quem vai ver; Three.js num só chunk (`components/chunks/`, nome com hash); quadro pulado quando nada mudou (rolagem parada, sem faíscas no ar); render parado fora de `#corte` e com a aba oculta; teto de pixels por nível; `dispose` completo ao desligar.
 
@@ -83,6 +113,8 @@ Otimizações: tudo carrega depois do conteúdo e só para quem vai ver; Three.j
 npm run assets:oficina                       # 1024 px, 256 amostras (~4 min numa GPU)
 npm run assets:oficina -- --size 512 --samples 32 --keep-blend   # prévia rápida + .blend para abrir no Blender
 ```
+
+As ferramentas do painel: `npm run assets:ferramentas` (sem bake, alguns segundos). Cada uma é um objeto `tool_<id>` com a origem no ponto do gancho; o material `HANDLE` é recolorido na cor do ramo em tempo real.
 
 Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quando disponível. Se a posição da bancada ou das luminárias mudar, o manifesto (`oficina.json`) acompanha, e a cena lê dele.
 
@@ -95,3 +127,4 @@ Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quan
 | Sala estourada (branca) | Exposição | `EXPOSURE` em `src/oficina/stage.ts` |
 | Manchas ou bandas na luz | Precisão do light map | Mais amostras no bake, ou `soften()` mais forte em `oficina.py` |
 | Nada aparece | Nível `off` (veja a tabela) ou WebGL 2 indisponível | `?oficina=high` para forçar; console mostra `[oficina]` em caso de falha |
+| Painel de ferramentas não aparece | `<html data-painel="off">` (mesmos critérios de nível) | `?oficina=high`; console mostra `[painel-ferramentas]` em caso de falha |

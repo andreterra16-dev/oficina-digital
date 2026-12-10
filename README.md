@@ -133,7 +133,7 @@ Detalhes de problema, resultado, desafios técnicos e estratégia de cada projet
 Duas partes da página são interativas de verdade, e valem o clique:
 
 - **A Oficina (corte e dobra)** · atrás da abertura existe uma oficina em 3D, que acende as luminárias uma a uma quando a página carrega. Ao rolar, a câmera desce até a bancada: um laser recorta uma chapa de aço (com faíscas que só saem enquanto você rola), a sucata sai e a peça é dobrada, dobra a dobra, até virar o monitor que abre a Bancada de IA. É a minha trajetória, do PCP de corte e dobra ao software, contada em uma rolagem. A cena acompanha o tema, tem três níveis de qualidade e um botão **3D** no cabeçalho que a desliga (modo leitura). Detalhes em [docs/oficina-3d.md](docs/oficina-3d.md).
-- **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome).
+- **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome). Acima do terminal, um painel de ferramentas em 3D mostra cada peça como uma ferramenta pendurada (a furadeira é LLM, o martelo é PostgreSQL…): a peça escolhida sai do gancho e gira, e clicar numa ferramenta escolhe a peça no terminal.
 - **GitHub flow para a era dos agentes** · uma animação que constrói, passo a passo, o caminho de uma mudança até a `main`, com os comandos reais de cada etapa: worktree isolado por tarefa, checkpoints reescritos em commits, revisão por risco, verificação antes do olho humano, squash e uma rede de segurança (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer passo.
 - **Projetos em destaque** · Salomão Select e o portal da Salomão Santos têm painéis próprios, com captura real do site no ar, o que cada um entrega e os números de engenharia (modelos de dados, migrações, rotas, ADRs, testes, releases) subindo quando entram na tela. Todos os números foram contados nos repositórios, e a página informa a data da contagem.
 - **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL, fica a imagem estática de sempre.
@@ -188,16 +188,18 @@ src/
                ilustração que se monta em pixels (pixel-sprite), a animação do
                GitHub flow (git-flow), o personagem em 3D (character-3d + three-stage)
                os objetos flutuantes (zdog-orbit), o contador dos painéis de projeto (count-up)
-               e a oficina em 3D (oficina-scene + oficina-stage)
-  oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline
+               a oficina em 3D (oficina-scene + oficina-stage) e o painel de
+               ferramentas da Bancada de IA (painel-ferramentas + ferramentas-stage)
+  oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline;
+               e o painel de ferramentas
 scripts/       compila src/ → arquivos publicados; scripts/depth gera os mapas de profundidade
-               e a camada do braço que acena; scripts/blender gera a oficina
+               e a camada do braço que acena; scripts/blender gera a oficina e as ferramentas
 docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)
 assets/        imagens do site; assets/depth tem os mapas de profundidade do personagem;
-               assets/3d/oficina tem a oficina (GLB, light map e manifesto)
+               assets/3d/oficina tem a oficina (GLB, light map e manifesto) e as ferramentas
 ```
 
-Para regerar a oficina (requer Blender, não faz parte do build): `npm run assets:oficina`.
+Para regerar a oficina e as ferramentas (requer Blender, não faz parte do build): `npm run assets:oficina` e `npm run assets:ferramentas`.
 
 **Ilustrações em pixel (`pixel-sprite`).** Cada peça da Bancada de IA tem um sprite 24×24
 desenhado em código (`src/data/pixel-sprites.ts`) com uma "caneta" mínima: retângulos, linhas,
