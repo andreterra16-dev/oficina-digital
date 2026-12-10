@@ -1,6 +1,6 @@
 /// <reference path="../types/dc-runtime.d.ts" />
 import { BRANCH } from '../data/branch';
-import { PROJECT_GROUPS, PROJECTS, STATS_COUNTED_ON } from '../data/projects';
+import { PROJECTS, STATS_COUNTED_ON } from '../data/projects';
 import { SKILLS } from '../data/skills';
 import { updateFavicon } from './favicon';
 import { logoMark } from './logo-mark';
@@ -12,7 +12,7 @@ import type {
   ComponentProps,
   ComponentState,
   Project,
-  ProjectGroupView,
+  ProjectMapView,
   ProjectNodeView,
   ProjectPanelView,
   SelectionView,
@@ -102,8 +102,8 @@ interface RenderVals {
   logoMarkHeader: ReactElement;
   logoMarkFooter: ReactElement;
   logoMarkStamp: ReactElement;
-  /** The project map: one frame per client, with its project nodes. */
-  projectGroups: readonly ProjectGroupView[];
+  /** The project map: the project in evidence and the nodes around it. */
+  projectMap: ProjectMapView;
   /** Every project's detail panel (only the open one shows). */
   projectPanels: readonly ProjectPanelView[];
   /** `data-open` of Salomão Select's case, inside: shown under its panel. */
@@ -187,12 +187,17 @@ function asciiLevelBar(lvl: number): string {
   return '█'.repeat(filled) + '░'.repeat(10 - filled);
 }
 
-/** A cover as a CSS background: an `<img src>` inside the raw template would
- *  be fetched with its literal `{{ … }}` text as the URL before the runtime
- *  renders, and a background on an element that isn't shown is not. */
-function coverStyle(p: Project): string {
-  return 'background:url(' + p.cover + ') top center / cover no-repeat var(--color-bg-base)';
+/** A project's inline custom properties: its color, and its cover as
+ *  `--cover`. The cover is a CSS background, not an `<img src>` (inside the
+ *  raw template that would be fetched with its literal `{{ … }}` text), and
+ *  the page's CSS paints it only once the visitor gets near the projects
+ *  (`<html data-projetos-near>`), so it never competes with the top of the page. */
+function projectStyle(p: Project): string {
+  return '--pc:' + p.color + ';--pc-rgb:' + p.colorRgb + ';--cover:url(' + p.cover + ')';
 }
+
+/** Distance, in screens, from the projects section at which its covers load. */
+const PROJECTS_NEAR_SCREENS = 1.5;
 
 class Component extends DCLogic<ComponentProps, ComponentState> {
   override state: ComponentState = {
@@ -227,6 +232,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   private _scroll: (() => void) | null = null;
   private _toolPick: ((ev: Event) => void) | null = null;
   private _hashChange: (() => void) | null = null;
+  private _nearProjects: (() => void) | null = null;
 
   constructor(props: ComponentProps) {
     super(props);
@@ -294,6 +300,16 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     };
     window.addEventListener('hashchange', this._hashChange);
     if (projectFromHash()) this._showPanel(this.state.project, 'start');
+    // The project covers load once the visitor gets near the section.
+    this._nearProjects = (): void => {
+      const el = document.getElementById('projetos');
+      if (!el || el.getBoundingClientRect().top > window.innerHeight * (1 + PROJECTS_NEAR_SCREENS)) return;
+      document.documentElement.setAttribute('data-projetos-near', '');
+      if (this._nearProjects) window.removeEventListener('scroll', this._nearProjects);
+      this._nearProjects = null;
+    };
+    window.addEventListener('scroll', this._nearProjects, { passive: true });
+    setTimeout(() => this._nearProjects?.(), 0);
   }
 
   // DCLogic's componentDidUpdate only forwards prevProps, not prevState
@@ -329,6 +345,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     if (this._scroll) window.removeEventListener('scroll', this._scroll);
     if (this._toolPick) document.removeEventListener('oficina-skill', this._toolPick);
     if (this._hashChange) window.removeEventListener('hashchange', this._hashChange);
+    if (this._nearProjects) window.removeEventListener('scroll', this._nearProjects);
   }
 
   toggleLang = (): void => {
@@ -428,39 +445,41 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     this._showPanel(id, 'if-needed');
   };
 
-  /** The project map: each client's frame with its nodes, in reading order. */
-  private projectGroups(lang: 'pt' | 'en'): ProjectGroupView[] {
-    return PROJECT_GROUPS.map((g) => ({
-      id: g.id,
-      label: g.label[lang],
-      note: g.note[lang],
-      nodes: PROJECTS.filter((p) => p.group === g.id).map((p): ProjectNodeView => ({
-        id: p.id,
-        order: p.order,
-        title: p.title,
-        subtitle: p.subtitle[lang],
-        cover: p.cover,
-        highlight: !!p.highlight,
-        expanded: p.id === this.state.project ? 'true' : 'false',
-        style: '--pc:' + p.color + ';--pc-rgb:' + p.colorRgb,
-        coverStyle: coverStyle(p),
-      })),
-    }));
+  /** A project's node on the map, localized; `index` places it in the
+   *  staggered entrance. */
+  private projectNode(p: Project, lang: 'pt' | 'en', index: number): ProjectNodeView {
+    return {
+      id: p.id,
+      order: p.order,
+      kind: p.kind[lang],
+      title: p.title,
+      subtitle: p.subtitle[lang],
+      stack: p.stack.slice(0, 4),
+      expanded: p.id === this.state.project ? 'true' : 'false',
+      style: projectStyle(p) + ';--i:' + index,
+    };
+  }
+
+  /** The project map: the project in evidence as the hub, the others around it. */
+  private projectMap(lang: 'pt' | 'en'): ProjectMapView {
+    const hub = PROJECTS.find((p) => p.highlight) ?? PROJECTS[0];
+    return {
+      hub: this.projectNode(hub, lang, 0),
+      nodes: PROJECTS.filter((p) => p !== hub).map((p, i) => this.projectNode(p, lang, i + 1)),
+    };
   }
 
   /** Every project's detail panel, localized; `open` marks the one to show. */
   private projectPanels(lang: 'pt' | 'en'): ProjectPanelView[] {
     return PROJECTS.map((p) => {
-      const group = PROJECT_GROUPS.find((g) => g.id === p.group);
       const stats = (p.stats ?? []).map((st) => ({ value: String(st.value), label: st.label[lang] }));
       return {
         id: p.id,
         order: p.order,
-        groupLabel: group ? group.label[lang] : '',
+        kind: p.kind[lang],
         title: p.title,
         subtitle: p.subtitle[lang],
-        style: '--pc:' + p.color + ';--pc-rgb:' + p.colorRgb,
-        coverStyle: coverStyle(p),
+        style: projectStyle(p),
         coverAlt: p.coverAlt[lang],
         context: p.context[lang],
         did: p.did[lang],
@@ -552,7 +571,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       logoMarkHeader: logoMark(36, true, this.state.theme),
       logoMarkFooter: logoMark(26, false, this.state.theme),
       logoMarkStamp: logoMark(30, false, this.state.theme),
-      projectGroups: this.projectGroups(lang),
+      projectMap: this.projectMap(lang),
       projectPanels: this.projectPanels(lang),
       selectOpen: this.state.project === 'select' ? 'true' : 'false',
       statsNote: (t['projectNumbersNote'] ?? '') + ' ' + STATS_COUNTED_ON[lang] + '.',
