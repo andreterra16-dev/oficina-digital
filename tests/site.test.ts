@@ -1,8 +1,9 @@
 // `npm test`: the page in a real headless browser (scripts/browser.ts).
 // What a visitor depends on: the page renders in both languages without
 // errors, the pre-rendered snapshot is real content, the Kanban works from the
-// keyboard, the 3D stays away from those who don't get it, and axe finds no
-// WCAG 2.1 A/AA violation.
+// keyboard, the project map opens one project at a time (by mouse, keyboard
+// or a shared link), the 3D stays away from those who don't get it, and axe
+// finds no WCAG 2.1 A/AA violation.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -115,6 +116,54 @@ describe('previews and search', () => {
   });
 });
 
+describe('the project map', () => {
+  /** Ids of the panels a visitor can see. */
+  const shown = (page: Page): Promise<string[]> =>
+    page.$$eval('#projeto-paineis .pp', (els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.id));
+
+  test('shows each project once, with Salomão Select open and its case under it', async () => {
+    const { page, errors } = await open();
+    assert.equal(await page.locator('#mapa .pm-node').count(), 6);
+    const titles = await page.$$eval('#projetos h3', (els) => els.map((e) => e.textContent?.trim() ?? ''));
+    assert.equal(new Set(titles).size, titles.length, `a title repeats: ${titles.join(' | ')}`);
+    assert.deepEqual(await shown(page), ['projeto-select']);
+    assert.equal(await page.locator('[data-project="select"]').getAttribute('aria-expanded'), 'true');
+    assert.ok(await page.locator('#select-caso').isVisible());
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  });
+
+  test('opens another project from the keyboard, and closes the Select case', async () => {
+    const { page, errors } = await open();
+    await page.locator('[data-project="hiring"]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    assert.deepEqual(await shown(page), ['projeto-hiring']);
+    assert.equal(await page.locator('[data-project="hiring"]').getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('[data-project="select"]').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.evaluate(() => location.hash), '#projeto-hiring');
+    assert.equal(await page.locator('#select-caso').isVisible(), false);
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  });
+
+  test('a shared link opens its project', async () => {
+    const { page, errors } = await open({}, '?oficina=off#projeto-frutos-lp');
+    assert.deepEqual(await shown(page), ['projeto-frutos-lp']);
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  });
+
+  test('without JavaScript every project is readable', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(url, { waitUntil: 'load' });
+    const visible = await page.$$eval('#pre .pp', (els) => els.filter((e) => getComputedStyle(e).display !== 'none').length);
+    assert.equal(visible, 6);
+    await ctx.close();
+  });
+});
+
 describe('the Kanban (keyboard)', () => {
   test('refuses a move against the rules and accepts one that fits', async () => {
     const { page, errors } = await open();
@@ -149,7 +198,7 @@ describe('the Kanban (keyboard)', () => {
 });
 
 describe('the 3D only for those who get it', () => {
-  const WEBGL = /(oficina-stage|ferramentas-stage|linha-stage|triagem-stage|three-stage)\.js|\.glb$/;
+  const WEBGL = /(oficina-stage|ferramentas-stage|triagem-stage|three-stage)\.js|\.glb$/;
 
   test('reading mode downloads no 3D', async () => {
     const { page, requests } = await open({ reading: 'on' }, '?oficina=high');

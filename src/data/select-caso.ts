@@ -478,7 +478,7 @@ export function kanbanLabels(lang: 'pt' | 'en'): KanbanLabels {
 // ---------------------------------------------------------------- page copy
 
 export const CASE_TEXT = {
-  label: { pt: 'Salomão Select · o caso por dentro', en: 'Salomão Select · inside the case' },
+  label: { pt: 'Por dentro do Salomão Select', en: 'Inside Salomão Select' },
   title: {
     pt: 'Onde a IA entra, como a triagem lê o banco inteiro, cinco decisões e o Kanban',
     en: 'Where AI comes in, how screening reads the whole pool, five decisions and the Kanban',

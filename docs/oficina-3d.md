@@ -1,8 +1,8 @@
 # A Oficina (cena 3D)
 
-Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura, a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA, o **painel de ferramentas** da Bancada de IA (veja [Painel de ferramentas](#painel-de-ferramentas-bancada-de-ia)) a **linha de produção** dos Projetos (veja [Linha de produção](#linha-de-produção-projetos)), a **prancheta** do Sobre e o **fim do expediente** no Contato (veja [Prancheta e fim do expediente](#prancheta-sobre-e-fim-do-expediente-contato)).
+Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura, a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA, o **painel de ferramentas** da Bancada de IA (veja [Painel de ferramentas](#painel-de-ferramentas-bancada-de-ia)) a **linha de triagem** do caso do Salomão Select (veja [Linha de triagem](#linha-de-triagem-caso-do-salomão-select)), a **prancheta** do Sobre e o **fim do expediente** no Contato (veja [Prancheta e fim do expediente](#prancheta-sobre-e-fim-do-expediente-contato)).
 
-**Tema na iluminação:** Warm Forge ilumina tudo com luz de forja, quente, e Cold Steel com luz fria de aço azulado. A troca é ao vivo, com transição de 0,8 s, nas três cenas: a oficina (GSAP, em `stage.ts`), o painel e a esteira (`ColorFade`, em `src/oficina/fade.ts`), que acompanham cor da luz, do ambiente, do quadro e da cor de destaque.
+**Tema na iluminação:** Warm Forge ilumina tudo com luz de forja, quente, e Cold Steel com luz fria de aço azulado. A troca é ao vivo, com transição de 0,8 s, nas três cenas: a oficina (GSAP, em `stage.ts`), o painel e a triagem (`ColorFade`, em `src/oficina/fade.ts`), que acompanham cor da luz, do ambiente, do quadro e da cor de destaque.
 
 Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface), com a luz "assada" numa textura; a chapa, o laser e as faíscas são montados em **Three.js**; uma timeline do **GSAP** coreografa tudo e a rolagem só define o ponto dessa timeline; o **Lenis** suaviza a rolagem. Sem WebGL, com "reduzir movimento" ou em modo leitura, a página é a de sempre e `#corte` vira uma seção estática com os quatro passos.
 
@@ -12,7 +12,7 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | --- | --- |
 | `scripts/blender/oficina.py` | Modela a oficina, faz o bake da luz e exporta `assets/3d/oficina/` (GLB, light map, manifesto). |
 | `scripts/blender/ferramentas.py` | Modela as 14 ferramentas do painel e exporta `assets/3d/oficina/ferramentas.glb`. |
-| `scripts/blender/linha.py` | Modela a esteira e o portal de inspeção e exporta `assets/3d/oficina/linha.glb`. |
+| `scripts/blender/linha.py` | Modela a esteira e o portal de inspeção da linha de triagem e exporta `assets/3d/oficina/linha.glb`. |
 | `scripts/blender/run.ts` | `npm run assets:oficina` / `assets:ferramentas` / `assets:linha`: acha o Blender e roda o script pedido. |
 | `src/components/oficina-scene.ts` | O elemento `<oficina-scene>` (~8 KB gzip, carregado sempre): decide o nível de qualidade, liga o Lenis, mede a rolagem, controla as legendas e só então importa o renderizador. |
 | `src/components/oficina-stage.ts` | Ponto de entrada do módulo sob demanda `components/oficina-stage.js`. |
@@ -25,16 +25,13 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | `src/components/painel-ferramentas.ts` | O elemento `<painel-ferramentas>` (~2 KB gzip, carregado sempre): nível de qualidade, carga por proximidade, ponteiro e clique. |
 | `src/components/ferramentas-stage.ts` | Ponto de entrada do módulo sob demanda `components/ferramentas-stage.js`. |
 | `src/oficina/ferramentas.ts` | A cena do painel: chapa perfurada, ganchos, etiquetas, fitas dos ramos, animação das ferramentas. |
-| `src/components/linha-producao.ts` | O elemento `<linha-producao>` (~2 KB gzip, carregado sempre): repassa a lista de projetos e o avanço da rolagem. |
-| `src/components/linha-stage.ts` | Ponto de entrada do módulo sob demanda `components/linha-stage.js`. |
-| `src/oficina/linha.ts` | A cena da esteira: correia, portal, peças com blueprint e sólido, capas impressas. |
 | `src/components/triagem-linha.ts` | O elemento `<triagem-linha>` (~3 KB gzip, carregado sempre) do caso do Salomão Select: repassa os nomes das estações e o avanço da rolagem. |
 | `src/components/triagem-stage.ts` | Ponto de entrada do módulo sob demanda `components/triagem-stage.js`. |
 | `src/oficina/triagem.ts` | A linha de triagem: a mesma esteira com três portais, currículos fictícios, notas e placas das estações. |
 | `src/components/prancheta-trajetoria.ts` | A folha de desenho técnico do Sobre (SVG, sem WebGL), desenhada pela rolagem; textos em `src/data/prancheta.ts`. |
 | `src/components/fim-expediente.ts` | Mede a chegada ao Contato e escreve `--expediente` no `<html>`; o CSS faz a luz. |
-| `src/oficina/fade.ts` | Transição de cores na troca de tema, para o painel e a esteira. |
-| `src/oficina/lazy-stage.ts` | Ciclo de vida comum das cenas dentro do fluxo da página (painel, esteira e triagem): nível, carga por proximidade, render só visível, troca de elemento, modo leitura, clique virando evento. |
+| `src/oficina/fade.ts` | Transição de cores na troca de tema, para o painel e a triagem. |
+| `src/oficina/lazy-stage.ts` | Ciclo de vida comum das cenas dentro do fluxo da página (painel e triagem): nível, carga por proximidade, render só visível, troca de elemento, modo leitura, clique virando evento. |
 
 ## A sequência (`#corte`, 0 → 1 da rolagem)
 
@@ -107,21 +104,9 @@ O layout escolhe 1, 2 ou 3 fileiras conforme o formato da área (no celular, uma
 
 Estado em `<html data-painel="off|pending|live">` (no `<html>` porque o runtime da página descarta atributos que um elemento põe em si mesmo): `pending` já reserva o espaço e o módulo só é baixado quando o painel chega a uma tela de distância; desenha só enquanto visível. Nível `off` ou modo leitura: o painel some e fica só o terminal. Esse ciclo de vida está em `src/oficina/lazy-stage.ts`, compartilhado com a linha de produção.
 
-## Linha de produção (Projetos)
-
-Antes dos projetos principais, uma esteira leva os seis projetos como peças de chapa, cada uma na cor do projeto. Cada peça entra no portal de inspeção como **desenho técnico** (contorno, cotas, linhas de centro, furos de fixação, em azul de blueprint) e sai dele como a **peça pronta**: pintada, com a capa real do projeto impressa no topo (a captura do site nos dois principais, a mesma capa dos cards nos demais) e o nome. Os dois projetos principais são peças maiores.
-
-- A troca acontece exatamente no portal: cada peça é desenhada duas vezes, o desenho recortado (`clippingPlanes`) do lado de antes do portal e o sólido do lado de depois, e a lâmina de luz do scanner fica mais forte quando há uma peça passando.
-- A esteira anda sozinha devagar e corre mais com a rolagem da página (`setScroll`, 0 → 1 enquanto o elemento atravessa a tela); a fila dá a volta fora da vista.
-- Passar o mouse numa peça para a esteira e levanta a peça; clicar dispara `oficina-project` (`detail.id`), e a página abre o mesmo case do card.
-- As capas usam as mesmas URLs que a página já carrega, então não há imagem nova para baixar.
-- A lista vem da página como JSON no atributo `items` (`LINE_ITEMS` em `src/logic/component.ts`, a partir de `PROJECTS` e `FEATURED`).
-
-Estado em `<html data-linha>`, com as mesmas regras do painel.
-
 ## Linha de triagem (caso do Salomão Select)
 
-Dentro do caso recolhível `#select-caso`, abaixo dos painéis principais, a mesma esteira (`linha.glb`) vira a triagem da análise de melhores candidatos do Select. O portal do modelo vira o primeiro de três (os outros dois são clones que compartilham geometria e materiais), e currículos fictícios (folhas com linhas cinza, sem nome) passam por eles:
+Dentro do caso recolhível `#select-caso`, que fica abaixo do painel do Select enquanto ele está aberto no mapa de projetos, a esteira (`linha.glb`) vira a triagem da análise de melhores candidatos do Select. O portal do modelo vira o primeiro de três (os outros dois são clones que compartilham geometria e materiais), e currículos fictícios (folhas com linhas cinza, sem nome) passam por eles:
 
 1. **Vetores**: a folha ganha uma faixa de células, o vetor de 512 dimensões.
 2. **gpt-4.1-mini lê todos**: a folha ganha uma nota; abaixo de 50, é empurrada para fora da esteira e some.
@@ -160,12 +145,9 @@ Estado em `<html data-triagem>`, com as mesmas regras do painel. O Kanban do mes
 | `painel-ferramentas.js` (todos os visitantes) | ~2 KB |
 | `ferramentas-stage.js` + chunk do `GLTFLoader` (compartilhado) | ~4 KB + ~15 KB |
 | `ferramentas.glb` (14 ferramentas, ~9,3 mil triângulos) | ~71 KB |
-| `linha-producao.js` (todos os visitantes) | ~2 KB |
-| `linha-stage.js` | ~4 KB |
-| `linha.glb` (esteira e portal, ~7,5 mil triângulos) | ~61 KB |
 | `prancheta-trajetoria.js` + `fim-expediente.js` (todos os visitantes) | ~4 KB |
 | `triagem-linha.js` + `select-kanban.js` (todos os visitantes) | ~3 KB + ~5 KB |
-| `triagem-stage.js` (só com o caso aberto; reusa `linha.glb` e o chunk do Three.js) | ~4 KB |
+| `triagem-stage.js` + `linha.glb` (esteira e portal, ~7,5 mil triângulos), só com o caso aberto | ~4 KB + ~61 KB |
 
 Otimizações: tudo carrega depois do conteúdo e só para quem vai ver; Three.js num só chunk (`components/chunks/`, nome com hash); quadro pulado quando nada mudou (rolagem parada, sem faíscas no ar); render parado fora de `#corte` e com a aba oculta; teto de pixels por nível; `dispose` completo ao desligar.
 
@@ -176,7 +158,7 @@ npm run assets:oficina                       # 1024 px, 256 amostras (~4 min num
 npm run assets:oficina -- --size 512 --samples 32 --keep-blend   # prévia rápida + .blend para abrir no Blender
 ```
 
-As ferramentas do painel: `npm run assets:ferramentas`; a esteira: `npm run assets:linha` (sem bake, alguns segundos cada). Cada uma é um objeto `tool_<id>` com a origem no ponto do gancho; o material `HANDLE` é recolorido na cor do ramo em tempo real.
+As ferramentas do painel: `npm run assets:ferramentas`; a esteira da triagem: `npm run assets:linha` (sem bake, alguns segundos cada). Cada uma é um objeto `tool_<id>` com a origem no ponto do gancho; o material `HANDLE` é recolorido na cor do ramo em tempo real.
 
 Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quando disponível. Se a posição da bancada ou das luminárias mudar, o manifesto (`oficina.json`) acompanha, e a cena lê dele.
 
@@ -190,5 +172,4 @@ Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quan
 | Manchas ou bandas na luz | Precisão do light map | Mais amostras no bake, ou `soften()` mais forte em `oficina.py` |
 | Nada aparece | Nível `off` (veja a tabela), WebGL 2 indisponível ou só por software (comum em navegador headless) | `?oficina=high` para forçar; console mostra `[oficina]` em caso de falha |
 | Painel de ferramentas não aparece | `<html data-painel="off">` (mesmos critérios de nível) | `?oficina=high`; console mostra `[painel-ferramentas]` em caso de falha |
-| Esteira não aparece | `<html data-linha="off">`, ou ainda `pending` (só carrega perto da tela) | `?oficina=high`; console mostra `[linha-producao]` em caso de falha |
 | Linha de triagem não aparece | Caso fechado (normal), ou `<html data-triagem="off">` | Abra o caso; `?oficina=high`; console mostra `[triagem-linha]` em caso de falha |

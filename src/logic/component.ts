@@ -1,28 +1,24 @@
 /// <reference path="../types/dc-runtime.d.ts" />
 import { BRANCH } from '../data/branch';
-import { FEATURED } from '../data/featured';
-import { PROJECTS } from '../data/projects';
+import { PROJECT_GROUPS, PROJECTS, STATS_COUNTED_ON } from '../data/projects';
 import { SKILLS } from '../data/skills';
-import { illustration } from './illustrations';
-import { loadLikes, saveLikes } from './likes';
 import { updateFavicon } from './favicon';
 import { logoMark } from './logo-mark';
 import { whatsAppLink } from './whatsapp';
 import { TRANSLATIONS } from '../data/translations';
-import type { LinhaItem } from '../oficina/linha';
 import { pranchetaLabels } from '../data/prancheta';
 import { selectCaseView, type SelectCaseView } from '../data/select-caso';
 import type {
   ComponentProps,
   ComponentState,
-  EnrichedProject,
-  FeaturedView,
   Project,
+  ProjectGroupView,
+  ProjectNodeView,
+  ProjectPanelView,
   SelectionView,
   Skill,
   TerminalCommandGroup,
 } from '../types/domain';
-import { projectHasIllustration } from '../types/domain';
 // Type-only import: erased entirely at compile time (no runtime `import`
 // statement survives), so this doesn't conflict with the ambient `React`
 // *value* declared in dc-runtime.d.ts (used for React.createElement /
@@ -61,6 +57,17 @@ function loadLang(): 'pt' | 'en' {
   }
 }
 
+/** A project's panel is `#projeto-<id>`: the link to share it. */
+const PROJECT_HASH = /^#projeto-([a-z0-9-]+)$/;
+const DEFAULT_PROJECT = (PROJECTS.find((p) => p.highlight) ?? PROJECTS[0]).id;
+
+/** The project named by the page's address (`#projeto-<id>`), if any. */
+function projectFromHash(): string | null {
+  const m = PROJECT_HASH.exec(location.hash);
+  const id = m?.[1];
+  return id && PROJECTS.some((p) => p.id === id) ? id : null;
+}
+
 function loadTheme(): 'default' | 'alternate' {
   try {
     const val = localStorage.getItem(THEME_STORAGE_KEY);
@@ -95,22 +102,19 @@ interface RenderVals {
   logoMarkHeader: ReactElement;
   logoMarkFooter: ReactElement;
   logoMarkStamp: ReactElement;
-  logoMarkModal: ReactElement;
-  /** The non-flagship projects, as cards. */
-  projects: readonly EnrichedProject[];
-  /** The flagship projects (see `FEATURED`), as full feature panels. */
-  featuredProjects: readonly FeaturedView[];
-  /** Every project as JSON, for the 3D production line (<linha-producao items>). */
-  lineItems: string;
+  /** The project map: one frame per client, with its project nodes. */
+  projectGroups: readonly ProjectGroupView[];
+  /** Every project's detail panel (only the open one shows). */
+  projectPanels: readonly ProjectPanelView[];
+  /** `data-open` of Salomão Select's case, inside: shown under its panel. */
+  selectOpen: 'true' | 'false';
+  /** "Counted in the repository on …" under the figures. */
+  statsNote: string;
   /** The about section's drawing sheet labels, as JSON (<prancheta-trajetoria labels>). */
   pranchetaLabels: string;
   /** Salomão Select's case, inside (#select-caso), in the active language. */
   selectCase: SelectCaseView;
-  activeProject: EnrichedProject | null;
-  openProject: (ev: ReactMouseEvent) => void;
-  closeProject: () => void;
-  stopPropagation: (ev: SyntheticEvent) => void;
-  toggleLike: (ev: ReactMouseEvent) => void;
+  pickProject: (ev: ReactMouseEvent) => void;
   pickSkill: (ev: ReactMouseEvent) => void;
   heroChar: RefObject<HTMLDivElement>;
   avatar: RefObject<HTMLDivElement>;
@@ -135,7 +139,6 @@ interface RenderVals {
    *  computed here (not left as static hrefs in the `.dc.html`) so they
    *  actually change with `lang`. */
   contactWaLink: string;
-  slotWaLink: string;
 }
 
 /** Lowercases and strips diacritics, so "aç" and "rag" both match "RAG &
@@ -184,30 +187,19 @@ function asciiLevelBar(lvl: number): string {
   return '█'.repeat(filled) + '░'.repeat(10 - filled);
 }
 
-/** The projects as parts of the 3D production line, in page order. Static:
- *  titles are names, not translated, and nothing here depends on state. The
- *  flagship ones show their live-site screenshot; the rest their card cover. */
-const LINE_ITEMS = JSON.stringify(PROJECTS.map((p): LinhaItem => {
-  const feat = FEATURED[p.id];
-  return {
-    id: p.id,
-    order: p.order,
-    title: p.title,
-    color: p.color,
-    // An illustrated project (no logo) rides as a plain painted part.
-    cover: feat?.screenshot ?? p.logo ?? '',
-    fit: feat || (p.logo !== null && p.logoIsScreenshot) ? 'cover' : 'contain',
-    featured: !!feat,
-  };
-}));
+/** A cover as a CSS background: an `<img src>` inside the raw template would
+ *  be fetched with its literal `{{ … }}` text as the URL before the runtime
+ *  renders, and a background on an element that isn't shown is not. */
+function coverStyle(p: Project): string {
+  return 'background:url(' + p.cover + ') top center / cover no-repeat var(--color-bg-base)';
+}
 
 class Component extends DCLogic<ComponentProps, ComponentState> {
   override state: ComponentState = {
     skill: 'ia',
     terminalQuery: '',
     skillNonce: 0,
-    project: null,
-    likes: loadLikes(),
+    project: projectFromHash() ?? DEFAULT_PROJECT,
     lang: loadLang(),
     theme: loadTheme(),
     reading: loadReading(),
@@ -234,7 +226,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   private _move: ((ev: MouseEvent) => void) | null = null;
   private _scroll: (() => void) | null = null;
   private _toolPick: ((ev: Event) => void) | null = null;
-  private _partPick: ((ev: Event) => void) | null = null;
+  private _hashChange: (() => void) | null = null;
 
   constructor(props: ComponentProps) {
     super(props);
@@ -291,27 +283,23 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       if (typeof id === 'string' && SKILLS.some((s) => s.id === id)) this._selectSkill(id);
     };
     document.addEventListener('oficina-skill', this._toolPick);
-    // A part clicked on the 3D production line (<linha-producao>) opens its
-    // project's case, like a click on the card.
-    this._partPick = (ev: Event): void => {
-      const id = (ev as CustomEvent<{ id?: unknown }>).detail?.id;
-      if (typeof id === 'string' && PROJECTS.some((p) => p.id === id)) this.setState({ project: id });
+    // A shared link to a project (`#projeto-<id>`) opens it. The browser
+    // looked for that id before the page was rendered, so bring the panel
+    // into view now; later hash changes (back/forward) open theirs too.
+    this._hashChange = (): void => {
+      const id = projectFromHash();
+      if (!id) return;
+      if (id !== this.state.project) this.setState({ project: id });
+      this._showPanel(id, 'start');
     };
-    document.addEventListener('oficina-project', this._partPick);
-
-    this._applyCoverSrc();
+    window.addEventListener('hashchange', this._hashChange);
+    if (projectFromHash()) this._showPanel(this.state.project, 'start');
   }
 
   // DCLogic's componentDidUpdate only forwards prevProps, not prevState
-  // (see dc-runtime.d.ts) — nothing here to diff against, so this just
-  // re-applies unconditionally on every update. Cheap and self-limiting:
-  // _applyCoverSrc() only touches the DOM when a src is actually stale,
-  // and the grid's 5 covers stabilize after the first call. What actually
-  // needs this on every update is the modal's own `<image-slot>` — it
-  // only mounts a fresh one each time a project opens, which didn't exist
-  // yet for componentDidMount to have caught.
+  // (see dc-runtime.d.ts), so this re-applies on every update; it only
+  // touches the DOM when the language actually changed.
   override componentDidUpdate(): void {
-    this._applyCoverSrc();
     this._applyLang();
   }
 
@@ -322,32 +310,25 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
   }
 
-  /** Sets each project cover's real `src` — imperatively, via
-   *  `data-cover-for="<project id>"` (an inert attribute nothing else
-   *  reads), instead of templating `src="{{ p.logo }}"` directly on
-   *  `<image-slot>`. Same root cause as `_applyLinkCoords()` above, but for
-   *  a real custom element instead of a native SVG attribute: `<image-slot>`
-   *  observes `src` and reacts (fetches/displays it) the moment it
-   *  upgrades — which, in that same brief pre-render window, means it
-   *  upgrades holding the literal, un-interpolated `"{{ p.logo }}"` text
-   *  and fires a request for that literal string as a URL (a guaranteed
-   *  404, visible in the Network tab on the deployed site). `<image-slot>`
-   *  already has a fully supported empty state (its `placeholder` text) for
-   *  "no `src` yet", so leaving it unset until this runs is not a hack. */
-  private _applyCoverSrc(): void {
-    for (const p of PROJECTS) {
-      if (!p.logo) continue;
-      document.querySelectorAll('[data-cover-for="' + p.id + '"]').forEach((el) => {
-        if (el.getAttribute('src') !== p.logo) el.setAttribute('src', p.logo as string);
-      });
-    }
+  /** After the render lands, scrolls a project's panel into view: always for
+   *  a shared link (`'start'`), and after a click only when the panel's top is
+   *  out of sight (on a phone it sits under the whole map). */
+  private _showPanel(id: string, mode: 'start' | 'if-needed'): void {
+    setTimeout(() => {
+      const panel = document.getElementById('projeto-' + id);
+      if (!panel) return;
+      const top = panel.getBoundingClientRect().top;
+      if (mode === 'if-needed' && top >= 84 && top <= window.innerHeight - 160) return;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      panel.scrollIntoView({ block: 'start', behavior: calm || mode === 'start' ? 'auto' : 'smooth' });
+    }, 0);
   }
 
   override componentWillUnmount(): void {
     if (this._move) window.removeEventListener('mousemove', this._move);
     if (this._scroll) window.removeEventListener('scroll', this._scroll);
     if (this._toolPick) document.removeEventListener('oficina-skill', this._toolPick);
-    if (this._partPick) document.removeEventListener('oficina-project', this._partPick);
+    if (this._hashChange) window.removeEventListener('hashchange', this._hashChange);
   }
 
   toggleLang = (): void => {
@@ -435,86 +416,62 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     this.setState({ terminalQuery: completion });
   };
 
-  openProject = (ev: ReactMouseEvent): void => {
-    const card = closestFromTarget(ev, '[data-project]');
-    if (!card) return;
-    this.setState({ project: card.getAttribute('data-project') });
+  /** A click on a map node opens its project: the panel under the map
+   *  shows it, and the address becomes its shareable link. */
+  pickProject = (ev: ReactMouseEvent): void => {
+    const id = closestFromTarget(ev, '[data-project]')?.getAttribute('data-project');
+    if (!id || !PROJECTS.some((p) => p.id === id)) return;
+    if (id !== this.state.project) this.setState({ project: id });
+    try {
+      history.replaceState(null, '', '#projeto-' + id);
+    } catch {}
+    this._showPanel(id, 'if-needed');
   };
 
-  closeProject = (): void => {
-    this.setState({ project: null });
-  };
-
-  stopPropagation = (ev: SyntheticEvent): void => {
-    ev.stopPropagation();
-  };
-
-  toggleLike = (ev: ReactMouseEvent): void => {
-    const btn = closestFromTarget(ev, '[data-like]');
-    const id = btn?.getAttribute('data-like');
-    if (!btn || !id) return;
-    ev.stopPropagation();
-    const likes = { ...this.state.likes, [id]: !this.state.likes[id] };
-    this.setState({ likes });
-    saveLikes(likes);
-    btn.animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
-      { duration: 420, easing: 'cubic-bezier(.34,1.56,.4,1)' }
-    );
-  };
-
-  /** Adds this render's computed fields (like state, inline styles, illustration element) to a `Project`. */
-  private enrichProject(p: Project, lang: 'pt' | 'en'): EnrichedProject {
-    const liked = !!this.state.likes[p.id];
-    return {
-      ...p,
-      badge: p.badge[lang],
-      subtitle: p.subtitle[lang],
-      placeholder: p.placeholder[lang],
-      problem: p.problem[lang],
-      result: p.result[lang],
-      challenges: p.challenges[lang],
-      evolution: p.evolution[lang],
-      mapping: p.mapping[lang],
-      coverKind: projectHasIllustration(p) ? 'illustration' : p.logoIsScreenshot ? 'screenshot' : 'logo',
-      liked,
-      likeIcon: liked ? '♥' : '♡',
-      likeCount: p.baseLikes + (liked ? 1 : 0),
-      illustrationEl: projectHasIllustration(p) ? illustration(p.illustration, p.color) : null,
-      cardStyle: 'animation:rise .9s cubic-bezier(.16,1,.3,1) both;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .4s,box-shadow .4s;cursor:pointer;border-radius:6px;'
-        + 'border:1px solid rgba(' + p.colorRgb + ',.5);box-shadow:0 0 0 1px rgba(' + p.colorRgb + ',.14),0 26px 60px -40px rgba(' + p.colorRgb + ',.55);'
-        + 'background:var(--color-bg-elevated);overflow:hidden;display:flex;flex-direction:column',
-      likeBtnStyle: 'display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;cursor:pointer;font-family:\'JetBrains Mono\',monospace;font-size:11.5px;transition:transform .2s,background .25s,border-color .25s;'
-        + (liked
-          ? 'background:rgba(' + p.colorRgb + ',.22);border:1px solid rgba(' + p.colorRgb + ',.85);color:' + p.color + ';'
-          : 'background:rgba(var(--rgb-text-main),.05);border:1px solid rgba(var(--rgb-text-main),.18);color:var(--color-text-sec);'),
-    };
+  /** The project map: each client's frame with its nodes, in reading order. */
+  private projectGroups(lang: 'pt' | 'en'): ProjectGroupView[] {
+    return PROJECT_GROUPS.map((g) => ({
+      id: g.id,
+      label: g.label[lang],
+      note: g.note[lang],
+      nodes: PROJECTS.filter((p) => p.group === g.id).map((p): ProjectNodeView => ({
+        id: p.id,
+        order: p.order,
+        title: p.title,
+        subtitle: p.subtitle[lang],
+        cover: p.cover,
+        highlight: !!p.highlight,
+        expanded: p.id === this.state.project ? 'true' : 'false',
+        style: '--pc:' + p.color + ';--pc-rgb:' + p.colorRgb,
+        coverStyle: coverStyle(p),
+      })),
+    }));
   }
 
-  /** The flagship projects as feature panels: each `FEATURED` entry joined to its
-   *  enriched project, localized, with the panel's inline styles computed here
-   *  (alternating the media side so two stacked panels don't mirror each other). */
-  private featuredViews(lang: 'pt' | 'en'): FeaturedView[] {
-    return PROJECTS.flatMap((p) => {
-      const f = FEATURED[p.id];
-      return f ? [{ p, f }] : [];
-    }).map(({ p, f }, i) => {
-      const reversed = i % 2 === 1;
-      let host = '';
-      try { host = p.liveUrl ? new URL(p.liveUrl).host : ''; } catch { /* a malformed URL just hides the address bar text */ }
+  /** Every project's detail panel, localized; `open` marks the one to show. */
+  private projectPanels(lang: 'pt' | 'en'): ProjectPanelView[] {
+    return PROJECTS.map((p) => {
+      const group = PROJECT_GROUPS.find((g) => g.id === p.group);
+      const stats = (p.stats ?? []).map((st) => ({ value: String(st.value), label: st.label[lang] }));
       return {
-        ...this.enrichProject(p, lang),
-        tagline: f.tagline[lang],
-        advantages: f.advantages.map((a) => a[lang]),
-        stats: f.stats.map((s) => ({ value: s.value, label: s.label[lang] })),
-        host,
-        statsStyle: 'grid-template-columns:repeat(' + (f.stats.length % 3 === 0 ? 3 : Math.min(4, f.stats.length)) + ',minmax(0,1fr))',
-        mediaOrder: reversed ? '2' : '1',
-        copyOrder: reversed ? '1' : '2',
-        mediaStyle: 'background:url(' + f.screenshot + ') top center / cover no-repeat var(--color-bg-base)',
-        panelStyle: 'position:relative;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);border:1px solid rgba(' + p.colorRgb + ',.42);'
-          + 'background:linear-gradient(150deg,var(--color-bg-elevated-alt),var(--color-bg-panel));--pc:' + p.color + ';--pc-rgb:' + p.colorRgb + ';'
-          + 'animation:rise .9s cubic-bezier(.16,1,.3,1) both;overflow:hidden',
+        id: p.id,
+        order: p.order,
+        groupLabel: group ? group.label[lang] : '',
+        title: p.title,
+        subtitle: p.subtitle[lang],
+        style: '--pc:' + p.color + ';--pc-rgb:' + p.colorRgb,
+        coverStyle: coverStyle(p),
+        coverAlt: p.coverAlt[lang],
+        context: p.context[lang],
+        did: p.did[lang],
+        how: p.how.map((h) => h[lang]),
+        learned: p.learned[lang],
+        stack: p.stack,
+        stats,
+        hasStats: stats.length > 0,
+        repoUrl: p.repoUrl ?? '',
+        liveUrl: p.liveUrl ?? '',
+        open: p.id === this.state.project ? 'true' : 'false',
       };
     });
   }
@@ -560,8 +517,6 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     const sel = typedMatch ?? SKILLS.find((s) => s.id === this.state.skill) ?? SKILLS[1] ?? SKILLS[0];
     const terminalNotFound = normalizeQuery(this.state.terminalQuery).length >= 2 && !typedMatch;
 
-    const activeProjectSource = PROJECTS.find((p) => p.id === this.state.project) ?? null;
-
     // Load active translations
     const t: Record<string, string> = {};
     for (const [key, value] of Object.entries(TRANSLATIONS)) {
@@ -585,10 +540,10 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
         levelPct: sel.lvl + '%',
         levelBar: asciiLevelBar(sel.lvl),
         levelLabel: sel.lvl >= 85
-          ? (lang === 'pt' ? 'avançado' : 'advanced')
+          ? (lang === 'pt' ? 'uso com frequência' : 'use often')
           : sel.lvl >= 74
-            ? (lang === 'pt' ? 'sólido' : 'solid')
-            : (lang === 'pt' ? 'em evolução' : 'evolving'),
+            ? (lang === 'pt' ? 'uso em projetos' : 'used in projects')
+            : (lang === 'pt' ? 'estudando' : 'learning'),
       },
       terminalNotFound,
       handleTerminalInput: this.handleTerminalInput,
@@ -597,17 +552,13 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       logoMarkHeader: logoMark(36, true, this.state.theme),
       logoMarkFooter: logoMark(26, false, this.state.theme),
       logoMarkStamp: logoMark(30, false, this.state.theme),
-      logoMarkModal: logoMark(22, false, this.state.theme),
-      projects: PROJECTS.filter((p) => !FEATURED[p.id]).map((p) => this.enrichProject(p, lang)),
-      featuredProjects: this.featuredViews(lang),
-      lineItems: LINE_ITEMS,
+      projectGroups: this.projectGroups(lang),
+      projectPanels: this.projectPanels(lang),
+      selectOpen: this.state.project === 'select' ? 'true' : 'false',
+      statsNote: (t['projectNumbersNote'] ?? '') + ' ' + STATS_COUNTED_ON[lang] + '.',
       pranchetaLabels: JSON.stringify(pranchetaLabels(lang)),
       selectCase: selectCaseView(lang),
-      activeProject: activeProjectSource ? this.enrichProject(activeProjectSource, lang) : null,
-      openProject: this.openProject,
-      closeProject: this.closeProject,
-      stopPropagation: this.stopPropagation,
-      toggleLike: this.toggleLike,
+      pickProject: this.pickProject,
       pickSkill: this.pickSkill,
       heroChar: this.heroChar,
       avatar: this.avatar,
@@ -633,7 +584,6 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       // for it, same as everywhere else this file reads through an index
       // signature.
       contactWaLink: whatsAppLink(t['contactWhatsAppMessage'] ?? ''),
-      slotWaLink: whatsAppLink(t['slotWhatsAppMessage'] ?? ''),
     };
   }
 }

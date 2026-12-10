@@ -1,5 +1,5 @@
 // The lifecycle shared by the page's in-flow 3D elements (<painel-ferramentas>,
-// <linha-producao>): a small always-loaded custom element that decides whether
+// <triagem-linha>): a small always-loaded custom element that decides whether
 // this visitor gets the scene at all, downloads the renderer only when the
 // element comes within a screen of the viewport, draws only while visible,
 // and turns a click on the scene into a page event.
