@@ -12,9 +12,12 @@ function override(): Tier | null {
   }
 }
 
-function hasWebGL2(): boolean {
+/** WebGL 2 on a real GPU: `failIfMajorPerformanceCaveat` refuses the context
+ *  when the browser would fall back to software rendering (a blocklisted GPU,
+ *  SwiftShader), where the workshop would crawl at a few frames a second. */
+function hasFastWebGL2(): boolean {
   try {
-    const gl = document.createElement('canvas').getContext('webgl2');
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
     return !!gl;
   } catch {
@@ -29,7 +32,7 @@ interface NavigatorHints {
 
 /** `off` for visitors who asked for less motion or for reading mode, for
  *  data-saver connections, very low-memory devices and browsers without
- *  WebGL 2; `low` for phones, tablets and small CPUs; `high` otherwise. */
+ *  hardware WebGL 2; `low` for phones, tablets and small CPUs; `high` otherwise. */
 export function detectTier(reading: boolean): Tier {
   if (reading) return 'off';
   const forced = override();
@@ -38,7 +41,7 @@ export function detectTier(reading: boolean): Tier {
   const nav = navigator as Navigator & NavigatorHints;
   if (nav.connection?.saveData) return 'off';
   if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return 'off';
-  if (!hasWebGL2()) return 'off';
+  if (!hasFastWebGL2()) return 'off';
   const small = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 820;
   if (small || (navigator.hardwareConcurrency || 4) <= 4) return 'low';
   return 'high';
