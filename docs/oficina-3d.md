@@ -130,7 +130,8 @@ Dentro do caso recolhível `#select-caso`, abaixo dos painéis principais, a mes
 
 - Uma placa sobre cada estação (sempre de frente para a câmera) traz o nome, vindo da página (`labels`, JSON, segue o idioma), e contadores ao vivo.
 - As notas são sorteadas a cada volta; os cortes (50 e 55) são os do produto (ADR 0039 e 0073).
-- Nada é clicável: a lista de estações logo abaixo é o conteúdo; a cena é um extra. Em caixas estreitas (celular) a câmera fecha mais e as placas crescem.
+- Nada é clicável: a lista de estações logo abaixo é o conteúdo; a cena é um extra.
+- Em caixas estreitas (menos de 720 px, celular) a câmera enquadra duas estações por vez e acompanha uma folha do primeiro portal até a lista; quando a folha é recusada, espera um instante e volta para a próxima. Placas um pouco maiores.
 - Dentro de um `<details>` fechado o elemento nunca chega perto da tela, então nada é baixado até o caso ser aberto.
 
 Estado em `<html data-triagem>`, com as mesmas regras do painel. O Kanban do mesmo caso (`<select-kanban>`, `src/components/select-kanban.ts`) não usa WebGL: é DOM com shadow root, carregado para todos (~5 KB gzip).
