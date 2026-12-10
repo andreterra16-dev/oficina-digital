@@ -43,6 +43,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ColorFade } from './fade';
 import type { Palette, Tier } from './types';
 
 type BranchId = 'ia' | 'web' | 'dados';
@@ -276,12 +277,19 @@ export async function createPainel(opts: PainelOptions): Promise<Painel> {
     m.map = tex;
     m.needsUpdate = true;
   };
+  // The theme's light: forge-warm or steel-cold, faded live on a switch.
+  const fade = new ColorFade();
+  let painted = false;
   const applyPalette = (p: Palette): void => {
     palette = p;
+    const instant = !painted;
+    painted = true;
     (Object.keys(branch) as BranchId[]).forEach((k) => branch[k].setRGB(...p.branches[k]));
     // Masonite in Warm Forge, painted steel in Cold Steel.
-    boardMat.color.set(p.theme === 'alternate' ? 0x3a4352 : 0x5e4838);
-    for (const t of tools) for (const m of t.handles) m.color.copy(branch[t.zone]);
+    fade.set(boardMat.color, new Color(p.theme === 'alternate' ? 0x3a4352 : 0x5e4838), instant);
+    fade.set(key.color, new Color().setRGB(...p.lamp), instant);
+    fade.set(ambient.color, new Color().setRGB(...p.ambient).lerp(new Color(1, 1, 1), 0.5), instant);
+    for (const t of tools) for (const m of t.handles) fade.set(m.color, branch[t.zone], instant);
     tagTextures.forEach((t) => t.dispose());
     tagTextures.length = 0;
     for (const t of tools) {
@@ -417,6 +425,7 @@ export async function createPainel(opts: PainelOptions): Promise<Painel> {
   const frame = (now: number): void => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
+    fade.step(dt);
     // Subtle parallax: the camera leans with the pointer.
     const tx = pointer ? pointer.x : 0, ty = pointer ? pointer.y : 0;
     px += (tx - px) * (1 - Math.exp(-dt * 4));

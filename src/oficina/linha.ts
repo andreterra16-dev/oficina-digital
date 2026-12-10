@@ -52,6 +52,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { LazyStage, StageInit } from './lazy-stage';
+import { ColorFade } from './fade';
 import type { Palette } from './types';
 
 /** One project on the line (from the page's data, via the element). */
@@ -345,11 +346,18 @@ export async function createLinha(init: StageInit): Promise<Linha> {
   };
 
   // ---- palette ----
+  // The theme's accent and light (forge-warm or steel-cold), faded live.
+  const fade = new ColorFade();
+  let painted = false;
   const applyPalette = (p: Palette): void => {
+    const instant = !painted;
+    painted = true;
     const accent = new Color().setRGB(...p.accent);
-    for (const m of accentMats) m.color.copy(accent);
-    for (const m of scanMats) m.color.copy(accent).multiplyScalar(1.6);
-    (sheet.material as MeshBasicMaterial).color.copy(accent);
+    for (const m of accentMats) fade.set(m.color, accent, instant);
+    for (const m of scanMats) fade.set(m.color, accent.clone().multiplyScalar(1.6), instant);
+    fade.set((sheet.material as MeshBasicMaterial).color, accent, instant);
+    fade.set(key.color, new Color().setRGB(...p.lamp), instant);
+    fade.set(hemi.color, new Color().setRGB(...p.ambient).lerp(new Color(1, 1, 1), 0.5), instant);
   };
 
   // ---- view ----
@@ -397,6 +405,7 @@ const target = new Vector3(0.45, 0.22, 0);
   const frame = (now: number): void => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
+    fade.step(dt);
     const ease = (k: number): number => 1 - Math.exp(-dt * k);
 
     // The belt: its own crawl (which stops under a hovered part, so it stays
