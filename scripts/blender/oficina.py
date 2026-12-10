@@ -10,8 +10,12 @@ or simply `npm run assets:oficina`. Outputs, in --out:
   oficina.glb         the static workshop: one mesh, one primitive per material,
                       flat base colours (no textures), a single UV set laid out
                       for the light map. No normals: the page never lights it.
-  oficina-light.webp  the light map, four bakes packed into one lossless RGBA
-                      image (see LIGHT CHANNELS below).
+  oficina-light.webp  the light map, four bakes packed into one RGBA image
+                      (see LIGHT CHANNELS below): lossy RGB at quality 90,
+                      lossless alpha. ~210 KB instead of ~640 KB lossless;
+                      WebP's chroma subsampling bleeds the lamp channels into
+                      each other a little, but it keeps luma, so with the
+                      tubes on (all one colour) the room renders the same.
   oficina.json        what the page needs to line its own objects up with the
                       model (bench top, lamp positions) and to decode the map.
 
@@ -393,10 +397,13 @@ maps = [soften(m, coverage) for m in maps]
 scale = float(max(np.percentile(m[coverage > 0], 99.7) for m in maps)) or 1.0
 
 
+LIGHT_QUALITY = 90
+
+
 def pack_light(path):
     enc = [np.sqrt(np.clip(m / scale, 0.0, 1.0)) for m in maps]
-    # Alpha (ambient) mapped to [1/255, 1] so it never hits 0: lossless WebP
-    # encoders and browsers may discard or premultiply away RGB under alpha 0.
+    # Alpha (ambient) mapped to [1/255, 1] so it never hits 0: WebP encoders
+    # and browsers may discard or premultiply away RGB under alpha 0.
     enc[3] = 1.0 / 255.0 + enc[3] * (254.0 / 255.0)
     rgba = np.stack(enc, axis=-1).astype(np.float32)
     out = bpy.data.images.new('light_packed', SIZE, SIZE, alpha=True, float_buffer=False)
@@ -405,8 +412,9 @@ def pack_light(path):
     out.pixels.foreach_set(rgba.ravel())
     out.filepath_raw = path
     out.file_format = 'WEBP'
-    scene.render.image_settings.quality = 100  # 100 = lossless in Blender's WebP writer
-    out.save(filepath=path, quality=100)
+    # Below 100 Blender's WebP writer goes lossy (alpha stays lossless).
+    scene.render.image_settings.quality = LIGHT_QUALITY
+    out.save(filepath=path, quality=LIGHT_QUALITY)
 
 
 pack_light(os.path.join(OUT, 'oficina-light.webp'))

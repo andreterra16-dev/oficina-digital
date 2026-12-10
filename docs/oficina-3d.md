@@ -134,7 +134,7 @@ Estado em `<html data-linha>`, com as mesmas regras do painel.
 | `oficina-stage.js` | ~66 KB |
 | Three.js (chunk compartilhado com o personagem) | ~153 KB, dos quais ~18 KB novos |
 | `oficina.glb` (~4,7 mil triângulos, sem normais) | ~70–174 KB |
-| `oficina-light.webp` (1024², sem perdas) | ~640 KB |
+| `oficina-light.webp` (1024², RGB com perda q90, alfa sem perda) | ~210 KB |
 | `painel-ferramentas.js` (todos os visitantes) | ~2 KB |
 | `ferramentas-stage.js` + chunk do `GLTFLoader` (compartilhado) | ~4 KB + ~15 KB |
 | `ferramentas.glb` (14 ferramentas, ~9,3 mil triângulos) | ~71 KB |
