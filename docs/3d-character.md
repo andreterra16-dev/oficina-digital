@@ -84,7 +84,7 @@ Objetivo: a cena viva é o que o visitante vê se mexendo desde o começo, sem i
 | --- | --- |
 | `character-3d.js` | ~3 KB |
 | `zdog-orbit.js` | ~34 KB (inclui o Zdog) |
-| `three-stage.js` | ~540 KB, sob demanda; não baixa com "reduzir movimento" |
+| `three-stage.js` | ~540 KB, sob demanda; não baixa com "reduzir movimento" nem sem WebGL 2 por hardware |
 | Textura do herói (WebP) | ~75 KB (o PNG original tem 2,6 MB) |
 | Mapas de profundidade | 256 px de largura, poucos KB cada |
 
@@ -102,6 +102,8 @@ Otimizações aplicadas:
 
 - O canvas é `aria-hidden`; o conteúdo continua sendo a imagem (com o texto alternativo da página).
 - `prefers-reduced-motion`: nenhuma cena é criada nem baixada; o `<pixel-reveal>` mostra a imagem pronta. `zdog-orbit` desenha um único quadro parado.
+- Sem WebGL 2 por hardware (renderização em software, GPU bloqueada), o mesmo: `hasFastWebGL2()` (`src/oficina/quality.ts`, o teste que a oficina já usa) recusa o contexto, e o `<character-3d>` vai direto para o slot, sem baixar o `three-stage.js`.
+- O `<pixel-reveal>` só baixa a imagem e prepara os blocos quando chega perto da tela, e `zdog-orbit` só monta os objetos na primeira vez que fica visível.
 
 ## Acrescentando um personagem novo
 

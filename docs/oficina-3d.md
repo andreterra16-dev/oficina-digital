@@ -133,6 +133,12 @@ Estado em `<html data-triagem>`, com as mesmas regras do painel. O Kanban do mes
 
 **Fim do expediente.** Quando o Contato sobe na tela, o expediente da oficina termina: as luzes da seção baixam para um tom quente, uma luminária pendente desce e acende sobre o personagem (que já acena), e aparece "18:00 · fim do expediente". `<fim-expediente>` só mede a rolagem e escreve `--expediente` (0 → 1) no `<html>`; o CSS (`#contato-luz`, `#contato-lampada`, `#contato-expediente`) faz o resto. No modo leitura fica em 0.
 
+## Primeiro quadro
+
+`createStage` termina com `renderer.compileAsync(scene, camera)`: os programas de shader são
+ligados antes do primeiro quadro e, com `KHR_parallel_shader_compile`, fora da thread principal.
+Sem isso, o primeiro `render` bloqueava esperando o link, e era a tarefa mais longa da carga.
+
 ## Orçamento (transferência, gzip)
 
 | Item | Tamanho |
