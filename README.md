@@ -45,7 +45,7 @@ O que uso no dia a dia entregando projetos de clientes (ver **Projetos** abaixo)
   <img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
 </p>
 
-Nesta página em si, o 3D usa **Three.js** (cena WebGL do personagem) e **Zdog** (objetos flutuantes em pseudo-3D), ambos empacotados no build.
+Nesta página em si, o 3D usa **Blender** (a oficina, modelada e iluminada por script), **Three.js** (as cenas WebGL), **GSAP** (a coreografia amarrada à rolagem), **Lenis** (rolagem suave), **postprocessing** (bloom) e **Zdog** (objetos flutuantes em pseudo-3D), tudo empacotado no build.
 
 | Frente | O que cobre |
 | --- | --- |
@@ -132,6 +132,7 @@ Detalhes de problema, resultado, desafios técnicos e estratégia de cada projet
 
 Duas partes da página são interativas de verdade, e valem o clique:
 
+- **A Oficina (corte e dobra)** · atrás da abertura existe uma oficina em 3D, que acende as luminárias uma a uma quando a página carrega. Ao rolar, a câmera desce até a bancada: um laser recorta uma chapa de aço (com faíscas que só saem enquanto você rola), a sucata sai e a peça é dobrada, dobra a dobra, até virar o monitor que abre a Bancada de IA. É a minha trajetória, do PCP de corte e dobra ao software, contada em uma rolagem. A cena acompanha o tema, tem três níveis de qualidade e um botão **3D** no cabeçalho que a desliga (modo leitura). Detalhes em [docs/oficina-3d.md](docs/oficina-3d.md).
 - **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome).
 - **GitHub flow para a era dos agentes** · uma animação que constrói, passo a passo, o caminho de uma mudança até a `main`, com os comandos reais de cada etapa: worktree isolado por tarefa, checkpoints reescritos em commits, revisão por risco, verificação antes do olho humano, squash e uma rede de segurança (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer passo.
 - **Projetos em destaque** · Salomão Select e o portal da Salomão Santos têm painéis próprios, com captura real do site no ar, o que cada um entrega e os números de engenharia (modelos de dados, migrações, rotas, ADRs, testes, releases) subindo quando entram na tela. Todos os números foram contados nos repositórios, e a página informa a data da contagem.
@@ -186,12 +187,17 @@ src/
                revelação de imagem em pixels, cursor com rastro, chuva digital,
                ilustração que se monta em pixels (pixel-sprite), a animação do
                GitHub flow (git-flow), o personagem em 3D (character-3d + three-stage)
-               os objetos flutuantes (zdog-orbit) e o contador dos painéis de projeto (count-up)
+               os objetos flutuantes (zdog-orbit), o contador dos painéis de projeto (count-up)
+               e a oficina em 3D (oficina-scene + oficina-stage)
+  oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline
 scripts/       compila src/ → arquivos publicados; scripts/depth gera os mapas de profundidade
-               e a camada do braço que acena
-docs/          documentação de referência (docs/3d-character.md)
-assets/        imagens do site; assets/depth tem os mapas de profundidade do personagem
+               e a camada do braço que acena; scripts/blender gera a oficina
+docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)
+assets/        imagens do site; assets/depth tem os mapas de profundidade do personagem;
+               assets/3d/oficina tem a oficina (GLB, light map e manifesto)
 ```
+
+Para regerar a oficina (requer Blender, não faz parte do build): `npm run assets:oficina`.
 
 **Ilustrações em pixel (`pixel-sprite`).** Cada peça da Bancada de IA tem um sprite 24×24
 desenhado em código (`src/data/pixel-sprites.ts`) com uma "caneta" mínima: retângulos, linhas,

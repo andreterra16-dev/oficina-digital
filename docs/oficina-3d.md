@@ -1,0 +1,97 @@
+# A Oficina (cena 3D)
+
+Referência da experiência 3D do portfólio: a oficina que aparece atrás da abertura e a sequência de **corte e dobra** (seção `#corte`), em que uma chapa de aço é cortada a laser e dobrada até virar o monitor que abre a Bancada de IA.
+
+Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface), com a luz "assada" numa textura; a chapa, o laser e as faíscas são montados em **Three.js**; uma timeline do **GSAP** coreografa tudo e a rolagem só define o ponto dessa timeline; o **Lenis** suaviza a rolagem. Sem WebGL, com "reduzir movimento" ou em modo leitura, a página é a de sempre e `#corte` vira uma seção estática com os quatro passos.
+
+## Peças
+
+| Arquivo | Papel |
+| --- | --- |
+| `scripts/blender/oficina.py` | Modela a oficina, faz o bake da luz e exporta `assets/3d/oficina/` (GLB, light map, manifesto). |
+| `scripts/blender/run.ts` | `npm run assets:oficina`: acha o Blender e roda o script acima. |
+| `src/components/oficina-scene.ts` | O elemento `<oficina-scene>` (~8 KB gzip, carregado sempre): decide o nível de qualidade, liga o Lenis, mede a rolagem, controla as legendas e só então importa o renderizador. |
+| `src/components/oficina-stage.ts` | Ponto de entrada do módulo sob demanda `components/oficina-stage.js`. |
+| `src/oficina/stage.ts` | Renderer, câmera, timeline do GSAP, sequência de acender as luzes, pós-processamento. |
+| `src/oficina/workshop.ts` | Carrega a sala e aplica o shader do light map. |
+| `src/oficina/sheet.ts` | A chapa: sucata, painéis articulados, costura do corte, cabeçote do laser, faíscas. |
+| `src/oficina/screen.ts` | O terminal desenhado na tela do monitor (canvas). |
+| `src/oficina/quality.ts` | Níveis `off` / `low` / `high`. |
+| `src/oficina/palette.ts` | Lê as cores do tema direto das variáveis CSS da página. |
+
+## A sequência (`#corte`, 0 → 1 da rolagem)
+
+| Progresso | O que acontece | Legenda |
+| --- | --- | --- |
+| 0,00 | A câmera desce do plano geral da abertura até a bancada | 01 · Chão de fábrica |
+| 0,12 | O laser recorta o contorno da peça; faíscas proporcionais ao quanto o corte andou naquele quadro (parar de rolar para as faíscas) | 02 · Corte |
+| 0,44 | A sucata sobe e sai da bancada | 03 · Dobra |
+| 0,54 | Cinco dobras em ordem: aba frontal, pé, tela, abas laterais, aba superior, cada uma com um leve *springback* | 03 · Dobra |
+| 0,79 | O monitor liga e digita um terminal | 04 · Montagem |
+| 0,89 | A câmera mergulha na tela; de 0,95 a 1 a canvas some sobre o fundo real da página, e a Bancada de IA continua a mesma imagem | 04 · Montagem |
+
+A seção tem `360vh` de altura com um quadro `position: sticky`. Por isso o container raiz da página usa `overflow: clip`, e não `hidden`: `hidden` criaria um contêiner de rolagem e quebraria o sticky.
+
+## Luz assada em 4 canais
+
+Cada canal do `oficina-light.webp` é o bake difuso (direto + indireto, sem cor do material) de **um** grupo de luz:
+
+| Canal | Luz |
+| --- | --- |
+| R | luminária 0 (sobre a dobradeira) |
+| G | luminária 1 (sobre a bancada) |
+| B | luminária 2 (sobre a mesa de corte a laser) |
+| A | ambiente (janelas altas) |
+
+Assim o shader acende cada luminária separadamente (o "pisca-pisca" de lâmpada fluorescente ao ligar) e pinta cada grupo com as cores do tema ativo, com uma leitura de textura por pixel. Detalhes de codificação: os valores são `sqrt(luz / scale)` (mais precisão nos escuros; `scale` vem em `oficina.json`), o alfa nunca chega a 0 (encoders e navegadores podem descartar o RGB sob alfa 0) e a textura é decodificada como `ImageBitmap` sem pré-multiplicação, porque os canais são dados, não imagem.
+
+Materiais com nome `EMIT_*` (lâmpadas, janelas, letreiro neon) ignoram o light map e brilham nas cores do tema.
+
+## Níveis de qualidade
+
+| Nível | Quem | O que muda |
+| --- | --- | --- |
+| `off` | "reduzir movimento", modo leitura, economia de dados, ≤ 2 GB de memória, sem WebGL 2 | Nada é baixado; página original; `#corte` estático |
+| `low` | toque, tela < 820 px, ≤ 4 núcleos | Sem pós-processamento, DPR ≤ 1,5, teto de 1,1 MP, menos faíscas |
+| `high` | o resto | Bloom, vinheta, tone mapping ACES, MSAA, teto de 2,6 MP |
+
+Para testar um nível: `?oficina=off|low|high` na URL.
+
+## Estados na `<html>`
+
+- `oficina-pending`: a cena vai rodar; o CSS abre espaço para a sequência e deixa a oficina aparecer atrás da abertura.
+- `oficina-live`: a cena está desenhando.
+- `data-reading="on|off"`: modo leitura (botão **3D** do cabeçalho, salvo em `localStorage`). Um script inline no `<head>` aplica o valor salvo antes de qualquer elemento iniciar, para quem desligou não baixar nada.
+
+Qualquer falha (módulo, WebGL, contexto perdido) remove as duas classes e volta à página original.
+
+## Orçamento (transferência, gzip)
+
+| Item | Tamanho |
+| --- | --- |
+| `oficina-scene.js` (todos os visitantes) | ~8 KB |
+| `oficina-stage.js` | ~66 KB |
+| Three.js (chunk compartilhado com o personagem) | ~153 KB, dos quais ~18 KB novos |
+| `oficina.glb` (~4,7 mil triângulos, sem normais) | ~70–174 KB |
+| `oficina-light.webp` (1024², sem perdas) | ~640 KB |
+
+Otimizações: tudo carrega depois do conteúdo e só para quem vai ver; Three.js num só chunk (`components/chunks/`, nome com hash); quadro pulado quando nada mudou (rolagem parada, sem faíscas no ar); render parado fora de `#corte` e com a aba oculta; teto de pixels por nível; `dispose` completo ao desligar.
+
+## Regerando a oficina
+
+```bash
+npm run assets:oficina                       # 1024 px, 256 amostras (~4 min numa GPU)
+npm run assets:oficina -- --size 512 --samples 32 --keep-blend   # prévia rápida + .blend para abrir no Blender
+```
+
+Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quando disponível. Se a posição da bancada ou das luminárias mudar, o manifesto (`oficina.json`) acompanha, e a cena lê dele.
+
+## Solução de problemas
+
+| Sintoma | Causa provável | O que fazer |
+| --- | --- | --- |
+| Legendas da sequência não grudam na tela | Algum ancestral de `#corte` com `overflow: hidden/auto` | Use `overflow: clip` |
+| Cena com a cor do tema errada | Paleta lida antes de o tema ser aplicado | Já tratado: a paleta é relida quando a cena fica pronta e a cada troca de `data-theme` |
+| Sala estourada (branca) | Exposição | `EXPOSURE` em `src/oficina/stage.ts` |
+| Manchas ou bandas na luz | Precisão do light map | Mais amostras no bake, ou `soften()` mais forte em `oficina.py` |
+| Nada aparece | Nível `off` (veja a tabela) ou WebGL 2 indisponível | `?oficina=high` para forçar; console mostra `[oficina]` em caso de falha |
