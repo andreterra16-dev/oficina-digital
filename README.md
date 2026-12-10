@@ -13,6 +13,7 @@ Campo Grande, MS · Brasil · Inglês avançado · Remoto ou híbrido
 [![Site](https://img.shields.io/badge/site-portifolioweb--andreterra.netlify.app-1B1917?style=flat-square)](https://portfolioweb-andreterra.netlify.app/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-André%20Ricco-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/andr%C3%A9-ricco-1674b8283/)
 [![E-mail](https://img.shields.io/badge/e--mail-andre.terra16%40gmail.com-E4622E?style=flat-square)](mailto:andre.terra16@gmail.com)
+[![CI](https://github.com/andreterra16-dev/oficina-digital/actions/workflows/ci.yml/badge.svg)](https://github.com/andreterra16-dev/oficina-digital/actions/workflows/ci.yml)
 
 <br>
 
@@ -174,7 +175,26 @@ Tem um projeto de web, dados ou IA em mente? Sempre aberto a conversar.
 
 Portfólio de página única. O código-fonte é TypeScript, 100% tipado em modo estrito, em `src/`.
 Um build (`npm run build`) compila essa fonte para o arquivo estático que o navegador carrega
-(`Portfolio Andre Ricco.dc.html`, com uma cópia dele em `index.html` para hospedagem estática).
+(`Portfolio Andre Ricco.dc.html`; o `index.html` publicado é a mesma página com o retrato
+pré-renderizado, veja abaixo).
+
+**Página que chega pronta.** O runtime monta a página no navegador a partir de modelos, então até o
+React renderizar não havia nada para ler. `npm run prerender` renderiza a página uma vez num
+navegador headless (português, tema padrão, sem 3D) e guarda um retrato estático em
+`prerender/pt.html`; o build o coloca no começo do `<body>` do `index.html`, e ele some no instante
+em que o runtime renderiza, com as animações da abertura continuando de onde estavam. O retrato é
+inerte (os elementos próprios viram `<div>` com shadow DOM declarativo, os ids viram `data-pre-id`),
+é o que vê quem navega sem JavaScript e não aparece para quem salvou inglês ou o outro tema. Num
+celular com CPU 4× mais lenta e 1,6 Mbps, o primeiro conteúdo passou de ~3,4 s para ~1,4 s.
+Título, descrição, card de preview (`npm run og-card`) e dados estruturados ficam no `<head>`
+estático, onde buscadores e previews de link leem.
+
+**Testes e CI.** `npm test` abre a página num navegador headless e confere: renderização em
+português e inglês sem erros, o retrato pré-renderizado, o `<head>` de previews, o Kanban pelo
+teclado, nada de 3D no modo leitura nem com o caso fechado, e o axe sem violações WCAG 2.1 A/AA
+nos dois temas. O CI (GitHub Actions) roda em cada PR: typecheck e build, confere que a saída do
+build e o retrato commitados batem com o código (`npm run prerender:check`) e roda os testes.
+Localmente os scripts usam o Edge; `BROWSER_CHANNEL=` usa o Chromium do Playwright.
 
 O site é bilíngue (português/inglês) e tem dois temas de cor — trocáveis ao vivo, sem recarregar
 a página, e lembrados na próxima visita.
@@ -199,9 +219,12 @@ src/
                a linha de triagem (triagem-linha + triagem-stage) e o Kanban (select-kanban)
   oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline;
                o painel de ferramentas, a linha de produção e a linha de triagem
-scripts/       compila src/ → arquivos publicados; scripts/depth gera os mapas de profundidade
+scripts/       compila src/ → arquivos publicados; pré-renderiza a página e gera o card de preview;
+               scripts/depth gera os mapas de profundidade
                e a camada do braço que acena; scripts/blender gera a oficina, as ferramentas e a esteira
 docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)
+prerender/     o retrato pré-renderizado da página (gerado por npm run prerender)
+tests/         testes no navegador (npm test)
 assets/        imagens do site; assets/depth tem os mapas de profundidade do personagem;
                assets/3d/oficina tem a oficina (GLB, light map e manifesto), as ferramentas e a esteira
 ```

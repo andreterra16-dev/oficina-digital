@@ -252,6 +252,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     // Apply initial theme to documentElement
     document.documentElement.setAttribute('data-theme', this.state.theme);
     updateFavicon(this.state.theme);
+    this._applyLang();
 
     this._move = (ev: MouseEvent): void => {
       const dx = (ev.clientX / window.innerWidth - 0.5), dy = (ev.clientY / window.innerHeight - 0.5);
@@ -311,6 +312,14 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   // yet for componentDidMount to have caught.
   override componentDidUpdate(): void {
     this._applyCoverSrc();
+    this._applyLang();
+  }
+
+  /** `<html lang>` follows the page's language (screen readers pick their
+   *  voice from it); the static page says pt-BR. */
+  private _applyLang(): void {
+    const lang = this.state.lang === 'en' ? 'en' : 'pt-BR';
+    if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
   }
 
   /** Sets each project cover's real `src` — imperatively, via

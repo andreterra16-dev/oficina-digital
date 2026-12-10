@@ -159,15 +159,79 @@ async function injectDcLogic(bundledJs: string): Promise<string> {
   return nextHtml;
 }
 
+/** Hides the raw template before support.js does it (and when JavaScript
+ *  never runs), and the snapshot for visitors whose saved language or theme
+ *  isn't the snapshot's: they keep the runtime's own first paint. Then swaps
+ *  the snapshot out the moment the runtime has rendered into #dc-root, with
+ *  the live page's CSS animations moved to where the snapshot's are, so the
+ *  intro doesn't restart. */
+const PRERENDER_BOOT = `<style>x-dc{display:none!important}html[data-pre="off"] #pre,html[data-pre="off"] #pre-css{display:none}</style>
+<script>
+  // Pre-rendered snapshot (prerender/pt.html, see scripts/prerender.ts).
+  (function () {
+    var html = document.documentElement;
+    var start = performance.now();
+    try {
+      if (localStorage.getItem('oficina-lang') === 'en' || localStorage.getItem('oficina-theme') === 'alternate') {
+        html.setAttribute('data-pre', 'off');
+      }
+    } catch (e) {}
+    var mo = new MutationObserver(function () {
+      var host = document.getElementById('dc-root');
+      if (!host || !host.firstChild) return;
+      mo.disconnect();
+      var pre = document.getElementById('pre');
+      var css = document.getElementById('pre-css');
+      // The intro (boot overlay, hero entrance) already played on the
+      // snapshot: the live page's CSS animations pick up where it is.
+      if (pre && html.getAttribute('data-pre') !== 'off' && host.getAnimations) {
+        try {
+          var elapsed = performance.now() - start;
+          host.getAnimations({ subtree: true }).forEach(function (a) {
+            if (a.timeline === document.timeline && a.animationName) a.currentTime = elapsed;
+          });
+        } catch (e) {}
+      }
+      if (pre) pre.remove();
+      if (css) css.remove();
+      // The runtime has put the page CSS in <head> while rendering: drop the
+      // copy, so the rules aren't matched twice for the page's whole life.
+      document.querySelectorAll('style[data-pre-page]').forEach(function (s) { s.remove(); });
+    });
+    mo.observe(document, { childList: true, subtree: true });
+  })();
+</script>
+`;
+
 /** Static hosts (Netlify, GitHub Pages, Vercel static, …) serve whatever sits
  *  at `/index.html` — they don't know to look for a file named
  *  `Portfolio Andre Ricco.dc.html` with a space and a custom extension in
- *  it. Mirroring the exact same bytes to `index.html` is what makes the
- *  deployed root URL actually resolve, instead of a 404. */
+ *  it. `index.html` is the same page plus, when `prerender/pt.html` exists
+ *  (`npm run prerender`), the pre-rendered snapshot right after <body>; the
+ *  .dc.html itself stays the editable source, without it. */
 async function writeIndexHtml(html: string): Promise<void> {
   const indexPath = path.join(root, 'index.html');
-  await writeFile(indexPath, html, 'utf8');
-  console.log(`  index.html  (mirror of Portfolio Andre Ricco.dc.html, for static hosting)`);
+  const snapshot = await readFile(path.join(root, 'prerender', 'pt.html'), 'utf8').catch(() => '');
+  let out = html;
+  if (snapshot) {
+    if (snapshot.includes('<x-dc') || snapshot.includes('</x-dc')) throw new Error('prerender/pt.html must not contain <x-dc>');
+    if (!/<body>\r?\n/.test(html)) throw new Error('Could not find <body> in the page');
+    out = out.replace(/<body>\r?\n/, (m) => m + PRERENDER_BOOT + snapshot);
+    // The page's CSS lives in the template's <helmet>, after the snapshot in
+    // the document: copied into <head> (fresh from the source on every
+    // build), the snapshot paints styled from the first frame, and the boot
+    // overlay's keyframes survive the moment the runtime swaps <x-dc> out.
+    // (The fonts are already in the page's static <head>.)
+    const xdc = html.indexOf('<x-dc>');
+    const helmet = html.slice(html.indexOf('<helmet>', xdc), html.indexOf('</helmet>', xdc));
+    const styles = helmet.match(/<style>[\s\S]*?<\/style>/g) ?? [];
+    if (!styles.length) throw new Error('Could not find the page CSS in <helmet>');
+    out = out.replace('</head>', styles.map((s) => s.replace('<style>', '<style data-pre-page>')).join('\n') + '\n</head>');
+  }
+  await writeFile(indexPath, out, 'utf8');
+  console.log(snapshot
+    ? `  index.html  (the page + pre-rendered snapshot, ${snapshot.length.toLocaleString()} bytes)`
+    : `  index.html  (mirror of Portfolio Andre Ricco.dc.html; no prerender/pt.html yet)`);
 }
 
 async function main(): Promise<void> {
