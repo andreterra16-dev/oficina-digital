@@ -327,8 +327,8 @@ ${Array.from({ length: N }, (_, k) => `.gf[data-step="${k}"] .gf-ping[data-ping=
     private _render(): void {
       const L = this._lang;
       const steps = FLOW_STEPS.map((s, i) =>
-        `<li><button type="button" class="gf-step" data-go="${i}" aria-label="${pad2(i + 1)} · ${s.title[L]}">`
-        + `<span class="gf-step-ic">${icon(s.icon, 16)}</span><span class="gf-step-n">${pad2(i + 1)}</span><span class="gf-step-t">${s.short[L]}</span><i class="gf-prog"></i></button></li>`).join('');
+        `<li><button type="button" class="gf-step" data-go="${i}" aria-label="${pad2(i + 1)} ${s.short[L]}: ${s.title[L]}">`
+        + `<span class="gf-step-ic">${icon(s.icon, 16)}</span><span class="gf-step-n">${pad2(i + 1)}</span> <span class="gf-step-t">${s.short[L]}</span><i class="gf-prog"></i></button></li>`).join('');
       if (!this._mount) return;
       this._mount.innerHTML = `
 <div class="gf" style="--gf-ms:${STEP_MS}ms">
@@ -345,7 +345,7 @@ ${Array.from({ length: N }, (_, k) => `.gf[data-step="${k}"] .gf-ping[data-ping=
       <span class="gf-check">${icon('check', 14)}<span>verify</span></span>
     </div>
   </div>
-  <ol class="gf-steps" role="group" aria-label="${this._t(FLOW_UI.steps)}" style="list-style:none">${steps}</ol>
+  <ol class="gf-steps" aria-label="${this._t(FLOW_UI.steps)}" style="list-style:none">${steps}</ol>
   <div class="gf-detail" data-detail></div>
 </div>`;
       this._root = this._mount.querySelector<HTMLElement>('.gf');
