@@ -8,6 +8,11 @@
      move: fetch its renderer module, texture and depth map right away, in
      parallel with the page's own scripts, instead of when the component asks. -->
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
+<!-- React itself: support.js only requests it once it runs; preloading the same
+     URLs (same SRI and CORS mode as support.js uses, so the browser reuses the
+     response) lets the download start with the page. -->
+<link rel="preload" as="script" href="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous">
+<link rel="preload" as="script" href="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous">
 <script>
   // Reading mode (header "3D" toggle, persisted by component.ts) must be known
   // before <oficina-scene> connects during parsing, or the workshop would start
