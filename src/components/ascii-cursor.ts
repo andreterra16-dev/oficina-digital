@@ -23,6 +23,7 @@
     private _up = false;
     private _raf = 0;
     private _sraf = 0;
+    private _idle = 0;
     private _onResize: (() => void) | null = null;
     private _onMove: ((e: PointerEvent) => void) | null = null;
     private _onOut: (() => void) | null = null;
@@ -37,6 +38,17 @@
     private _onMobileChange: ((e: MediaQueryListEvent) => void) | null = null;
 
     connectedCallback(): void {
+      if (this._up || this._idle) return;
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      // Mount when the main thread is idle, not mid page render: the setup
+      // reads computed styles and layout, which forced a full-page recalc
+      // while React was still mounting. The runtime also replaces this
+      // element right after mount; the first instance then never sets up.
+      const idle = window.requestIdleCallback ?? ((cb: () => void): number => window.setTimeout(cb, 300));
+      this._idle = idle(() => { this._idle = 0; if (this.isConnected) this._mount(); }, { timeout: 2500 });
+    }
+
+    private _mount(): void {
       if (this._up) return;
       // This element is 100% decorative motion — a continuous rAF loop
       // scrambling glyphs under the pointer — with no informational content,
@@ -125,6 +137,17 @@
       this._onMobileChange = (e: MediaQueryListEvent): void => { isMobile = e.matches; };
       mobileMql.addEventListener('change', this._onMobileChange);
 
+      // The loop sleeps while nothing is on screen and nothing moves: an idle
+      // full-viewport clear every frame cost seconds of main thread on a
+      // throttled phone. Input (pointer, touch, scroll, tab back) wakes it.
+      let last = performance.now();
+      let cleared = true;
+      const wake = (): void => {
+        if (this._raf || !this._up) return;
+        last = performance.now();
+        this._raf = requestAnimationFrame(frame);
+      };
+
       let mx = -1e4, my = -1e4, tx = -1e4, ty = -1e4;
       // Touch input gets its own reactivity profile below (near-zero lerp lag,
       // wider/denser hit footprint) so a finger drag reads as "cutting"
@@ -133,7 +156,7 @@
       // click and shouldn't clear the trail, but a touch's finger lifting is
       // the end of the "cut" and should let the mark start healing/fading.
       let touching = false;
-      this._onMove = (e: PointerEvent): void => { touching = e.pointerType === 'touch'; mx = e.clientX; my = e.clientY; };
+      this._onMove = (e: PointerEvent): void => { touching = e.pointerType === 'touch'; mx = e.clientX; my = e.clientY; wake(); };
       this._onOut = (): void => { mx = -1e4; my = -1e4; };
       this._onUp = (e: PointerEvent): void => { if (e.pointerType === 'touch') this._onOut?.(); };
       window.addEventListener('pointermove', this._onMove, { passive: true });
@@ -174,7 +197,7 @@
         fingerDown = true;
         if (e.touches.length > 1) { glitchUntil = performance.now() / 1000 + GLITCH_DELAY_S; return; }
         const t = e.touches[0];
-        if (t) { touchX = t.clientX; touchY = t.clientY; touching = true; mx = touchX; my = touchY; }
+        if (t) { touchX = t.clientX; touchY = t.clientY; touching = true; mx = touchX; my = touchY; wake(); }
       };
       this._onTouchMove = (e: TouchEvent): void => {
         if (e.touches.length > 1) { glitchUntil = performance.now() / 1000 + GLITCH_DELAY_S; return; }
@@ -188,7 +211,7 @@
       window.addEventListener('touchcancel', this._onTouchEnd, { passive: true });
 
       let vis = true;
-      this._onVis = (): void => { vis = !document.hidden; };
+      this._onVis = (): void => { vis = !document.hidden; if (vis) wake(); };
       document.addEventListener('visibilitychange', this._onVis);
 
       // intensity: full over the hero, eased down to `fadeTo` once scrolled past it
@@ -208,15 +231,16 @@
         // sending. Gated to `fingerDown` (not just "was touching") so an
         // inertia scroll that continues after the finger lifts doesn't
         // keep stamping a contact point that no longer exists.
-        if (fingerDown) { touching = true; mx = touchX; my = touchY; }
+        if (fingerDown) { touching = true; mx = touchX; my = touchY; wake(); }
         if (!this._sraf) this._sraf = requestAnimationFrame(() => { this._sraf = 0; readScroll(); });
       };
       window.addEventListener('scroll', this._onScroll, { passive: true });
 
-      let last = performance.now();
+      // Defined after the listeners that call wake(); none can fire before this
+      // synchronous setup finishes, so frame always exists by then.
       const frame = (now: number): void => {
-        this._raf = requestAnimationFrame(frame);
-        if (!vis) { last = now; return; }
+        this._raf = 0;
+        if (!vis) return; // asleep until the tab is visible again
         const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
         last = now;
         const t = now / 1000;
@@ -301,6 +325,11 @@
           }
         }
 
+        if (!moving && active.size === 0) {
+          if (!cleared) { ctx.clearRect(0, 0, w, h); cleared = true; }
+          return; // asleep until the next input
+        }
+        cleared = false;
         ctx.clearRect(0, 0, w, h);
         ctx.font = '600 ' + (cell - 6) + 'px monospace';
         ctx.textAlign = 'center';
@@ -322,13 +351,17 @@
           ctx.fillText(g.char, x + cell / 2, y + cell / 2);
         }
         ctx.globalAlpha = 1;
+        this._raf = requestAnimationFrame(frame);
       };
-      this._raf = requestAnimationFrame(frame);
+      wake();
     }
 
     disconnectedCallback(): void {
+      if (this._idle) { (window.cancelIdleCallback ?? window.clearTimeout)(this._idle); this._idle = 0; }
       cancelAnimationFrame(this._raf);
+      this._raf = 0;
       if (this._sraf) cancelAnimationFrame(this._sraf);
+      this._sraf = 0;
       if (this._onResize) window.removeEventListener('resize', this._onResize);
       if (this._onMove) window.removeEventListener('pointermove', this._onMove);
       if (this._onUp) { window.removeEventListener('pointerup', this._onUp); window.removeEventListener('pointercancel', this._onUp); }
