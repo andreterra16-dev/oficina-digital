@@ -35,5 +35,10 @@ export function readPalette(): Palette {
     // Light colours are part of the theme's mood, not of its CSS tokens.
     lamp: theme === 'alternate' ? [0.72, 0.86, 1.0] : [1.0, 0.8, 0.58],
     ambient: theme === 'alternate' ? [0.32, 0.45, 0.75] : [0.5, 0.45, 0.42],
+    branches: {
+      ia: parseColor(css.getPropertyValue('--color-branch-ia'), [0.78, 0.12, 0.03]),
+      web: parseColor(css.getPropertyValue('--color-branch-web'), [0.75, 0.38, 0.06]),
+      dados: parseColor(css.getPropertyValue('--color-branch-dados'), [0.21, 0.26, 0.28]),
+    },
   };
 }

@@ -207,6 +207,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   // local closure inside `componentDidMount`.
   private _move: ((ev: MouseEvent) => void) | null = null;
   private _scroll: (() => void) | null = null;
+  private _toolPick: ((ev: Event) => void) | null = null;
 
   constructor(props: ComponentProps) {
     super(props);
@@ -255,6 +256,14 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     window.addEventListener('scroll', this._scroll, { passive: true });
     tick();
 
+    // A tool clicked on the 3D pegboard (<painel-ferramentas>) selects its
+    // skill exactly like a click on the terminal's command chip.
+    this._toolPick = (ev: Event): void => {
+      const id = (ev as CustomEvent<{ id?: unknown }>).detail?.id;
+      if (typeof id === 'string' && SKILLS.some((s) => s.id === id)) this._selectSkill(id);
+    };
+    document.addEventListener('oficina-skill', this._toolPick);
+
     this._applyCoverSrc();
   }
 
@@ -294,6 +303,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   override componentWillUnmount(): void {
     if (this._move) window.removeEventListener('mousemove', this._move);
     if (this._scroll) window.removeEventListener('scroll', this._scroll);
+    if (this._toolPick) document.removeEventListener('oficina-skill', this._toolPick);
   }
 
   toggleLang = (): void => {
@@ -331,9 +341,13 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     // was previously typed — otherwise a stale typed query still matching
     // some *other* skill would keep overriding the just-clicked node in
     // `renderVals()`'s `sel` (typed match takes priority — see there).
+    this._selectSkill(id);
+  };
+
+  private _selectSkill(id: string): void {
     this.setState({ skill: id, terminalQuery: '', skillNonce: this.state.skillNonce + 1 });
     this._keepSpriteInView();
-  };
+  }
 
   /** On a phone the command chips can sit a screen away from the readout
    *  they drive, so a tap would animate the pixel illustration somewhere the

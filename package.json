@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "build": "tsx scripts/build.ts",
     "verify": "npm run typecheck && npm run build",
-    "assets:oficina": "tsx scripts/blender/run.ts"
+    "assets:oficina": "tsx scripts/blender/run.ts oficina",
+    "assets:ferramentas": "tsx scripts/blender/run.ts ferramentas"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

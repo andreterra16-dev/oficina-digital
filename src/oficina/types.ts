@@ -29,6 +29,8 @@ export interface Palette {
   lamp: [number, number, number];
   /** Ambient (window) light colour. */
   ambient: [number, number, number];
+  /** The skill branches' colours (`--color-branch-*`), for the pegboard tools. */
+  branches: Record<'ia' | 'web' | 'dados', [number, number, number]>;
 }
 
 export interface StageOptions {
