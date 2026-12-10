@@ -37,6 +37,17 @@ function closestFromTarget(ev: SyntheticEvent, selector: string): HTMLElement | 
 
 const LANG_STORAGE_KEY = 'oficina-lang';
 const THEME_STORAGE_KEY = 'oficina-theme';
+/** Also read by the inline <head> script in the .dc.html, before any element
+ *  connects — keep the two in step. */
+const READING_STORAGE_KEY = 'oficina-reading';
+
+function loadReading(): boolean {
+  try {
+    return localStorage.getItem(READING_STORAGE_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
 
 function loadLang(): 'pt' | 'en' {
   try {
@@ -106,6 +117,11 @@ interface RenderVals {
   currentThemeIcon: string;
   toggleLang: () => void;
   toggleTheme: () => void;
+  toggleReading: () => void;
+  /** `aria-pressed` of the reading-mode button: "true" while reading mode is on. */
+  readingOn: 'true' | 'false';
+  /** The button's status dot: lit (accent) while the 3D experience is on. */
+  readingDotStyle: string;
   /** wa.me deep links pre-filled with the active language's message —
    *  computed here (not left as static hrefs in the `.dc.html`) so they
    *  actually change with `lang`. */
@@ -168,6 +184,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     likes: loadLikes(),
     lang: loadLang(),
     theme: loadTheme(),
+    reading: loadReading(),
   };
 
   readonly heroChar: RefObject<HTMLDivElement>;
@@ -295,6 +312,15 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     } catch {}
     document.documentElement.setAttribute('data-theme', nextTheme);
     updateFavicon(nextTheme);
+  };
+
+  toggleReading = (): void => {
+    const reading = !this.state.reading;
+    this.setState({ reading });
+    try {
+      localStorage.setItem(READING_STORAGE_KEY, reading ? 'on' : 'off');
+    } catch {}
+    document.documentElement.setAttribute('data-reading', reading ? 'on' : 'off');
   };
 
   pickSkill = (ev: ReactMouseEvent): void => {
@@ -536,6 +562,11 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       currentThemeIcon: this.state.theme === 'default' ? '🌙' : '☀',
       toggleLang: this.toggleLang,
       toggleTheme: this.toggleTheme,
+      toggleReading: this.toggleReading,
+      readingOn: this.state.reading ? 'true' : 'false',
+      readingDotStyle: 'width:6px;height:6px;border-radius:50%;flex:none;transition:background .25s,box-shadow .25s;' + (this.state.reading
+        ? 'background:transparent;box-shadow:inset 0 0 0 1px var(--color-text-muted)'
+        : 'background:var(--color-accent);box-shadow:0 0 8px var(--color-accent)'),
       // `t['key']` (not `t.key`): `t` is a plain `Record<string, string>` —
       // bracket access is what `noPropertyAccessFromIndexSignature` requires
       // for it, same as everywhere else this file reads through an index

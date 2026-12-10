@@ -15,6 +15,7 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   headerCta: { pt: 'Entrega', en: 'Delivery' },
   headerLangToggle: { pt: 'Mudar idioma', en: 'Switch language' },
   headerThemeToggle: { pt: 'Alterar tema', en: 'Switch theme' },
+  headerReadingToggle: { pt: '3D · modo leitura (liga e desliga a oficina em 3D)', en: '3D · reading mode (turns the 3D workshop on and off)' },
   railLabel: { pt: 'montagem', en: 'assembly' },
 
   // boot sequence — decorative terminal intro, plays once per page load
@@ -42,6 +43,24 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   heroLiveLabel: { pt: 'bancada · ao vivo', en: 'workbench · live' },
   heroLiveBadge: { pt: 'modelando o problema', en: 'modeling the problem' },
   heroScrollHint: { pt: 'role para montar', en: 'scroll to assemble' },
+
+  // "corte e dobra" — the origin story, told over the 3D workshop sequence
+  // (or as a plain four-step list without it; see #corte in the .dc.html)
+  corteStage: { pt: 'Etapa 01.5 · origem', en: 'Stage 01.5 · origin' },
+  corteTitle: { pt: 'Da chapa de aço ao software.', en: 'From sheet steel to software.' },
+  corteStep0Label: { pt: '01 · Chão de fábrica', en: '01 · Factory floor' },
+  corteStep0Title: { pt: 'Antes do código, o aço.', en: 'Before code, steel.' },
+  corteStep0Text: { pt: 'Comecei no planejamento e controle de produção (PCP) de uma operação de corte e dobra de aço. Lá aprendi a planejar antes de produzir.', en: 'I started in production planning and control (PCP) for a steel cutting and bending operation. That is where I learned to plan before building.' },
+  corteStep1Label: { pt: '02 · Corte', en: '02 · Cut' },
+  corteStep1Title: { pt: 'Medir duas vezes, cortar uma.', en: 'Measure twice, cut once.' },
+  corteStep1Text: { pt: 'Um corte errado na chapa vira sucata; no software, vira retrabalho. Por isso modelo o problema antes de escrever a primeira linha.', en: 'A wrong cut turns sheet metal into scrap; in software, it turns into rework. So I model the problem before writing the first line.' },
+  corteStep2Label: { pt: '03 · Dobra', en: '03 · Bend' },
+  corteStep2Title: { pt: 'Cada dobra é uma decisão de projeto.', en: 'Every bend is a design decision.' },
+  corteStep2Text: { pt: 'A ordem das dobras decide se a peça fecha. A ordem das decisões decide se o sistema aguenta crescer.', en: 'The order of the bends decides whether the part closes. The order of the decisions decides whether the system can grow.' },
+  corteStep3Label: { pt: '04 · Montagem', en: '04 · Assembly' },
+  corteStep3Title: { pt: 'A mesma lógica, agora em software.', en: 'The same logic, now in software.' },
+  corteStep3Text: { pt: 'Da chapa à tela: o que eu construo hoje começa na bancada logo abaixo.', en: 'From sheet to screen: what I build today starts at the workbench right below.' },
+  corteSkip: { pt: 'Pular para a bancada', en: 'Skip to the workbench' },
 
   // "bancada de ia" (workbench) section
   workbenchStage: { pt: 'Etapa 02 · bancada', en: 'Stage 02 · workbench' },

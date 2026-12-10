@@ -1,0 +1,51 @@
+{
+  "generatedBy": "scripts/blender/oficina.py",
+  "blender": "5.3.1",
+  "lightMap": {
+    "file": "oficina-light.webp",
+    "size": 1024,
+    "scale": 6.353691,
+    "encoding": "sqrt; RGB = tubes 0..2, A = ambient (1/255 offset)"
+  },
+  "benchTop": [
+    0,
+    0.9,
+    0
+  ],
+  "benchSize": [
+    2.6,
+    1.3
+  ],
+  "lamps": [
+    [
+      -4.2,
+      3.4,
+      -0.2
+    ],
+    [
+      0.0,
+      3.4,
+      -0.2
+    ],
+    [
+      4.3,
+      3.4,
+      -0.2
+    ]
+  ],
+  "laserTable": [
+    4.3,
+    0.84,
+    -1.2
+  ],
+  "pressBrake": [
+    -4.2,
+    0.9,
+    -1.4
+  ],
+  "sign": [
+    0,
+    3.12,
+    -3.44
+  ]
+}
