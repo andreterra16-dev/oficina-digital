@@ -450,6 +450,9 @@ const KANBAN_TEXT = {
     cancel: { pt: 'Cancelar', en: 'Cancel' },
     moveTo: { pt: 'Mover para', en: 'Move to' },
     board: { pt: 'Kanban de demonstração, com dados fictícios', en: 'Demo Kanban, made-up data' },
+    noJourney: { pt: 'sem jornada', en: 'no journey' },
+    interview: { pt: 'jornada com entrevista', en: 'journey with interview' },
+    pending: { pt: 'decisão pendente', en: 'decision pending' },
   },
 } as const;
 
