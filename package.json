@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "build": "tsx scripts/build.ts",
     "verify": "npm run typecheck && npm run build",
+    "prerender": "tsx scripts/prerender.ts && npm run build",
+    "prerender:check": "tsx scripts/prerender.ts --check",
     "assets:oficina": "tsx scripts/blender/run.ts oficina",
     "assets:ferramentas": "tsx scripts/blender/run.ts ferramentas",
     "assets:linha": "tsx scripts/blender/run.ts linha"
