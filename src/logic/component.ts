@@ -9,6 +9,7 @@ import { updateFavicon } from './favicon';
 import { logoMark } from './logo-mark';
 import { whatsAppLink } from './whatsapp';
 import { TRANSLATIONS } from '../data/translations';
+import type { LinhaItem } from '../oficina/linha';
 import type {
   ComponentProps,
   ComponentState,
@@ -97,6 +98,8 @@ interface RenderVals {
   projects: readonly EnrichedProject[];
   /** The flagship projects (see `FEATURED`), as full feature panels. */
   featuredProjects: readonly FeaturedView[];
+  /** Every project as JSON, for the 3D production line (<linha-producao items>). */
+  lineItems: string;
   activeProject: EnrichedProject | null;
   openProject: (ev: ReactMouseEvent) => void;
   closeProject: () => void;
@@ -175,6 +178,23 @@ function asciiLevelBar(lvl: number): string {
   return '█'.repeat(filled) + '░'.repeat(10 - filled);
 }
 
+/** The projects as parts of the 3D production line, in page order. Static:
+ *  titles are names, not translated, and nothing here depends on state. The
+ *  flagship ones show their live-site screenshot; the rest their card cover. */
+const LINE_ITEMS = JSON.stringify(PROJECTS.map((p): LinhaItem => {
+  const feat = FEATURED[p.id];
+  return {
+    id: p.id,
+    order: p.order,
+    title: p.title,
+    color: p.color,
+    // An illustrated project (no logo) rides as a plain painted part.
+    cover: feat?.screenshot ?? p.logo ?? '',
+    fit: feat || (p.logo !== null && p.logoIsScreenshot) ? 'cover' : 'contain',
+    featured: !!feat,
+  };
+}));
+
 class Component extends DCLogic<ComponentProps, ComponentState> {
   override state: ComponentState = {
     skill: 'ia',
@@ -208,6 +228,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   private _move: ((ev: MouseEvent) => void) | null = null;
   private _scroll: (() => void) | null = null;
   private _toolPick: ((ev: Event) => void) | null = null;
+  private _partPick: ((ev: Event) => void) | null = null;
 
   constructor(props: ComponentProps) {
     super(props);
@@ -263,6 +284,13 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       if (typeof id === 'string' && SKILLS.some((s) => s.id === id)) this._selectSkill(id);
     };
     document.addEventListener('oficina-skill', this._toolPick);
+    // A part clicked on the 3D production line (<linha-producao>) opens its
+    // project's case, like a click on the card.
+    this._partPick = (ev: Event): void => {
+      const id = (ev as CustomEvent<{ id?: unknown }>).detail?.id;
+      if (typeof id === 'string' && PROJECTS.some((p) => p.id === id)) this.setState({ project: id });
+    };
+    document.addEventListener('oficina-project', this._partPick);
 
     this._applyCoverSrc();
   }
@@ -304,6 +332,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     if (this._move) window.removeEventListener('mousemove', this._move);
     if (this._scroll) window.removeEventListener('scroll', this._scroll);
     if (this._toolPick) document.removeEventListener('oficina-skill', this._toolPick);
+    if (this._partPick) document.removeEventListener('oficina-project', this._partPick);
   }
 
   toggleLang = (): void => {
@@ -556,6 +585,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       logoMarkModal: logoMark(22, false, this.state.theme),
       projects: PROJECTS.filter((p) => !FEATURED[p.id]).map((p) => this.enrichProject(p, lang)),
       featuredProjects: this.featuredViews(lang),
+      lineItems: LINE_ITEMS,
       activeProject: activeProjectSource ? this.enrichProject(activeProjectSource, lang) : null,
       openProject: this.openProject,
       closeProject: this.closeProject,

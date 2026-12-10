@@ -78,6 +78,7 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   workbenchCard3Title: { pt: 'Entrega', en: 'Delivery' },
   workbenchCard3Desc: { pt: 'Do protótipo ao deploy: interface em Next.js, API em Node, dados em PostgreSQL, tudo containerizado com Docker.', en: 'From prototype to deploy: Next.js frontend, Node API, PostgreSQL data, all containerized with Docker.' },
   workbenchTerminalPlaceholder: { pt: 'ex.: react, docker…', en: 'e.g.: react, docker…' },
+  linhaHint: { pt: 'a linha de produção · cada projeto sai do desenho técnico para a peça pronta · clique numa peça para abrir o case', en: 'the production line · each project goes from technical drawing to finished part · click a part to open its case' },
   workbenchPanelHint: { pt: 'o painel de ferramentas · clique numa ferramenta ou num comando do terminal', en: 'the tool panel · click a tool or a terminal command' },
   workbenchTerminalHint: { pt: 'digite o nome de uma peça · [TAB] completa · [CLIQUE] numa peça também funciona', en: "type a piece's name · [TAB] completes · [CLICK] a piece also works" },
   workbenchTerminalNotFound: { pt: 'termo não encontrado — tente outro ou clique numa peça', en: 'term not found — try another, or click a piece' },
