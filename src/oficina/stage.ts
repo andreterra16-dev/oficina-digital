@@ -280,6 +280,11 @@ export async function createStage(opts: StageOptions): Promise<OficinaStage> {
     if (composer) composer.render(dt); else renderer.render(scene, camera);
   };
 
+  // Link the scene's shader programs before the first frame. With
+  // KHR_parallel_shader_compile the driver links off the main thread, so the
+  // first draw no longer blocks on it (it was the page's longest task).
+  await renderer.compileAsync(scene, camera).catch(() => undefined);
+
   return {
     setScroll(hero, s): void { heroT = hero; storyT = clamp01(s); },
     setPointer(x, y): void { ptx = x; pty = y; },

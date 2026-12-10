@@ -1,5 +1,7 @@
 // <pixel-reveal src="..." pixel-size="28" duration="2.2" replay="true" fade="0.9">
 // Canvas tile-by-tile unfold reveal. Fills its container. Skips empty (transparent) tiles.
+// The image is downloaded and its tiles prepared only when the element comes
+// near the viewport.
 //
 // Compiled standalone (esbuild, --bundle --format=iife) and loaded via a
 // plain <script src="./components/pixel-reveal.js"> tag — no module
@@ -45,6 +47,8 @@
     private _ro: ResizeObserver | null = null;
     private _io: IntersectionObserver | null = null;
     private _rt: ReturnType<typeof setTimeout> | undefined;
+    private _near = false;
+    private _nearIo: IntersectionObserver | null = null;
 
     connectedCallback(): void {
       if (!this._built) {
@@ -54,12 +58,6 @@
           position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none',
         });
         this.appendChild(this._canvas);
-      }
-      const src = this.getAttribute('src');
-      if (src) {
-        loadImage(src)
-          .then((im) => { this._img = im; this._build(); })
-          .catch(() => {});
       }
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -80,12 +78,24 @@
         });
       }, { threshold: 0.15 });
       this._io.observe(this);
+      this._nearIo = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        this._near = true;
+        this._nearIo?.disconnect();
+        const src = this.getAttribute('src');
+        if (!src) return;
+        loadImage(src)
+          .then((im) => { this._img = im; this._build(); })
+          .catch(() => {});
+      }, { rootMargin: '50% 0px' });
+      this._nearIo.observe(this);
     }
 
     disconnectedCallback(): void {
       if (this._raf) cancelAnimationFrame(this._raf);
       if (this._ro) this._ro.disconnect();
       if (this._io) this._io.disconnect();
+      if (this._nearIo) this._nearIo.disconnect();
       clearTimeout(this._rt);
     }
 
@@ -98,7 +108,7 @@
 
     private _build(): void {
       const img = this._img, cv = this._canvas;
-      if (!img || !cv) return;
+      if (!img || !cv || !this._near) return;
       const r = this.getBoundingClientRect();
       const cw = Math.round(r.width) || this.clientWidth;
       const ch = Math.round(r.height) || this.clientHeight;
@@ -113,18 +123,7 @@
       cv.height = Math.round(ch * dpr);
       const off = this._off || (this._off = document.createElement('canvas'));
       off.width = cv.width; off.height = cv.height;
-      // `willReadFrequently` — this is the one canvas on the page that ever
-      // calls `getImageData` (the alpha scan just below, once per image
-      // load/resize to find which tiles aren't fully transparent). Without
-      // the hint, browsers default to GPU-backed 2D contexts and the first
-      // readback forces a GPU→CPU sync, logging a "Multiple readback
-      // operations" perf warning; this hint tells the browser up front to
-      // back this context with a CPU-side buffer instead, which is
-      // actually faster for a context whose whole purpose here is to be
-      // read from. The *visible* `<canvas>` this component paints tiles
-      // onto (`_clear`/`_drawFull`/`_animate` below) never reads pixels
-      // back — only draws — so it doesn't take this option.
-      const octx = off.getContext('2d', { willReadFrequently: true });
+      const octx = off.getContext('2d');
       if (!octx) return;
       octx.clearRect(0, 0, off.width, off.height);
       octx.imageSmoothingQuality = 'high';
@@ -133,24 +132,30 @@
       const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
       octx.drawImage(img, ((cw - dw) / 2) * dpr, ((ch - dh) / 2) * dpr, dw * dpr, dh * dpr);
 
-      const data = octx.getImageData(0, 0, off.width, off.height).data;
+      // Which tiles hold anything: the image drawn again at SCAN pixels per
+      // tile and read back once. That small canvas is the only one on the page
+      // that calls getImageData (hence `willReadFrequently`, a CPU-side
+      // buffer); reading the full-size canvas instead was one of the longest
+      // tasks of the page load on a phone.
+      const SCAN = 6;
       const cols = Math.ceil(cw / px), rows = Math.ceil(ch / px);
+      const k = SCAN / px;
+      const scan = document.createElement('canvas');
+      scan.width = cols * SCAN; scan.height = rows * SCAN;
+      const sctx = scan.getContext('2d', { willReadFrequently: true });
+      if (!sctx) return;
+      sctx.drawImage(img, ((cw - dw) / 2) * k, ((ch - dh) / 2) * k, dw * k, dh * k);
+      const data = sctx.getImageData(0, 0, scan.width, scan.height).data;
       const tiles: Tile[] = [];
       for (let row = 0; row < rows; row++) {
         for (let c = 0; c < cols; c++) {
-          const x = c * px, y = row * px;
-          const x0 = Math.floor(x * dpr), y0 = Math.floor(y * dpr);
-          const x1 = Math.min(off.width, Math.ceil((x + px) * dpr));
-          const y1 = Math.min(off.height, Math.ceil((y + px) * dpr));
           let has = false;
-          const stepY = Math.max(1, Math.floor((y1 - y0) / 6));
-          const stepX = Math.max(1, Math.floor((x1 - x0) / 6));
-          for (let sy = y0; sy < y1 && !has; sy += stepY) {
-            for (let sx = x0; sx < x1; sx += stepX) {
-              if ((data[(sy * off.width + sx) * 4 + 3] ?? 0) > 6) { has = true; break; }
+          for (let sy = row * SCAN; sy < (row + 1) * SCAN && !has; sy++) {
+            for (let sx = c * SCAN; sx < (c + 1) * SCAN; sx++) {
+              if ((data[(sy * scan.width + sx) * 4 + 3] ?? 0) > 6) { has = true; break; }
             }
           }
-          if (has) tiles.push({ x, y });
+          if (has) tiles.push({ x: c * px, y: row * px });
         }
       }
       for (let i = tiles.length - 1; i > 0; i--) {

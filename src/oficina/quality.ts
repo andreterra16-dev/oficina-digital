@@ -15,7 +15,7 @@ function override(): Tier | null {
 /** WebGL 2 on a real GPU: `failIfMajorPerformanceCaveat` refuses the context
  *  when the browser would fall back to software rendering (a blocklisted GPU,
  *  SwiftShader), where the workshop would crawl at a few frames a second. */
-function hasFastWebGL2(): boolean {
+export function hasFastWebGL2(): boolean {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     gl?.getExtension('WEBGL_lose_context')?.loseContext();

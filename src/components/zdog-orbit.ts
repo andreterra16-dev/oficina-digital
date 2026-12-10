@@ -10,7 +10,8 @@
 // Zdog is tiny (~30 KB) and has no WebGL, so it is bundled right into this
 // file. It renders inside a shadow root for the same reason as the other
 // custom elements here (the DC runtime adopts light-DOM children into React).
-// Under `prefers-reduced-motion` it paints one still frame.
+// Under `prefers-reduced-motion` it paints one still frame. It is built the
+// first time it comes near the viewport.
 //
 // Compiled standalone (esbuild, --bundle --format=iife) and loaded via a
 // plain <script src="./components/zdog-orbit.js"> tag.
@@ -63,6 +64,8 @@ import Zdog from 'zdog';
     private _t = 0;
     private _last = 0;
     private _reduced = false;
+    private _rz = 0;
+    private _size = '';
 
     connectedCallback(): void {
       if (this._canvas) return;
@@ -74,13 +77,21 @@ import Zdog from 'zdog';
       sr.append(st, this._canvas);
       this._reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-      this._build();
+      // Built on first sight, not on connect: the instances beside the lower
+      // portraits cost nothing until the visitor gets near them.
       this._io = new IntersectionObserver((es) => {
         for (const e of es) this._visible = e.isIntersecting;
+        if (this._visible && !this._illo) this._build();
         this._sync();
-      });
+      }, { rootMargin: '200px 0px' });
       this._io.observe(this);
-      this._ro = new ResizeObserver(() => { this._resize(); this._render(); });
+      // Layout settles in several steps while the page loads (fonts, the live
+      // page replacing the snapshot); coalesce them into one resize per frame
+      // and skip the ones that did not change the size.
+      this._ro = new ResizeObserver(() => {
+        if (this._rz) return;
+        this._rz = requestAnimationFrame(() => { this._rz = 0; if (this._resize()) this._render(); });
+      });
       this._ro.observe(this);
       this._themeObserver = new MutationObserver(() => { this._paint(); this._render(); });
       this._themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -91,6 +102,9 @@ import Zdog from 'zdog';
     disconnectedCallback(): void {
       cancelAnimationFrame(this._raf);
       this._raf = 0;
+      cancelAnimationFrame(this._rz);
+      this._rz = 0;
+      this._size = '';
       this._io?.disconnect();
       this._ro?.disconnect();
       this._themeObserver?.disconnect();
@@ -196,10 +210,14 @@ import Zdog from 'zdog';
       this._items.forEach((it) => it.paint(this._color));
     }
 
-    private _resize(): void {
+    /** Fits the set to the element; false when the size did not change. */
+    private _resize(): boolean {
       const illo = this._illo;
-      if (!illo) return;
+      if (!illo) return false;
       const w = Math.max(1, this.clientWidth), h = Math.max(1, this.clientHeight);
+      const size = w + 'x' + h;
+      if (size === this._size) return false;
+      this._size = size;
       illo.setSize(w, h);
       // Scale the whole set with the canvas so it reads the same on a phone.
       illo.zoom = Math.max(0.55, Math.min(1.25, Math.min(w, h * 0.72) / 520));
@@ -207,6 +225,7 @@ import Zdog from 'zdog';
         it.baseY = (it.fy * h) / illo.zoom;
         it.anchor.translate = { x: (it.fx * w) / illo.zoom, y: it.baseY, z: it.z };
       }
+      return true;
     }
 
     private _render(): void {
