@@ -86,7 +86,7 @@ export async function createStage(opts: StageOptions): Promise<OficinaStage> {
   sheet.group.position.set(m.benchTop[0], m.benchTop[1] + 0.0015, m.benchTop[2] + 0.57);
   scene.add(sheet.group);
   const screen = new Screen();
-  sheet.screenFace.add(screen.mesh);
+  sheet.screenFace.add(screen.group);
 
   // Real-time lights only for the moving steel (the room's light is baked):
   // one point light per tube fixture, following that fixture's on-level.
@@ -189,6 +189,14 @@ export async function createStage(opts: StageOptions): Promise<OficinaStage> {
     return Math.min(78, (half * 360) / Math.PI);
   };
 
+  /** On screens narrower than fovFor can widen to, how much farther the camera
+   *  must stand to keep the 16:9 framing's width (1 when it fits). */
+  const fitOut = (fov16x9: number): number => {
+    if (aspect >= 16 / 9) return 1;
+    const need = Math.tan((fov16x9 * Math.PI) / 360) * (16 / 9) / aspect;
+    return need / Math.tan((fovFor(fov16x9) * Math.PI) / 360);
+  };
+
   const resize = (): void => {
     const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
     aspect = w / h;
@@ -240,6 +248,17 @@ export async function createStage(opts: StageOptions): Promise<OficinaStage> {
     const portrait = clamp01((1.1 - aspect) / 0.6) * h;
     target.set(lerp(HERO.tx, cam.tx, h), lerp(HERO.ty, cam.ty, h) - portrait * 0.22, lerp(HERO.tz, cam.tz, h));
     let fov = fovFor(lerp(HERO.fov, cam.fov, h));
+    // In front of the finished monitor, a portrait screen can't widen its view
+    // enough to frame it whole: step back instead, until the dive takes over.
+    // A quarter farther is enough for the monitor plus a margin; the full 16:9
+    // width would shrink it to a thumbnail.
+    const front = clamp01((story - 0.76) / 0.08) * h;
+    if (front > 0) {
+      const back = lerp(1, Math.min(1.25, fitOut(lerp(HERO.fov, cam.fov, h))), front);
+      x = target.x + (x - target.x) * back;
+      y = target.y + (y - target.y) * back;
+      z = target.z + (z - target.z) * back;
+    }
     if (st.dive > 0) {
       // Close enough that the screen's height fills the view.
       const fill = (SCREEN.height / 2) / Math.tan((fov * Math.PI) / 360) * 0.92;
