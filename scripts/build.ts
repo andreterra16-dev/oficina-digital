@@ -27,7 +27,7 @@
 // typecheck` first (or `npm run verify` for both) — this script only
 // bundles; it does not type-check.
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
@@ -40,7 +40,7 @@ const GENERATED_BANNER =
   '// Edit the .ts source and re-run the build instead; hand edits here will be overwritten.\n';
 
 /** Standalone custom elements: no cross-file imports, bundled as a self-registering IIFE. */
-const COMPONENTS: readonly string[] = ['pixel-reveal', 'ascii-cursor', 'image-slot', 'matrix-rain', 'pixel-sprite', 'git-flow', 'character-3d', 'zdog-orbit', 'count-up'];
+const COMPONENTS: readonly string[] = ['pixel-reveal', 'ascii-cursor', 'image-slot', 'matrix-rain', 'pixel-sprite', 'git-flow', 'character-3d', 'zdog-orbit', 'count-up', 'oficina-scene'];
 
 async function buildComponents(): Promise<void> {
   for (const name of COMPONENTS) {
@@ -66,29 +66,39 @@ async function buildComponents(): Promise<void> {
   }
 }
 
-/** The three.js half of <character-3d>: unlike the IIFEs above it is a real ES
- *  module, because `character-3d.js` pulls it in on demand with `import()` —
- *  the ~500 KB renderer is only downloaded by visitors who scroll to a
- *  character (and don't prefer reduced motion), instead of riding along with
- *  every page load. Nothing else imports from it, so it's one self-contained
- *  file with three.js tree-shaken to the handful of classes it uses. */
-async function buildStage(): Promise<void> {
-  const entry = path.join(root, 'src', 'components', 'three-stage.ts');
-  const outfile = path.join(root, 'components', 'three-stage.js');
+/** The on-demand renderers — real ES modules, unlike the IIFEs above, because
+ *  their small custom elements pull them in with `import()`, so only visitors
+ *  who will see a scene (and don't prefer reduced motion) download them:
+ *    • three-stage.js   the character's depth-photo scene (<character-3d>)
+ *    • oficina-stage.js the workshop scene (<oficina-scene>)
+ *  Both use three.js, so they are built together with code splitting: three.js
+ *  (tree-shaken to what either uses) lands once, in a shared chunk under
+ *  components/chunks/, instead of twice. Chunk names carry a content hash, so a
+ *  changed chunk is a new URL; the folder is emptied first so stale ones go. */
+const STAGES: readonly string[] = ['three-stage', 'oficina-stage'];
+
+async function buildStages(): Promise<void> {
+  const outdir = path.join(root, 'components');
+  await rm(path.join(outdir, 'chunks'), { recursive: true, force: true });
+  await mkdir(path.join(outdir, 'chunks'), { recursive: true });
   const result = await esbuild.build({
-    entryPoints: [entry],
+    entryPoints: STAGES.map((name) => path.join(root, 'src', 'components', `${name}.ts`)),
     bundle: true,
+    splitting: true,
     format: 'esm',
     platform: 'browser',
     target: 'es2020',
+    outdir,
+    entryNames: '[name]',
+    chunkNames: 'chunks/[name]-[hash]',
     write: false,
     logLevel: 'silent',
     minify: true,
   });
-  const [file] = result.outputFiles;
-  if (!file) throw new Error(`esbuild produced no output for ${entry}`);
-  await writeFile(outfile, GENERATED_BANNER + file.text, 'utf8');
-  console.log(`  components/three-stage.js  (${file.text.length.toLocaleString()} bytes, loaded on demand)`);
+  for (const file of result.outputFiles) {
+    await writeFile(file.path, GENERATED_BANNER + file.text, 'utf8');
+    console.log(`  ${path.relative(root, file.path).replace(/\\/g, '/')}  (${file.text.length.toLocaleString()} bytes, loaded on demand)`);
+  }
 }
 
 /** Strips the trailing `export { Component };`-style statement esbuild's ESM
@@ -161,7 +171,7 @@ async function writeIndexHtml(html: string): Promise<void> {
 async function main(): Promise<void> {
   console.log('Bundling components…');
   await buildComponents();
-  await buildStage();
+  await buildStages();
   console.log('Bundling DC logic…');
   const bundledJs = await buildDcLogic();
   console.log('Injecting into Portfolio Andre Ricco.dc.html…');
