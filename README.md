@@ -136,6 +136,7 @@ Duas partes da página são interativas de verdade, e valem o clique:
 - **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome). Acima do terminal, um painel de ferramentas em 3D mostra cada peça como uma ferramenta pendurada (a furadeira é LLM, o martelo é PostgreSQL…): a peça escolhida sai do gancho e gira, e clicar numa ferramenta escolhe a peça no terminal.
 - **GitHub flow para a era dos agentes** · uma animação que constrói, passo a passo, o caminho de uma mudança até a `main`, com os comandos reais de cada etapa: worktree isolado por tarefa, checkpoints reescritos em commits, revisão por risco, verificação antes do olho humano, squash e uma rede de segurança (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer passo.
 - **Linha de produção** · antes dos projetos, uma esteira em 3D leva cada projeto como uma peça de chapa na cor dele. A peça entra no portal de inspeção como desenho técnico (cotas, linhas de centro) e sai como a peça pronta, com a capa do projeto impressa. A esteira corre com a rolagem, para quando o mouse passa numa peça, e o clique abre o case do projeto.
+- **Prancheta e fim do expediente** · no "Sobre", a trajetória da engenharia ao código vira uma folha de desenho técnico que se desenha enquanto você rola: uma peça de corte e dobra, com cotas, vira uma janela de software, e a lista de materiais é a própria trajetória. No contato, o expediente da oficina termina: as luzes baixam para um tom quente e uma luminária acende sobre o personagem, que acena se despedindo. A troca de tema também muda a luz das cenas 3D, de forja quente para aço frio, com transição.
 - **Projetos em destaque** · Salomão Select e o portal da Salomão Santos têm painéis próprios, com captura real do site no ar, o que cada um entrega e os números de engenharia (modelos de dados, migrações, rotas, ADRs, testes, releases) subindo quando entram na tela. Todos os números foram contados nos repositórios, e a página informa a data da contagem.
 - **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL, fica a imagem estática de sempre.
 
@@ -191,7 +192,9 @@ src/
                os objetos flutuantes (zdog-orbit), o contador dos painéis de projeto (count-up)
                a oficina em 3D (oficina-scene + oficina-stage), o painel de
                ferramentas da Bancada de IA (painel-ferramentas + ferramentas-stage)
-               e a linha de produção dos projetos (linha-producao + linha-stage)
+               a linha de produção dos projetos (linha-producao + linha-stage),
+               a prancheta do Sobre (prancheta-trajetoria) e o fim do
+               expediente no contato (fim-expediente)
   oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline;
                o painel de ferramentas e a linha de produção
 scripts/       compila src/ → arquivos publicados; scripts/depth gera os mapas de profundidade
