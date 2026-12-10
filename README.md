@@ -56,16 +56,14 @@ Nesta página em si, o 3D usa **Blender** (a oficina, modelada e iluminada por s
 
 ## Projetos
 
-Seis projetos reais, feitos para dois clientes: a Salomão Santos Consultoria, onde trabalho, e a Frutos de Goiás. O **Salomão Select** é o maior e o que mais me ensinou. No site, eles ficam num mapa de projetos: cada um abre um painel com o contexto, o que eu fiz, como funciona e o que aprendi.
-
-**Salomão Santos Consultoria**
+Uma seleção de projetos web, de uma plataforma completa a ferramentas pontuais. O **Salomão Select** é o projeto principal e a minha principal base de aprendizado: é nele que pratico arquitetura, modelagem de dados e IA aplicada. No site, os projetos ficam num mapa com o Select no centro; cada um abre um painel com o contexto, o que eu fiz, como funciona e o que aprendi.
 
 <table>
 <tr>
 <td width="60"><b>01</b></td>
 <td>
 
-**[Salomão Select](https://select.salomaosantosconsultec.com.br/)** · projeto em destaque
+**[Salomão Select](https://select.salomaosantosconsultec.com.br/)** · plataforma web · projeto principal
 Sistema de recrutamento internacional com etapas revisadas por pessoas: funil de 7 fases, matching por Smart Tags com pesos e Carta de Indicação bilíngue redigida com ajuda de IA.
 `Next.js 16` `React 19` `TypeScript` `PostgreSQL + Prisma` `OpenAI GPT-4.1 · 4.1-mini · 4o-mini`
 [repositório →](https://github.com/andreterra-lgtm/BANCO-DE-TALENTOS)
@@ -76,8 +74,8 @@ Sistema de recrutamento internacional com etapas revisadas por pessoas: funil de
 <td><b>02</b></td>
 <td>
 
-**[Portal Salomão Santos](https://salomaosantosconsultec.com.br/)**
-Site institucional da consultoria, com uma página HTML pré-renderizada por rota, textos em dicionários de tradução, testes de navegador com axe e publicação por versão.
+**[Portal Salomão Santos](https://salomaosantosconsultec.com.br/)** · site institucional
+Site institucional de uma consultoria, com uma página HTML pré-renderizada por rota, textos em dicionários de tradução, testes de navegador com axe e publicação por versão.
 `React 18` `TypeScript` `Vite` `Playwright + axe` `Vitest`
 [repositório →](https://github.com/andreterra-lgtm/LP-SALOM-O-SANTOS)
 
@@ -87,26 +85,21 @@ Site institucional da consultoria, com uma página HTML pré-renderizada por rot
 <td><b>03</b></td>
 <td>
 
-**[Calculadora de Contratação](https://calculadoracontratacao.salomaosantosconsultec.com.br/)**
+**[Calculadora de Contratação](https://calculadoracontratacao.salomaosantosconsultec.com.br/)** · ferramenta web
 Quanto custa, de fato, uma contratação CLT, em dois perfis: quem contrata parte do líquido e chega ao custo total, comparando os regimes tributários; o funcionário vê holerite, pacote anual, FGTS e verbas na dispensa. O cálculo roda no servidor.
 `React 19` `TypeScript` `Vite` `Netlify Functions` `Vitest`
-Código privado (metodologia da Salomão Santos).
+Código privado.
 
 </td>
 </tr>
-</table>
-
-**Frutos de Goiás**
-
-<table>
 <tr>
-<td width="60"><b>04</b></td>
+<td><b>04</b></td>
 <td>
 
-**[Lojas Frutos de Goiás em Cuiabá](https://lojascuiaba.frutosdegoiasmt.com.br/)**
+**[Lojas Frutos de Goiás em Cuiabá](https://lojascuiaba.frutosdegoiasmt.com.br/)** · diretório de lojas
 Diretório das 8 lojas de Cuiabá (MT), com uma página por loja (WhatsApp, rota, compartilhar), painel interno com QR codes para o marketing, sitemap e dados estruturados.
 `React 19` `React Router 8` `TypeScript` `Vite` `Vercel`
-Código privado (cliente Frutos de Goiás).
+Código privado.
 
 </td>
 </tr>
@@ -114,10 +107,10 @@ Código privado (cliente Frutos de Goiás).
 <td><b>05</b></td>
 <td>
 
-**[Seja um Lojista Frutos de Goiás](https://www.sejafrutosdegoias.com.br/)**
+**[Seja um Lojista Frutos de Goiás](https://www.sejafrutosdegoias.com.br/)** · landing page
 Site para quem quer abrir uma loja licenciada, com calculadora de investimento, feito sem framework (TypeScript com Vite, até 12 KB de JS na home) e com testes de unidade, ponta a ponta e acessibilidade.
 `TypeScript` `Vite` `Vitest` `Playwright` `Vercel Functions`
-Código privado (cliente Frutos de Goiás).
+Código privado.
 
 </td>
 </tr>
@@ -125,7 +118,7 @@ Código privado (cliente Frutos de Goiás).
 <td><b>06</b></td>
 <td>
 
-**[Calculadora de Precificação](https://calculadorasalomaosantos.netlify.app/)**
+**[Calculadora de Precificação](https://calculadorasalomaosantos.netlify.app/)** · ferramenta web
 Custo da mercadoria (CMV) e preço sugerido para sorveterias, recalculado enquanto a pessoa digita e pensado para um tablet no balcão.
 `React 18` `TypeScript` `Vite` `EmailJS` `Netlify Identity`
 [repositório →](https://github.com/andreterra-lgtm/Calculadora-Frutos-de-Goi-s)
@@ -140,22 +133,22 @@ Algumas partes da página são interativas:
 
 - **A Oficina (corte e dobra)** · atrás da abertura existe uma oficina em 3D, que acende as luminárias uma a uma quando a página carrega. Ao rolar, a câmera desce até a bancada: um laser recorta uma chapa de aço (com faíscas que só saem enquanto você rola), a sucata sai e a peça é dobrada, dobra a dobra, até virar o monitor que abre a Bancada de IA. É a minha trajetória, do PCP de corte e dobra ao software, contada em uma rolagem. A cena acompanha o tema, tem três níveis de qualidade e um botão **3D** no cabeçalho que a desliga (modo leitura). Detalhes em [docs/oficina-3d.md](docs/oficina-3d.md).
 - **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome). Acima do terminal, um painel de ferramentas em 3D mostra cada peça como uma ferramenta pendurada (a furadeira é LLM, o martelo é PostgreSQL…): a peça escolhida sai do gancho e gira, e clicar numa ferramenta escolhe a peça no terminal.
-- **GitHub flow com agentes de IA** · depois do mapa, uma animação que constrói, passo a passo, o caminho de uma mudança até a `main`, com os comandos reais de cada etapa: worktree isolado por tarefa, checkpoints reescritos em commits, revisão por risco, verificação antes do olho humano, squash e uma rede de segurança (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer passo.
+- **GitHub flow com agentes de IA** · depois do mapa, uma animação que constrói, etapa por etapa, o caminho de uma mudança até a `main`, com os comandos reais de cada uma: worktree isolado por tarefa, commits de checkpoint reorganizados em commits atômicos, revisão orientada a risco, verificação automática antes da revisão humana, squash merge e recuperação (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer etapa.
 - **Prancheta e fim do expediente** · no "Sobre", a trajetória da engenharia ao código vira uma folha de desenho técnico que se desenha enquanto você rola: uma peça de corte e dobra, com cotas, vira uma janela de software, e a lista de materiais é a própria trajetória. No contato, o expediente da oficina termina: as luzes baixam para um tom quente e uma luminária acende sobre o personagem, que acena se despedindo. A troca de tema também muda a luz das cenas 3D, de forja quente para aço frio, com transição.
-- **Mapa de projetos** · os seis projetos num desenho técnico, um quadro por cliente. O Salomão Select fica em destaque e abre aberto; clicar num projeto (ou usar o teclado) abre o painel dele logo abaixo, com contexto, o que eu fiz, como funciona, o que aprendi, as tecnologias e, no Select e no portal, os números contados no repositório. O endereço vira um link para aquele projeto (`#projeto-<id>`). Sem JavaScript, todos os painéis aparecem, um embaixo do outro.
+- **Mapa de projetos** · os projetos num desenho técnico: o Salomão Select, projeto principal, é o centro, e os demais saem de uma linha ao lado dele, cada um com o tipo de projeto (site institucional, ferramenta web, landing page…). As linhas se desenham conforme o mapa entra na tela, um sinal percorre a linha principal, o centro pulsa, passar o mouse acende a ligação do projeto e o projeto aberto ganha uma ligação tracejada em movimento, tudo em CSS e parado para quem prefere menos movimento. O Select abre aberto; clicar num projeto (ou usar o teclado) abre o painel dele logo abaixo, com contexto, o que eu fiz, como funciona, o que aprendi, as tecnologias e, no Select e no portal, os números contados no repositório. O endereço vira um link para aquele projeto (`#projeto-<id>`). Sem JavaScript, todos os painéis aparecem, um embaixo do outro.
 - **Por dentro do Salomão Select** · com o Select aberto no mapa, logo abaixo do painel dele, um bloco que abre sob demanda mostra onde a IA entra no produto e onde ela fica de fora de propósito, cada ponto com o ADR que o explica; a triagem que lê o banco inteiro, numa esteira em 3D em que currículos fictícios passam pelos vetores, pelo modelo barato e pelo forte; cinco decisões técnicas em formato de folha técnica, que se desenham com a rolagem; e um Kanban com cards fictícios e a regra de movimento do produto: arraste (ou toque, ou use o teclado) e veja qual ação a coluna pede, ou por que ela recusa o card.
-- **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL, fica a imagem estática de sempre.
+- **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL por hardware, fica a imagem estática de sempre.
 
-### Como eu versiono (e reviso o que a IA escreve)
+### Versionamento e revisão de código gerado por IA
 
-É o fluxo que a animação mostra. Os agentes propõem mudanças grandes, então o cuidado está em revisar com segurança:
+É o fluxo que a animação mostra. Agentes de IA produzem diffs grandes em pouco tempo; os controles abaixo mantêm o histórico auditável e a `main` estável:
 
-- **Uma tarefa, um worktree.** Cada tarefa, minha ou de um agente, tem branch e `git worktree` próprios, o que permite vários agentes em paralelo sem colisão. Nenhum deles chega à `main`.
-- **Checkpoints viram história.** O agente comita à vontade; antes do PR eu leio cada hunk (`git add -p`) e reescrevo em commits de uma ideia só (`feat` / `fix` / `docs` / `chore`), com o trailer `Co-Authored-By` marcando o que foi IA.
-- **Revisão por risco, não por tamanho.** Primeiro o formato do diff (`--stat`, arquivos tocados, lockfile). Auth, migração, config e dependência nova levam leitura completa; o resto, testes e uma passada de olho.
-- **Máquina primeiro, olho depois.** `npm run verify` (typecheck estrito + build) e testes no hook e no CI, mais varredura de segredos. Se falha, o erro volta para o agente. Pacote novo só entra com o diff do lockfile revisado.
-- **Squash na `main`**: um commit por ideia, `main` linear e sempre publicável (ela alimenta o deploy no Netlify).
-- **Rede de segurança.** `git bisect run` acha o commit culpado, `git revert` desfaz sem reescrever história, o `reflog` recupera o que um agente apagou. Force push só como `--force-with-lease`, em branch própria.
+- **Isolamento por worktree.** Cada tarefa, humana ou de um agente, tem branch e `git worktree` dedicados, o que permite agentes em paralelo sem colisão. Nenhum agente tem acesso direto à `main`, que é protegida.
+- **Commits atômicos com autoria rastreável.** Os commits de checkpoint do agente passam por `git add -p` hunk a hunk e são reorganizados em commits atômicos no padrão Conventional Commits (`feat` / `fix` / `docs` / `chore`), com o trailer `Co-Authored-By` identificando o que foi gerado por IA.
+- **Revisão orientada a risco.** A triagem começa pelo formato do diff (`--stat`, arquivos alterados, lockfile). Autenticação, migrations, configuração e dependências novas recebem leitura completa; o restante, testes e revisão pontual.
+- **Portões automáticos antes da revisão humana.** `npm run verify` (typecheck estrito + build) e a suíte de testes rodam no hook e no CI, com varredura de segredos. Falhas voltam para o agente; dependência nova só entra com o diff do lockfile revisado.
+- **Squash merge numa `main` linear**: um commit por mudança, com o título do PR, e a `main` sempre publicável (ela alimenta o deploy no Netlify).
+- **Recuperação e rollback.** `git bisect run` isola o commit que introduziu uma regressão, `git revert` desfaz sem reescrever o histórico e o `reflog` recupera o que um agente tenha apagado. Reescrita de histórico só com `--force-with-lease`, em branch própria.
 - **Repositório sem ruído**: `node_modules`, ferramentas de agente de IA e material de terceiros ficam no `.gitignore`; arquivos gerados dizem, no topo, de onde vieram.
 
 O padrão de commits dá para conferir no histórico deste repositório.
@@ -182,6 +175,20 @@ Um build (`npm run build`) compila essa fonte para o arquivo estático que o nav
 (`Portfolio Andre Ricco.dc.html`; o `index.html` publicado é a mesma página com o retrato
 pré-renderizado, veja abaixo).
 
+**Leve no celular.** Medido num celular simulado (CPU 4× mais lenta, 1,6 Mbps), contra a versão
+anterior: maior desenho da tela (LCP) de ~1,9 s para ~1,4 s, tempo bloqueado (TBT) de ~2,2 s
+para ~1,9 s, carga completa de ~5,2 s para ~2,3 s e de ~1.336 KB para ~950 KB. Como:
+
+- as fontes são servidas pelo próprio site (`assets/fonts`, só o subconjunto latino) e
+  declaradas depois que a página carrega; até lá o texto usa Arial, um pouco mais larga, então
+  nada cresce quando a Archivo entra;
+- o subtítulo da abertura desliza sem esmaecer: o navegador só conta texto pintado visível, e
+  esmaecido ele só contava depois que a página viva substituía o retrato;
+- as capas dos projetos e os retratos de baixo só baixam quando o visitante se aproxima; o efeito
+  de pixels e os objetos flutuantes só preparam o desenho perto da tela;
+- o 3D dos retratos fica de fora sem WebGL por hardware, e os shaders da oficina são compilados
+  antes do primeiro quadro.
+
 **Página que chega pronta.** O runtime monta a página no navegador a partir de modelos, então até o
 React renderizar não havia nada para ler. `npm run prerender` renderiza a página uma vez num
 navegador headless (português, tema padrão, sem 3D) e guarda um retrato estático em
@@ -194,9 +201,11 @@ Título, descrição, card de preview (`npm run og-card`) e dados estruturados f
 estático, onde buscadores e previews de link leem.
 
 **Testes e CI.** `npm test` abre a página num navegador headless e confere: renderização em
-português e inglês sem erros, o retrato pré-renderizado, o `<head>` de previews, o Kanban pelo
-teclado, nada de 3D no modo leitura nem com o caso fechado, e o axe sem violações WCAG 2.1 A/AA
-nos dois temas. O CI (GitHub Actions) roda em cada PR: typecheck e build, confere que a saída do
+português e inglês sem erros, o retrato pré-renderizado, o `<head>` de previews, o mapa de
+projetos (um painel por vez, teclado, link direto, capas só perto da seção), o Kanban pelo
+teclado, nada de 3D no modo leitura nem com o caso fechado, o orçamento de peso da primeira tela
+(requisições e KB de imagens e fontes), que todo arquivo em `assets/` é usado, e o axe sem
+violações WCAG 2.1 A/AA nos dois temas. O CI (GitHub Actions) roda em cada PR: typecheck e build, confere que a saída do
 build e o retrato commitados batem com o código (`npm run prerender:check`) e roda os testes.
 Localmente os scripts usam o Edge; `BROWSER_CHANNEL=` usa o Chromium do Playwright.
 
@@ -228,7 +237,7 @@ scripts/       compila src/ → arquivos publicados; pré-renderiza a página e 
 docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)
 prerender/     o retrato pré-renderizado da página (gerado por npm run prerender)
 tests/         testes no navegador (npm test)
-assets/        imagens do site; assets/depth tem os mapas de profundidade do personagem;
+assets/        imagens do site; assets/fonts tem as fontes (OFL); assets/depth tem os mapas de profundidade do personagem;
                assets/3d/oficina tem a oficina (GLB, light map e manifesto), as ferramentas e a esteira da triagem
 ```
 
@@ -271,7 +280,7 @@ componente só faz o *crossfade* para a cena viva depois que a abertura termina.
   (`zoom`), para a malha inclinada nunca expor a borda como um corte reto.
 - **Carregamento sob demanda.** O Three.js (~540 KB, já com tree-shaking) vive em um módulo
   próprio, `components/three-stage.js`, importado com `import()`. Quem tem "reduzir movimento"
-  ligado nunca baixa nada disso.
+  ligado, ou não tem WebGL 2 por hardware (renderização em software), nunca baixa nada disso.
 - **Só renderiza visível.** O loop de render para fora da tela e com a aba em segundo plano.
 - **Mapas de profundidade.** Ficam em `assets/depth/` e saem de `scripts/depth/make-depth.py`
   (segmentação clássica, sem modelo de IA: o corpo vira um "travesseiro" suavizado).
@@ -288,8 +297,9 @@ nítida. Só antebraço e mão giram: o cotovelo é uma dobradiça. A amplitude 
 > performance, como acrescentar um personagem e solução de problemas) está em
 > [docs/3d-character.md](docs/3d-character.md).
 
-**Projetos (`src/data/projects.ts`).** Os quadros do mapa (`PROJECT_GROUPS`) e os seis projetos,
-cada um com contexto, o que eu fiz, como funciona e o que aprendi, em PT e EN. Os números do
+**Projetos (`src/data/projects.ts`).** Os seis projetos, cada um com o tipo de projeto (`kind`),
+contexto, o que eu fiz, como funciona e o que aprendi, em PT e EN; o que tem `highlight` é o
+centro do mapa. Os números do
 Select e do portal são contados nos repositórios (`STATS_COUNTED_ON` diz quando, e o painel
 mostra a data); refaça a contagem antes de mudar qualquer um.
 

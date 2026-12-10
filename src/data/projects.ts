@@ -1,29 +1,17 @@
-import type { NonEmptyArray, Project, ProjectGroup } from '../types/domain';
+import type { NonEmptyArray, Project } from '../types/domain';
 
 /**
  * The projects on the map (etapa 03). Content comes from the real repositories
  * (github.com/andreterra-lgtm) and the live sites; nothing here is estimated.
- * Written as a student's notes: for whom, what I did, how it works, what I
- * learned. No sales claims, no superlatives.
+ * Each project stands on its own, labelled by what kind of work it is; Salomão
+ * Select is the one in evidence, the main project and learning base. Written
+ * plainly: for whom, what I did, how it works, what I learned. No sales
+ * claims, no superlatives.
  *
  * Confidentiality (Salomão Select): no real job titles, client commercial
  * strategy, residual security risks, LGPD legal texts or real-candidate
  * screenshots. The cover is the public landing page.
  */
-
-/** The map's frames, one per client, in reading order. */
-export const PROJECT_GROUPS: NonEmptyArray<ProjectGroup> = [
-  {
-    id: 'ss',
-    label: { pt: 'Salomão Santos Consultoria', en: 'Salomão Santos Consultoria' },
-    note: { pt: 'consultoria onde trabalho como desenvolvedor web', en: 'the consultancy where I work as a web developer' },
-  },
-  {
-    id: 'frutos',
-    label: { pt: 'Frutos de Goiás', en: 'Frutos de Goiás' },
-    note: { pt: 'rede de sorvetes e picolés artesanais', en: 'a chain of artisanal ice creams and popsicles' },
-  },
-];
 
 /** When the repository figures (`Project.stats`) were counted. Re-run the
  *  counts before changing a number:
@@ -36,7 +24,8 @@ export const STATS_COUNTED_ON = { pt: '10/12/2026', en: '2026-12-10' } as const;
 
 export const PROJECTS: NonEmptyArray<Project> = [
   {
-    id: 'select', order: '01', group: 'ss', highlight: true,
+    id: 'select', order: '01', highlight: true,
+    kind: { pt: 'Plataforma web · produto principal', en: 'Web platform · main project' },
     color: '#6AA0C1', colorRgb: '106,160,193',
     title: 'Salomão Select',
     subtitle: { pt: 'Sistema de recrutamento internacional com etapas revisadas por pessoas', en: 'An international recruitment system with stages reviewed by people' },
@@ -73,7 +62,8 @@ export const PROJECTS: NonEmptyArray<Project> = [
     liveUrl: 'https://select.salomaosantosconsultec.com.br/',
   },
   {
-    id: 'lp', order: '02', group: 'ss',
+    id: 'lp', order: '02',
+    kind: { pt: 'Site institucional', en: 'Corporate website' },
     color: '#D3A056', colorRgb: '211,160,86',
     title: 'Portal Salomão Santos',
     subtitle: { pt: 'Site institucional de uma consultoria nacional', en: 'The website of a national consultancy' },
@@ -108,7 +98,8 @@ export const PROJECTS: NonEmptyArray<Project> = [
     liveUrl: 'https://salomaosantosconsultec.com.br/',
   },
   {
-    id: 'hiring', order: '03', group: 'ss',
+    id: 'hiring', order: '03',
+    kind: { pt: 'Ferramenta web · simulador', en: 'Web tool · simulator' },
     color: '#7DB9E8', colorRgb: '125,185,232',
     title: 'Calculadora de Contratação',
     subtitle: { pt: 'Quanto custa, de fato, uma contratação CLT', en: 'What a formal (CLT) hire really costs in Brazil' },
@@ -136,7 +127,8 @@ export const PROJECTS: NonEmptyArray<Project> = [
     liveUrl: 'https://calculadoracontratacao.salomaosantosconsultec.com.br/',
   },
   {
-    id: 'frutos-lojas', order: '04', group: 'frutos',
+    id: 'frutos-lojas', order: '04',
+    kind: { pt: 'Diretório de lojas · SEO local', en: 'Store directory · local SEO' },
     color: '#088142', colorRgb: '8,129,66',
     title: 'Lojas Frutos de Goiás em Cuiabá',
     subtitle: { pt: 'Diretório das lojas, com QR codes para o marketing', en: 'A store directory, with QR codes for marketing' },
@@ -164,7 +156,8 @@ export const PROJECTS: NonEmptyArray<Project> = [
     liveUrl: 'https://lojascuiaba.frutosdegoiasmt.com.br/',
   },
   {
-    id: 'frutos-lp', order: '05', group: 'frutos',
+    id: 'frutos-lp', order: '05',
+    kind: { pt: 'Landing page · calculadora', en: 'Landing page · calculator' },
     color: '#41af73', colorRgb: '65,175,115',
     title: 'Seja um Lojista Frutos de Goiás',
     subtitle: { pt: 'Site para quem quer abrir uma loja, com calculadora de investimento', en: 'A site for people who want to open a store, with an investment calculator' },
@@ -192,7 +185,8 @@ export const PROJECTS: NonEmptyArray<Project> = [
     liveUrl: 'https://www.sejafrutosdegoias.com.br/',
   },
   {
-    id: 'pricing', order: '06', group: 'frutos',
+    id: 'pricing', order: '06',
+    kind: { pt: 'Ferramenta web · precificação', en: 'Web tool · pricing' },
     color: '#E4A23C', colorRgb: '228,162,60',
     title: 'Calculadora de Precificação',
     subtitle: { pt: 'Custo da mercadoria (CMV) e preço sugerido para sorveterias', en: 'Cost of goods sold and a suggested price for ice cream shops' },

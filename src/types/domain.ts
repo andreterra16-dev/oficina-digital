@@ -95,16 +95,6 @@ export interface SelectionView {
   levelLabel: string;
 }
 
-/** The client a project was made for: one frame of the project map. */
-export type ProjectGroupId = 'ss' | 'frutos';
-
-export interface ProjectGroup {
-  id: ProjectGroupId;
-  label: I18nString;
-  /** One line under the frame's label: who this client is. */
-  note: I18nString;
-}
-
 /** A figure counted in the project's own repository (never estimated). */
 export interface ProjectStat {
   value: number;
@@ -113,16 +103,19 @@ export interface ProjectStat {
 
 /**
  * A project, as authored in `src/data/projects.ts`: one node on the project
- * map and one detail panel under it. The panel reads as a short case written
- * by a student: the context, what I did, how it works, what I learned.
+ * map and one detail panel under it. Each project stands on its own (the map
+ * groups by nothing but the project in evidence); the panel is a short case:
+ * the context, what I did, how it works, what I learned.
  */
 export interface Project {
   id: string;
   /** Display order, "01".."06": the map's reading order. */
   order: string;
-  group: ProjectGroupId;
-  /** The project in evidence on the map (Salomão Select): a larger node, and
-   *  the one open when the page loads. */
+  /** What kind of project it is ("Site institucional", "Ferramenta web"…):
+   *  the node's and the panel's kicker. */
+  kind: I18nString;
+  /** The project in evidence on the map (Salomão Select): the hub every other
+   *  node connects to, and the one open when the page loads. */
   highlight?: boolean;
   /** Accent color (hex), and the same color as `"r,g,b"` for `rgba(...)`. */
   color: string;
@@ -145,7 +138,7 @@ export interface Project {
   stack: readonly string[];
   /** Counted in the repository (see `STATS_COUNTED_ON`). */
   stats?: NonEmptyArray<ProjectStat>;
-  /** Omitted for client work whose code is private. */
+  /** Omitted when the code is private. */
   repoUrl?: string;
   liveUrl?: string;
 }
@@ -154,22 +147,22 @@ export interface Project {
 export interface ProjectNodeView {
   id: string;
   order: string;
+  kind: string;
   title: string;
   subtitle: string;
-  cover: string;
-  highlight: boolean;
+  /** The first technologies of the stack, for the hub's chips. */
+  stack: readonly string[];
   /** `aria-expanded` of the node's button. */
   expanded: 'true' | 'false';
-  /** Inline custom properties: the project's color. */
+  /** Inline custom properties: the project's color, its position on the map
+   *  (`--i`, for the staggered entrance) and its cover (`--cover`, painted
+   *  only once the visitor gets near the section). */
   style: string;
-  coverStyle: string;
 }
 
-/** A project map frame with its nodes, localized. */
-export interface ProjectGroupView {
-  id: ProjectGroupId;
-  label: string;
-  note: string;
+/** The project map: the project in evidence and the ones around it. */
+export interface ProjectMapView {
+  hub: ProjectNodeView;
   nodes: ProjectNodeView[];
 }
 
@@ -179,11 +172,11 @@ export interface ProjectGroupView {
 export interface ProjectPanelView {
   id: string;
   order: string;
-  groupLabel: string;
+  kind: string;
   title: string;
   subtitle: string;
+  /** The project's color and its cover (`--cover`). */
   style: string;
-  coverStyle: string;
   coverAlt: string;
   context: string;
   did: string;

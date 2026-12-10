@@ -12,14 +12,15 @@
 //     clear, and then plays its own entrance — the picture assembling from
 //     tiles — straight into the live, parallaxing figure.
 //   • The slotted child — in the page, the <pixel-reveal> — is the fallback:
-//     it's all anyone sees when WebGL is unavailable, the context is lost, or
-//     the visitor prefers reduced motion, and it is shown if the live scene
+//     it's all anyone sees when WebGL is unavailable or only in software, the
+//     context is lost, or the visitor prefers reduced motion, and it is shown if the live scene
 //     isn't ready within 2.5s of the boot overlay ending (slow network), after
 //     which the live scene fades over it whenever it does arrive. While the
 //     scene is expected, the slot stays hidden, so nothing flashes a still
 //     image and then swaps it for the animation.
 //   • three-stage.js (the renderer, ~540 KB) is a separate ES module loaded
-//     with `import()`, so visitors who prefer reduced motion never download it.
+//     with `import()`, so visitors who prefer reduced motion or have no
+//     hardware WebGL 2 never download it.
 //   • The render loop runs only while the element is on screen.
 //
 // Everything it adds lives in a shadow root: the DC runtime adopts light-DOM
@@ -29,6 +30,8 @@
 // Compiled standalone (esbuild, --bundle --format=iife) and loaded via a
 // plain <script src="./components/character-3d.js"> tag.
 import type { Stage } from './three-stage';
+
+import { hasFastWebGL2 } from '../oficina/quality';
 
 (function () {
   if (window.customElements && customElements.get('character-3d')) return;
@@ -76,6 +79,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
   }
   const SHARED = new Map<string, Shared>();
 
+  /** Asked once per page: creating a test context is not free. */
+  let fastGLCache: boolean | null = null;
+  const fastGL = (): boolean => (fastGLCache ??= hasFastWebGL2());
+
   class Character3D extends HTMLElement {
     private _canvas: HTMLCanvasElement | null = null;
     private _stage: Stage | null = null;
@@ -97,6 +104,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       // No live canvas for visitors who asked for less motion: the slotted
       // image already is the character.
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      // Nor without hardware WebGL 2 (software rendering, a blocklisted GPU):
+      // the scene would cost seconds of main thread for a few frames a second.
+      if (!fastGL()) { this.setAttribute('data-state', 'slot'); return; }
 
       this.setAttribute('data-state', 'pending');
       // Two observers: a wide one that starts loading a viewport ahead (so the

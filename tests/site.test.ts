@@ -2,11 +2,12 @@
 // What a visitor depends on: the page renders in both languages without
 // errors, the pre-rendered snapshot is real content, the Kanban works from the
 // keyboard, the project map opens one project at a time (by mouse, keyboard
-// or a shared link), the 3D stays away from those who don't get it, and axe
-// finds no WCAG 2.1 A/AA violation.
+// or a shared link) and loads its covers only near the section, the 3D stays
+// away from those who don't get it, the page stays within its weight budget
+// with no unused file in assets/, and axe finds no WCAG 2.1 A/AA violation.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
@@ -124,6 +125,9 @@ describe('the project map', () => {
   test('shows each project once, with Salomão Select open and its case under it', async () => {
     const { page, errors } = await open();
     assert.equal(await page.locator('#mapa .pm-node').count(), 6);
+    // Salomão Select is the hub; the other five hang from the bus beside it.
+    assert.equal(await page.locator('#mapa .pm-hub [data-project]').getAttribute('data-project'), 'select');
+    assert.equal(await page.locator('#mapa .pm-nodes .pm-node').count(), 5);
     const titles = await page.$$eval('#projetos h3', (els) => els.map((e) => e.textContent?.trim() ?? ''));
     assert.equal(new Set(titles).size, titles.length, `a title repeats: ${titles.join(' | ')}`);
     assert.deepEqual(await shown(page), ['projeto-select']);
@@ -150,6 +154,18 @@ describe('the project map', () => {
   test('a shared link opens its project', async () => {
     const { page, errors } = await open({}, '?oficina=off#projeto-frutos-lp');
     assert.deepEqual(await shown(page), ['projeto-frutos-lp']);
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  });
+
+  test('loads the covers only once the visitor gets near the section', async () => {
+    const { page, requests, errors } = await open();
+    const covers = (): string[] => requests.filter((u) => /\/assets\/(cover-|screenshot-)/.test(u));
+    assert.deepEqual(covers(), [], 'covers requested at the top of the page');
+    await page.locator('#mapa').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-projetos-near'));
+    await page.waitForTimeout(300);
+    assert.ok(covers().length >= 6, `covers after scrolling: ${covers().length}`);
     assert.deepEqual(errors, []);
     await page.context().close();
   });
@@ -213,6 +229,52 @@ describe('the 3D only for those who get it', () => {
     await page.locator('#select-caso > summary').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1000);
     assert.equal(requests.filter((u) => u.includes('triagem-stage')).length, 0);
+    await page.context().close();
+  });
+});
+
+describe('weight', () => {
+  /** Every file under assets/, relative to the repository root. */
+  async function assetFiles(dir = 'assets'): Promise<string[]> {
+    const out: string[] = [];
+    for (const e of await readdir(path.join(root, dir), { withFileTypes: true })) {
+      const rel = dir + '/' + e.name;
+      if (e.isDirectory()) out.push(...(await assetFiles(rel)));
+      else if (!e.name.endsWith('.md')) out.push(rel);
+    }
+    return out;
+  }
+  /** The text of the sources that may name an asset: the page, the README,
+   *  the code, the build scripts, the docs and the asset manifests. */
+  async function sources(): Promise<string> {
+    const files = ['Portfolio Andre Ricco.dc.html', 'README.md'];
+    for (const dir of ['src', 'scripts', 'docs']) {
+      for (const e of await readdir(path.join(root, dir), { recursive: true, withFileTypes: true })) {
+        if (e.isFile()) files.push(path.relative(root, path.join(e.parentPath, e.name)));
+      }
+    }
+    for (const f of await assetFiles()) if (f.endsWith('.json')) files.push(f);
+    return (await Promise.all(files.map((f) => readFile(path.join(root, f), 'utf8')))).join('\n');
+  }
+
+  test('every file in assets/ is used', async () => {
+    const text = await sources();
+    const unused = (await assetFiles()).filter((f) => !text.includes(path.basename(f)));
+    assert.deepEqual(unused, []);
+  });
+
+  test('the first screen stays within its budget', async () => {
+    // Desktop, reduced motion, no 3D: what every visitor downloads before scrolling.
+    const { page, errors } = await open();
+    const entries = await page.evaluate(() => (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).map((e) => ({ name: e.name, size: e.encodedBodySize })));
+    const local = entries.filter((e) => e.name.startsWith(new URL(url).origin));
+    const media = local.filter((e) => /\.(webp|png|jpe?g|svg|woff2|glb)$/.test(new URL(e.name).pathname));
+    const mediaKB = Math.round(media.reduce((n, e) => n + e.size, 0) / 1024);
+    // Measured at 34 requests and 270 KB of images and fonts (December 2026);
+    // the project covers and the lower portraits load only when near.
+    assert.ok(entries.length <= 36, `requests: ${entries.length}`);
+    assert.ok(mediaKB <= 300, `images and fonts: ${mediaKB} KB`);
+    assert.deepEqual(errors, []);
     await page.context().close();
   });
 });
