@@ -3,7 +3,8 @@
 // errors, the pre-rendered snapshot is real content, the Kanban works from the
 // keyboard, the project map opens one project at a time (by mouse, keyboard
 // or a shared link) and loads its covers only near the section, the 3D stays
-// away from those who don't get it, the page stays within its weight budget
+// away from those who don't get it, the farewell portrait is a clean cut-out
+// with no backdrop to smear, the page stays within its weight budget
 // with no unused file in assets/, and axe finds no WCAG 2.1 A/AA violation.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -229,6 +230,36 @@ describe('the 3D only for those who get it', () => {
     await page.locator('#select-caso > summary').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1000);
     assert.equal(requests.filter((u) => u.includes('triagem-stage')).length, 0);
+    await page.context().close();
+  });
+
+  test('the farewell is a cut-out, and stays still for reduced motion', async () => {
+    const { page, requests } = await open();
+    await page.locator('#contato').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    // Reduced motion: the still cut-out, no live scene, no renderer downloaded.
+    assert.equal(await page.locator('#contato character-3d').getAttribute('data-state'), null);
+    assert.equal(requests.filter((u) => u.includes('three-stage')).length, 0);
+    // No backdrop baked into any layer (it moved with the figure and smeared
+    // its outline): the corners are transparent, the chest is opaque.
+    // (No named helpers inside evaluate: tsx would wrap them in a __name() call
+    // that does not exist in the page.)
+    const alphas = await page.evaluate(async () => {
+      const out: number[][] = [];
+      for (const s of ['', '-base']) {
+        const img = new Image();
+        img.src = `./assets/3d/andre-retrato-contato${s}.webp`;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const g = c.getContext('2d')!;
+        g.drawImage(img, 0, 0);
+        out.push([[0.02, 0.02], [0.98, 0.02], [0.02, 0.6], [0.5, 0.62]].map(([u, v]) =>
+          g.getImageData(Math.floor(u! * c.width), Math.floor(v! * c.height), 1, 1).data[3]!));
+      }
+      return out;
+    });
+    for (const [a, b, c, chest] of alphas) assert.deepEqual([a, b, c, chest], [0, 0, 0, 255]);
     await page.context().close();
   });
 });
