@@ -19,21 +19,6 @@ export interface I18nString {
   en: string;
 }
 
-/**
- * Resolves every `I18nString`-typed property of `T` to a plain `string` —
- * the shape of a render-time projection once a language has been picked
- * (`Skill`'s `label`/`kind`/`desc`, `FlowStep`'s `title`/`text`/…,
- * `ProjectBase`'s `badge`/`subtitle`/…). The distributive form (`T extends
- * unknown ? … : never`, keyed off the naked `T`) matters for `Project`:
- * without it, mapping over the `ProjectWithLogo | ProjectWithIllustration`
- * union would collapse to the *intersection* of their keys' value types
- * instead of preserving each branch, losing the `logo`/`illustration`
- * discriminant `EnrichedProject` depends on.
- */
-export type Localized<T> = T extends unknown
-  ? { [K in keyof T]: T[K] extends I18nString ? string : T[K] }
-  : never;
-
 /** The three skill branches plus the root node ("André" himself). */
 export type BranchId = 'ia' | 'web' | 'dados' | 'core';
 
@@ -110,128 +95,108 @@ export interface SelectionView {
   levelLabel: string;
 }
 
-/** One of the three hand-drawn SVG illustrations used when a project has no official logo. */
-export type IllustrationKey = 'onboarding' | 'valuation' | 'pricing';
+/** The client a project was made for: one frame of the project map. */
+export type ProjectGroupId = 'ss' | 'frutos';
 
-/** Fields shared by every delivered project card, regardless of how its thumbnail is rendered. */
-interface ProjectBase {
+export interface ProjectGroup {
+  id: ProjectGroupId;
+  label: I18nString;
+  /** One line under the frame's label: who this client is. */
+  note: I18nString;
+}
+
+/** A figure counted in the project's own repository (never estimated). */
+export interface ProjectStat {
+  value: number;
+  label: I18nString;
+}
+
+/**
+ * A project, as authored in `src/data/projects.ts`: one node on the project
+ * map and one detail panel under it. The panel reads as a short case written
+ * by a student: the context, what I did, how it works, what I learned.
+ */
+export interface Project {
   id: string;
-  /** Display order, "01".."05" — matches the badge text, not necessarily the array index. */
+  /** Display order, "01".."06": the map's reading order. */
   order: string;
-  /** `<image-slot>` id — shared between the card thumbnail and the modal header. */
-  slot: string;
-  badge: I18nString;
-  /** Whether this card gets the "principal" highlighted border treatment. */
-  accent: boolean;
-  /** Accent color (hex) — badge, stack pills, section headers, like button. */
+  group: ProjectGroupId;
+  /** The project in evidence on the map (Salomão Select): a larger node, and
+   *  the one open when the page loads. */
+  highlight?: boolean;
+  /** Accent color (hex), and the same color as `"r,g,b"` for `rgba(...)`. */
   color: string;
-  /** Same color as `color`, pre-split as an `"r,g,b"` string for `rgba(...)` template strings. */
   colorRgb: string;
-  /** Starting like count shown before the viewer has liked it themselves. */
-  baseLikes: number;
   title: string;
+  /** One line: what it is. */
   subtitle: I18nString;
-  /** Alt text shown in the `<image-slot>` before an image is present. */
-  placeholder: I18nString;
+  /** Screenshot of the live site (assets/), on the map and in the panel. */
+  cover: string;
+  /** What the cover shows (its accessible name). */
+  coverAlt: I18nString;
+  /** For whom, and which problem. */
+  context: I18nString;
+  /** What I built. */
+  did: I18nString;
+  /** How it works, in three or four points. */
+  how: NonEmptyArray<I18nString>;
+  /** What the project taught me. */
+  learned: I18nString;
   stack: readonly string[];
-  problem: I18nString;
-  result: I18nString;
-  challenges: I18nString;
-  /** How this project changed the way André works — the "how it helped me evolve" field. */
-  evolution: I18nString;
-  /** How the project's requirements/features were mapped/planned before building. */
-  mapping: I18nString;
-  /** Omitted for client work whose code is private — the modal's "Ver
-   *  repositório" CTA is guarded on this being present, same pattern as
-   *  `liveUrl` below. */
+  /** Counted in the repository (see `STATS_COUNTED_ON`). */
+  stats?: NonEmptyArray<ProjectStat>;
+  /** Omitted for client work whose code is private. */
   repoUrl?: string;
   liveUrl?: string;
 }
 
-/** A project that ships with an official brand logo (transparent PNG). */
-interface ProjectWithLogo extends ProjectBase {
-  logo: string;
-  illustration: null;
-  /** `true` when `logo` is actually a real product screenshot, not a
-   *  transparent-background brand mark — the card/modal cover then fills
-   *  edge-to-edge (`fit="cover"`, no plaque) instead of the light plaque
-   *  background + `fit="contain"` a transparent logo needs. Omitted (falsy)
-   *  for an actual partner logo. */
-  logoIsScreenshot?: boolean;
+/** A project node on the map, localized, with its computed state. */
+export interface ProjectNodeView {
+  id: string;
+  order: string;
+  title: string;
+  subtitle: string;
+  cover: string;
+  highlight: boolean;
+  /** `aria-expanded` of the node's button. */
+  expanded: 'true' | 'false';
+  /** Inline custom properties: the project's color. */
+  style: string;
+  coverStyle: string;
 }
 
-/** A project with no official logo — falls back to a hand-drawn illustration instead. */
-interface ProjectWithIllustration extends ProjectBase {
-  logo: null;
-  illustration: IllustrationKey;
-}
-
-/**
- * A delivered project card / case study, as authored in `src/data/projects.ts`.
- * Discriminated on `logo`: exactly one of `logo` / `illustration` is set, never both,
- * never neither — so `p.logo ? renderLogo(p) : renderIllustration(p)` narrows without a cast.
- */
-export type Project = ProjectWithLogo | ProjectWithIllustration;
-
-/**
- * Narrows to the illustration variant. A user-defined type guard rather than
- * a bare `p.logo === null` check at the call site: `logo`'s two branches
- * (`string` vs `null`) aren't singleton-literal enough for TypeScript to
- * always narrow the union on a plain truthiness check alone, so callers
- * that need the narrowing (`enrichProject`) should go through this guard
- * instead of re-deriving it inline.
- */
-export function projectHasIllustration(p: Project): p is ProjectWithIllustration {
-  return p.logo === null;
-}
-
-/**
- * A `Project`, localized to the active language, with its per-render computed
- * fields (like state, styles, illustration element). A type alias (not
- * `interface … extends`) because `Project` is a union — `Localized<Project>`
- * (itself distributive) keeps `EnrichedProject` a `{ logo: string;
- * illustration: null } | …` union too, so the `logo` discriminant still
- * narrows after enrichment.
- */
-export type EnrichedProject = Localized<Project> & {
-  /** Which cover treatment the card/modal should render — computed once
-   *  here instead of as a compound `{{ p.logo && !p.logoIsScreenshot }}`
-   *  in the template, since the `.dc.html` template compiler's `{{ }}`
-   *  expressions support equality/negation but not `&&`/`||` (see
-   *  `resolve()` in support.js) — a single discriminant `sc-if value="{{
-   *  p.coverKind === 'screenshot' }}"` sidesteps that entirely. */
-  coverKind: 'logo' | 'screenshot' | 'illustration';
-  liked: boolean;
-  likeIcon: '♥' | '♡';
-  likeCount: number;
-  illustrationEl: import('react').ReactElement | null;
-  cardStyle: string;
-  likeBtnStyle: string;
-};
-
-/** One engineering figure in a featured panel, localized. */
-export interface FeaturedStatView {
-  value: number;
+/** A project map frame with its nodes, localized. */
+export interface ProjectGroupView {
+  id: ProjectGroupId;
   label: string;
+  note: string;
+  nodes: ProjectNodeView[];
 }
 
-/** A flagship project as the feature panel renders it: the enriched project
- *  plus its `Featured` copy/figures in the active language and the panel's
- *  computed inline styles (so the template needs no `&&`/ternaries). */
-export type FeaturedView = EnrichedProject & {
-  tagline: string;
-  advantages: string[];
-  stats: FeaturedStatView[];
-  /** Hostname of the live site, shown in the browser-chrome bar. */
-  host: string;
-  panelStyle: string;
-  /** The stats grid's column template: 3 across for six figures, one row for four. */
-  statsStyle: string;
-  /** Flex/grid `order` values: even panels put the media left, odd panels right. */
-  mediaOrder: string;
-  copyOrder: string;
-  mediaStyle: string;
-};
+/** A project's detail panel, localized. Every panel is in the page (text a
+ *  search engine reads, and what a visitor without JavaScript sees); only the
+ *  open one shows. */
+export interface ProjectPanelView {
+  id: string;
+  order: string;
+  groupLabel: string;
+  title: string;
+  subtitle: string;
+  style: string;
+  coverStyle: string;
+  coverAlt: string;
+  context: string;
+  did: string;
+  how: string[];
+  learned: string;
+  stack: readonly string[];
+  stats: Array<{ value: string; label: string }>;
+  hasStats: boolean;
+  repoUrl: string;
+  liveUrl: string;
+  /** `data-open`: "true" for the open panel. */
+  open: 'true' | 'false';
+}
 
 /** `Component`'s local state. */
 export interface ComponentState {
@@ -246,10 +211,8 @@ export interface ComponentState {
    *  pixel illustration (`<pixel-sprite nonce>`) replays its assembly instead
    *  of staying put when the same word is clicked twice. */
   skillNonce: number;
-  /** Currently open project modal, or `null` when closed. */
-  project: string | null;
-  /** Per-project like toggle, keyed by `Project.id`, persisted to `localStorage`. */
-  likes: Record<string, boolean>;
+  /** The project open on the map (`Project.id`). */
+  project: string;
   /** Selected language. */
   lang: 'pt' | 'en';
   /** Selected theme. */

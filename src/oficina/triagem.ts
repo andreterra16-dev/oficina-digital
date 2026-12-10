@@ -1,5 +1,5 @@
 // The screening line of the Salomão Select case (<triagem-linha>): résumés
-// ride the production line's conveyor (linha.glb) through three gates, the
+// ride a conveyor (linha.glb) through three gates, the
 // steps of the product's screening (ADR 0039, 0073):
 //
 //   1. Vectors: each sheet gets its 512-d embedding, a strip of cells.

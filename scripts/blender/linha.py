@@ -1,5 +1,5 @@
-"""Builds the production line of the Projects section (<linha-producao>):
-a conveyor belt and the inspection gate the projects pass through.
+"""Builds the conveyor of the Salomão Select screening line (<triagem-linha>):
+a conveyor belt and the inspection gate the résumés pass through.
 
 Run headless:
 
@@ -13,7 +13,7 @@ parts enter it as blueprints and leave it as solids (that split is drawn in
 three.js, with clipping planes at the gate). Exported at the origin and lit
 in real time, like the pegboard's tools.
 
-Object names are a contract with src/oficina/linha.ts:
+Object names are a contract with src/oficina/triagem.ts:
   belt      the belt's top surface; has UVs (U along the belt, 1 unit per
             metre) so the page can scroll a texture to make it run
   frame     rails, legs, rollers' ends: static

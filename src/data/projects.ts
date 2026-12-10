@@ -1,94 +1,223 @@
-import type { Project } from '../types/domain';
+import type { NonEmptyArray, Project, ProjectGroup } from '../types/domain';
 
-/** Delivered project cases (etapa 03) — content sourced from the real repos at
- *  github.com/andreterra-lgtm and from the live sites. The first two (`FEATURED`, see
- *  featured.ts) get a full feature panel; the rest are cards. */
-export const PROJECTS: readonly Project[] = [
+/**
+ * The projects on the map (etapa 03). Content comes from the real repositories
+ * (github.com/andreterra-lgtm) and the live sites; nothing here is estimated.
+ * Written as a student's notes: for whom, what I did, how it works, what I
+ * learned. No sales claims, no superlatives.
+ *
+ * Confidentiality (Salomão Select): no real job titles, client commercial
+ * strategy, residual security risks, LGPD legal texts or real-candidate
+ * screenshots. The cover is the public landing page.
+ */
+
+/** The map's frames, one per client, in reading order. */
+export const PROJECT_GROUPS: NonEmptyArray<ProjectGroup> = [
   {
-    id: 'select', order: '01', slot: 'proj-1', badge: { pt: 'Projeto 01 · principal', en: 'Project 01 · main' }, accent: true,
-    logo: './assets/logo-salomao-select-transparent.png', illustration: null,
-    color: '#6AA0C1', colorRgb: '106,160,193', baseLikes: 41,
-    title: 'Salomão Select', subtitle: { pt: 'Curadoria executiva de talentos internacionais', en: 'Executive curatorship of international talents' },
-    placeholder: { pt: 'Captura do Salomão Select (16:9)', en: 'Salomão Select screenshot (16:9)' },
+    id: 'ss',
+    label: { pt: 'Salomão Santos Consultoria', en: 'Salomão Santos Consultoria' },
+    note: { pt: 'consultoria onde trabalho como desenvolvedor web', en: 'the consultancy where I work as a web developer' },
+  },
+  {
+    id: 'frutos',
+    label: { pt: 'Frutos de Goiás', en: 'Frutos de Goiás' },
+    note: { pt: 'rede de sorvetes e picolés artesanais', en: 'a chain of artisanal ice creams and popsicles' },
+  },
+];
+
+/** When the repository figures (`Project.stats`) were counted. Re-run the
+ *  counts before changing a number:
+ *   Select (BANCO-DE-TALENTOS): `model`/`enum` blocks in prisma/schema.prisma,
+ *     prisma/migrations/*, src/app/api/**\/route.ts, docs/adr/NNNN-*, test
+ *     files (*.test.ts(x) + e2e *.spec.ts), `git rev-list --count HEAD`.
+ *   Portal (LP-SALOM-O-SANTOS): git tags `vAAAA.MM.N`, folders under
+ *     src/pages, *.test.* / *.spec.* files, `git rev-list --count HEAD`. */
+export const STATS_COUNTED_ON = { pt: '10/12/2026', en: '2026-12-10' } as const;
+
+export const PROJECTS: NonEmptyArray<Project> = [
+  {
+    id: 'select', order: '01', group: 'ss', highlight: true,
+    color: '#6AA0C1', colorRgb: '106,160,193',
+    title: 'Salomão Select',
+    subtitle: { pt: 'Sistema de recrutamento internacional com etapas revisadas por pessoas', en: 'An international recruitment system with stages reviewed by people' },
+    cover: './assets/cover-select.webp',
+    coverAlt: { pt: 'Página inicial do Salomão Select: o nome, "Hunting & Recruitment" e o botão Iniciar candidatura', en: 'Salomão Select home page: the name, "Hunting & Recruitment" and the Start application button' },
+    context: {
+      pt: 'A Salomão Select conecta profissionais brasileiros a empresas de fora do país. Quando um processo recebe muitos candidatos, a qualidade costuma cair, então a proposta era um recrutamento com curadoria: entre uma etapa e outra, uma pessoa revisa e decide quem segue.',
+      en: 'Salomão Select connects Brazilian professionals with companies abroad. When a process gets many candidates, quality tends to drop, so the idea was curated recruitment: between one stage and the next, a person reviews and decides who moves on.',
+    },
+    did: {
+      pt: 'Desenvolvi o sistema do banco de dados às telas: o cadastro feito pelo próprio candidato e o feito pelo recrutador, o funil de sete fases (captação, avaliação, entrevista, banco de talentos, matching, dossiê e contratação), o matching por Smart Tags com pesos e a Carta de Indicação bilíngue redigida com ajuda de IA.',
+      en: 'I built the system from the database to the screens: sign-up by the candidates themselves and by the recruiter, the seven-phase funnel (sourcing, evaluation, interview, talent pool, matching, dossier and hiring), matching by weighted Smart Tags, and the bilingual referral letter drafted with the help of AI.',
+    },
+    how: [
+      { pt: 'Duas portas de entrada e um funil só: o autocadastro e o cadastro pelo recrutador passam pelas mesmas revisões humanas.', en: 'Two ways in and a single funnel: self sign-up and recruiter sign-up go through the same human reviews.' },
+      { pt: 'A IA lê o currículo e redige a carta. O vídeo de apresentação é avaliado só por pessoas, e quem decide se o candidato avança é uma pessoa.', en: 'AI reads the résumé and drafts the letter. The video pitch is rated by people only, and a person decides whether a candidate moves forward.' },
+      { pt: 'Cinco camadas com tipos checados de ponta a ponta: tela, sessão, validação (Zod), serviço e banco (Prisma).', en: 'Five layers with types checked end to end: screen, session, validation (Zod), service and database (Prisma).' },
+      { pt: 'Privacidade (LGPD) e segurança desde o começo: trilha de auditoria e Row-Level Security no PostgreSQL.', en: 'Privacy (LGPD) and security from the start: an audit trail and Row-Level Security in PostgreSQL.' },
+    ],
+    learned: {
+      pt: 'Aprendi a tratar observabilidade como parte da arquitetura. Cada rota de API devolve um identificador rastreável (correlationId), e cada falha de IA ou de banco tem uma classificação própria (limite de uso, tempo esgotado, resposta fora do formato) para virar uma mensagem útil em vez de um erro genérico. Mantive também um "mapa de logs", um documento que organiza as falhas por família e cresce junto com o projeto.',
+      en: 'I learned to treat observability as part of the architecture. Every API route returns a traceable identifier (correlationId), and every AI or database failure has its own classification (rate limit, timeout, malformed response) so it becomes a useful message instead of a generic error. I also kept a "log map", a document that groups failures by family and grows with the project.',
+    },
     stack: ['Next.js 16', 'React 19', 'TypeScript', 'PostgreSQL + Prisma', 'OpenAI GPT-4.1 · 4.1-mini · 4o-mini'],
-    problem: { pt: 'Recrutamento internacional de alto volume perde qualidade. O cliente queria curadoria com portões humanos explícitos entre cada etapa, nunca uma vitrine de vagas rolando infinito.', en: 'High-volume international recruitment loses quality. The client wanted curatorship with explicit human gates between each stage, never an infinite scrolling job board.' },
-    result: { pt: 'Funil de 7 fases (captação → avaliação → entrevista → banco de talentos → matching → dossiê → contratação), motor de matching por Smart Tags ponderadas e Carta de Indicação bilíngue gerada por IA.', en: '7-phase funnel (sourcing → evaluation → interview → talent pool → matching → dossier → hiring), matching engine based on weighted Smart Tags, and bilingual Letter of Recommendation generated by AI.' },
-    challenges: { pt: 'Arquitetura de 5 camadas com segurança de tipo ponta a ponta (cliente → proxy de sessão → validação Zod → serviço → Prisma), Row-Level Security no Postgres, e leitura do currículo por IA sem deixar o modelo decidir taxonomia (o vídeo-pitch ficou fora da IA, de propósito). A regra do produto era clara: a IA acelera o recrutador, nunca decide por ele.', en: '5-layer architecture with end-to-end type safety (client → session proxy → Zod validation → service → Prisma), Row-Level Security in Postgres, and AI résumé reading without letting the model decide taxonomy (the video pitch was kept away from AI on purpose). The product rule was clear: AI accelerates the recruiter, never decides for them.' },
-    evolution: { pt: 'Foi o projeto onde aprendi a tratar observabilidade como arquitetura, não como detalhe de última hora: cada rota de API devolve um correlationId rastreável, e cada falha de IA ou banco precisa de uma classificação própria (rate limit, timeout, schema inválido) para virar mensagem útil, não um erro 500 genérico.', en: 'It was the project where I learned to treat observability as architecture, not as a last-minute detail: each API route returns a traceable correlationId, and each AI or database failure needs its own classification (rate limit, timeout, invalid schema) to become a useful message, not a generic 500 error.' },
-    mapping: { pt: 'Mantive um "Mapa de Logs" vivo: um documento que cataloga cada família de falha (IA, banco, storage, auditoria LGPD) como taxonomia extensível, não uma lista de linhas de código. Toda falha nova generaliza uma família existente ou abre uma nova, e testes de integração travam qualquer lacuna de auditoria como comportamento atual, forçando a correção a nascer junto da descoberta.', en: 'I kept a live "Log Map": a document cataloging each failure family (AI, database, storage, LGPD audit) as an extensible taxonomy, not a list of code lines. Each new failure generalizes an existing family or opens a new one, and integration tests lock any audit gap as current behavior, forcing the fix to be born alongside the discovery.' },
+    stats: [
+      { value: 58, label: { pt: 'modelos de dados', en: 'data models' } },
+      { value: 124, label: { pt: 'migrações', en: 'migrations' } },
+      { value: 120, label: { pt: 'rotas de API', en: 'API routes' } },
+      { value: 103, label: { pt: 'decisões de arquitetura (ADRs)', en: 'architecture decisions (ADRs)' } },
+      { value: 346, label: { pt: 'arquivos de teste, com e2e', en: 'test files, incl. e2e' } },
+      { value: 841, label: { pt: 'commits', en: 'commits' } },
+    ],
     repoUrl: 'https://github.com/andreterra-lgtm/BANCO-DE-TALENTOS',
     liveUrl: 'https://select.salomaosantosconsultec.com.br/',
   },
   {
-    id: 'lp', order: '02', slot: 'proj-2', badge: { pt: 'Projeto 02 · principal', en: 'Project 02 · main' }, accent: true,
-    logo: './assets/logo-salomao-santos-crop.png', illustration: null,
-    color: '#D3A056', colorRgb: '211,160,86', baseLikes: 23,
-    title: 'LP Institucional Salomão Santos', subtitle: { pt: 'Geração de leads e autoridade para consultoria nacional', en: 'Lead generation and authority for national consulting' },
-    placeholder: { pt: 'Captura da LP institucional (16:9)', en: 'Institutional LP screenshot (16:9)' },
+    id: 'lp', order: '02', group: 'ss',
+    color: '#D3A056', colorRgb: '211,160,86',
+    title: 'Portal Salomão Santos',
+    subtitle: { pt: 'Site institucional de uma consultoria nacional', en: 'The website of a national consultancy' },
+    cover: './assets/screenshot-lp.webp',
+    coverAlt: { pt: 'Página inicial do portal da Salomão Santos', en: 'Home page of the Salomão Santos portal' },
+    context: {
+      pt: 'A Salomão Santos atende donos de pequenas e médias empresas e executivos em franquias, valuation, fusões e aquisições, compliance e questões tributárias. O site precisava transmitir seriedade a esse público e levar quem se interessa até uma conversa pelo WhatsApp.',
+      en: 'Salomão Santos advises small and mid-sized business owners and executives on franchising, valuation, mergers and acquisitions, compliance and tax matters. The site had to come across as serious to that audience and lead interested visitors to a WhatsApp conversation.',
+    },
+    did: {
+      pt: 'Construí o portal com uma página HTML pré-renderizada para cada rota (início, franquias, recrutamento, soluções digitais, consultores, livros e artigos) e com os textos organizados em dicionários de tradução.',
+      en: 'I built the portal with a pre-rendered HTML page for each route (home, franchising, recruitment, digital solutions, consultants, books and articles) and with the copy organized in translation dictionaries.',
+    },
+    how: [
+      { pt: 'Build em duas etapas: a versão do navegador e a pré-renderização saem do mesmo código React, então a página carrega rápido e os buscadores leem o conteúdo sem depender de JavaScript.', en: 'A two-stage build: the browser version and the prerender come from the same React code, so the page loads fast and search engines read it without relying on JavaScript.' },
+      { pt: 'Publicação por versão: criar uma tag vAAAA.MM.N roda um workflow no GitHub que gera o build, e a publicação segue um guia com plano para desfazer.', en: 'Versioned releases: creating a vYYYY.MM.N tag runs a GitHub workflow that produces the build, and publishing follows a guide with a rollback plan.' },
+      { pt: 'Acessibilidade (WCAG AA), telas responsivas e navegação por teclado verificadas por testes no navegador com axe.', en: 'Accessibility (WCAG AA), responsive screens and keyboard navigation checked by browser tests with axe.' },
+      { pt: 'Documentação no repositório: PRODUCT.md, DESIGN.md, arquitetura, deploy e um changelog gerado a partir das tags.', en: 'Documentation in the repository: PRODUCT.md, DESIGN.md, architecture, deployment and a changelog generated from the tags.' },
+    ],
+    learned: {
+      pt: 'Aprendi a registrar as decisões de marca antes de abrir o editor: PRODUCT.md e DESIGN.md viraram a referência do projeto. E a pensar o site por perfil de visitante (dono de pequena empresa, executivo, quem procura uma franquia), para que cada seção responda à pergunta de alguém em vez de tentar falar com todos ao mesmo tempo.',
+      en: 'I learned to write down brand decisions before opening the editor: PRODUCT.md and DESIGN.md became the project\'s reference. And to plan the site by visitor profile (small business owner, executive, someone looking for a franchise), so that each section answers someone\'s question instead of trying to speak to everyone at once.',
+    },
     stack: ['React 18', 'TypeScript', 'Vite', 'Playwright + axe', 'Vitest'],
-    problem: { pt: 'Site de geração de leads para uma consultoria nacional (franchising, valuation, M&A, compliance, tributário) que precisava transmitir "segurança e seriedade" para donos de PME e executivos C-level, sem cair no clichê de startup americana ou escritório de advocacia genérico.', en: 'Lead generation site for a national consulting firm (franchising, valuation, M&A, compliance, tax) that needed to convey "security and trust" to SMB owners and C-level executives, without falling into the cliché of American startups or generic law firms.' },
-    result: { pt: 'Portal institucional com uma página HTML pré-renderizada por rota (home, franquias, recrutamento, soluções digitais, consultores, livros, artigos), textos em dicionários i18n e o WhatsApp como destino único de conversão.', en: 'Institutional portal with one pre-rendered HTML page per route (home, franchising, recruitment, digital solutions, consultants, books, articles), copy in i18n dictionaries, and WhatsApp as the single conversion destination.' },
-    challenges: { pt: 'Um build em duas etapas (cliente e pré-renderização compilados a partir do mesmo código React) e um fluxo de release de verdade: o build de produção sai de um workflow do GitHub ao criar uma tag vAAAA.MM.N, vai para a branch deploy e é publicado no cPanel seguindo um guia com plano de desfazer. Acessibilidade (WCAG AA), responsivo e navegação por teclado são cobertos por testes de navegador com axe, não só conferidos no olho.', en: 'A two-stage build (client and prerender compiled from the same React code) and a real release flow: the production build comes out of a GitHub workflow when a vYYYY.MM.N tag is created, lands on the deploy branch and is published to cPanel following a guide with a rollback plan. Accessibility (WCAG AA), responsiveness and keyboard navigation are covered by browser tests with axe, not just checked by eye.' },
-    evolution: { pt: 'Aprendi a documentar decisão de marca antes de abrir o editor de código: os arquivos PRODUCT.md e DESIGN.md do repositório viraram a fonte de verdade do projeto, não um Figma solto que ninguém revisita.', en: 'I learned to document brand decisions before opening the code editor: the repository\'s PRODUCT.md and DESIGN.md files became the project\'s source of truth, not a loose Figma file that no one revisits.' },
-    mapping: { pt: 'Mapeei o site por perfil de visitante antes de desenhar qualquer tela: dono de PME buscando estrutura, executivo C-level buscando compliance/M&A, empreendedor buscando franquia. Cada seção da LP responde à pergunta certa do perfil certo, em vez de tentar agradar todo mundo ao mesmo tempo.', en: 'I mapped the site by visitor profile before drawing any screen: SMB owner seeking structure, C-level executive seeking compliance/M&A, entrepreneur seeking a franchise. Each section of the LP answers the right question for the right profile, instead of trying to please everyone at the same time.' },
+    stats: [
+      { value: 13, label: { pt: 'versões publicadas', en: 'tagged releases' } },
+      { value: 9, label: { pt: 'áreas de página', en: 'page areas' } },
+      { value: 33, label: { pt: 'arquivos de teste, com e2e', en: 'test files, incl. e2e' } },
+      { value: 222, label: { pt: 'commits', en: 'commits' } },
+    ],
     repoUrl: 'https://github.com/andreterra-lgtm/LP-SALOM-O-SANTOS',
     liveUrl: 'https://salomaosantosconsultec.com.br/',
   },
   {
-    id: 'frutos-lojas', order: '03', slot: 'proj-3', badge: { pt: 'Projeto 03', en: 'Project 03' }, accent: false,
-    logo: './assets/screenshot-frutos-lojas.webp', illustration: null, logoIsScreenshot: true,
-    color: '#088142', colorRgb: '8,129,66', baseLikes: 19,
-    title: 'Catálogo Lojas Cuiabá — Frutos de Goiás', subtitle: { pt: 'Diretório de lojas com QR codes e painel de marketing', en: 'Store directory with QR codes and a marketing panel' },
-    placeholder: { pt: 'Diretório de lojas Frutos de Goiás (16:9)', en: 'Frutos de Goiás store directory (16:9)' },
+    id: 'hiring', order: '03', group: 'ss',
+    color: '#7DB9E8', colorRgb: '125,185,232',
+    title: 'Calculadora de Contratação',
+    subtitle: { pt: 'Quanto custa, de fato, uma contratação CLT', en: 'What a formal (CLT) hire really costs in Brazil' },
+    cover: './assets/screenshot-contratacao.webp',
+    coverAlt: { pt: 'Tela da Calculadora de Contratação com o custo de um funcionário', en: 'Hiring Calculator screen showing the cost of an employee' },
+    context: {
+      pt: 'Quem contrata costuma olhar só o salário, mas o custo real inclui encargos, benefícios e provisões de 13º e férias, e muda conforme o regime tributário da empresa. Além disso, quem contrata pensa em quanto a pessoa precisa receber na conta, e não no salário bruto.',
+      en: 'Employers usually look only at the salary, but the real cost includes payroll charges, benefits and provisions for the 13th salary and vacation, and it changes with the company\'s tax regime. Employers also think about how much the person needs to receive, not about the gross salary.',
+    },
+    did: {
+      pt: 'Fiz um simulador com dois perfis. Para quem contrata, a ferramenta parte do valor líquido, encontra o bruto (INSS, IRRF 2026 e vales) e soma tudo até o custo total, comparando Simples, Lucro Presumido e Lucro Real. Para o funcionário, mostra o holerite estimado, o pacote anual, o FGTS e as verbas na dispensa.',
+      en: 'I built a simulator with two profiles. For the employer, the tool starts from the net pay, finds the gross (social security, 2026 income tax and vouchers) and adds everything up to the total cost, comparing the three Brazilian tax regimes. For the employee, it shows an estimated payslip, the yearly package, the severance fund (FGTS) and termination pay.',
+    },
+    how: [
+      { pt: 'O cálculo roda numa função no servidor (Netlify Functions). O código publicado no navegador não contém as fórmulas, o que conferi buscando as constantes no build.', en: 'The calculation runs in a server function (Netlify Functions). The code shipped to the browser has none of the formulas, which I checked by searching the build for the constants.' },
+      { pt: 'A API só aceita POST da mesma origem, com corpo de até 4 KB, uma lista fixa de campos e até 60 chamadas por minuto por IP.', en: 'The API only accepts same-origin POST requests, with a body of up to 4 KB, a fixed list of fields and up to 60 calls per minute per IP.' },
+      { pt: 'Versão de demonstração com termo de uso e marca-d\'água no relatório, sem cookies e sem analytics.', en: 'A demo version with terms of use and a watermark on the report, with no cookies and no analytics.' },
+      { pt: 'O motor de cálculo é testado (Vitest) contra regras de referência.', en: 'The calculation engine is tested (Vitest) against reference rules.' },
+    ],
+    learned: {
+      pt: 'Aprendi a escrever o limite de uma proteção em vez de prometer demais. A documentação explica que quem chama a API ainda recebe os resultados, e que as barreiras tornam a extração em massa pouco prática, não impossível.',
+      en: 'I learned to write down the limit of a protection instead of overpromising. The documentation explains that anyone calling the API still gets the results, and that the barriers make bulk extraction impractical, not impossible.',
+    },
+    stack: ['React 19', 'TypeScript', 'Vite', 'Netlify Functions', 'Vitest'],
+    liveUrl: 'https://calculadoracontratacao.salomaosantosconsultec.com.br/',
+  },
+  {
+    id: 'frutos-lojas', order: '04', group: 'frutos',
+    color: '#088142', colorRgb: '8,129,66',
+    title: 'Lojas Frutos de Goiás em Cuiabá',
+    subtitle: { pt: 'Diretório das lojas, com QR codes para o marketing', en: 'A store directory, with QR codes for marketing' },
+    cover: './assets/screenshot-frutos-lojas.webp',
+    coverAlt: { pt: 'Página do diretório de lojas da Frutos de Goiás em Cuiabá', en: 'The Frutos de Goiás Cuiabá store directory page' },
+    context: {
+      pt: 'Quem chega pelo Instagram da Frutos de Goiás em Cuiabá quer achar a loja mais perto e falar com ela pelo WhatsApp. O link da bio só mostrava uma lista fixa.',
+      en: 'People arriving from the Frutos de Goiás Instagram in Cuiabá want to find the nearest store and message it on WhatsApp. The bio link only showed a fixed list.',
+    },
+    did: {
+      pt: 'Fiz um diretório com busca e uma página para cada uma das 8 lojas de Cuiabá (MT), com WhatsApp, rota no mapa e botão de compartilhar.',
+      en: 'I built a searchable directory with a page for each of the 8 stores in Cuiabá (MT), with WhatsApp, a map route and a share button.',
+    },
+    how: [
+      { pt: 'Cada loja tem um HTML estático gerado no build, com título e canonical próprios, além de sitemap.xml e dados estruturados (schema.org IceCreamShop).', en: 'Each store has a static HTML page generated at build time, with its own title and canonical, plus a sitemap.xml and structured data (schema.org IceCreamShop).' },
+      { pt: 'Um painel interno (/painel) gera QR codes e links por loja para o time de marketing. O acesso usa um código com hash, e a documentação deixa claro que isso é uma conveniência, não segurança de verdade, porque o site não tem servidor.', en: 'An internal panel (/painel) generates QR codes and links per store for the marketing team. Access uses a hashed code, and the documentation is clear that this is a convenience, not real security, since the site has no server.' },
+      { pt: 'CSP restrita e cache dos arquivos estáticos na Vercel.', en: 'A strict CSP and caching of static files on Vercel.' },
+      { pt: 'Os contatos vieram de um arquivo do cliente. Os números de origem incerta ficaram marcados como tal, em vez de "corrigidos" por suposição.', en: 'The contacts came from a file provided by the client. Numbers of uncertain origin were kept marked as such instead of being "fixed" by guesswork.' },
+    ],
+    learned: {
+      pt: 'Aprendi a tratar "não inventar dado" como regra técnica: cada informação de loja pode ser rastreada até a fonte do cliente. E a separar as telas por público: quem chega pelo celular vindo do Instagram e o time de marketing usando o painel têm rotas diferentes.',
+      en: 'I learned to treat "don\'t invent data" as a technical rule: every piece of store information can be traced back to the client\'s source. And to separate screens by audience: the visitor on a phone coming from Instagram and the marketing team using the panel have different routes.',
+    },
     stack: ['React 19', 'React Router 8', 'TypeScript', 'Vite', 'Vercel'],
-    problem: { pt: 'A distribuidora Frutos de Goiás precisava de um jeito rápido pra um consumidor de Cuiabá, chegando pelo Instagram, achar a loja mais perto e falar no WhatsApp — sem depender de um link genérico de bio que só repetia a mesma lista estática.', en: "The Frutos de Goiás distributor needed a fast way for a Cuiabá consumer arriving from Instagram to find the nearest store and reach it on WhatsApp — instead of a generic bio link repeating the same static list." },
-    result: { pt: 'Diretório com busca e página própria por loja (WhatsApp, rota no mapa, compartilhar) para as 8 lojas de Cuiabá-MT, cada uma com HTML estático gerado no build (título e canonical de SEO próprios), sitemap.xml e dado estruturado schema.org IceCreamShop.', en: 'A searchable directory with a dedicated page per store (WhatsApp, map route, share) for the 8 Cuiabá-MT stores, each with its own build-time static HTML (its own SEO title/canonical), a sitemap.xml, and schema.org IceCreamShop structured data.' },
-    challenges: { pt: 'Um painel interno (/painel) gera QR codes e links por loja pro time de marketing, protegido por um código de acesso com hash — documentado explicitamente como conveniência, não segurança real, já que o site não tem backend pra validar nada. CSP estrita e cache imutável de assets no Vercel, e nenhum dado de loja foi inventado: os contatos vieram de um arquivo do cliente, com os números de procedência incerta preservados como tal em vez de "corrigidos" por suposição.', en: 'An internal panel (/painel) generates QR codes and per-store links for the marketing team, gated by a hashed access code — explicitly documented as a convenience, not real security, since the site has no backend to validate anything. Strict CSP and immutable asset caching on Vercel, and no store data was invented: contacts came straight from a client-provided file, with numbers of uncertain provenance preserved as-is instead of "corrected" by assumption.' },
-    evolution: { pt: 'Foi o projeto onde tratei "não inventar dado" como regra de engenharia, não só de conteúdo: cada informação de loja tem procedência rastreável até a fonte do cliente, e o próprio código comenta explicitamente onde a confiança nesse dado é menor.', en: 'This was the project where "don\'t invent data" became an engineering rule, not just a content one: every store\'s info traces back to the client\'s own source, and the code itself comments where confidence in that data is lower.' },
-    mapping: { pt: 'Mapeei por perfil de uso antes de desenhar tela: consumidor no celular vindo do Instagram (a rota principal) e operador/time de marketing usando o painel (rota secundária, comportamento totalmente diferente). Cada rota resolve uma pergunta só, sem misturar as duas audiências na mesma tela.', en: "I mapped by usage profile before drawing any screen: the mobile consumer arriving from Instagram (the main route) and the operator/marketing team using the panel (a secondary route with completely different behavior). Each route answers exactly one question, without mixing the two audiences on the same screen." },
     liveUrl: 'https://lojascuiaba.frutosdegoiasmt.com.br/',
   },
   {
-    id: 'pricing', order: '04', slot: 'proj-4', badge: { pt: 'Projeto 04', en: 'Project 04' }, accent: false,
-    logo: './assets/screenshot-pricing.webp', illustration: null, logoIsScreenshot: true,
-    color: '#E4A23C', colorRgb: '228,162,60', baseLikes: 22,
-    title: 'Calculadora de Precificação', subtitle: { pt: 'CMV e preço sugerido para sorveterias e negócios de sobremesa', en: 'CMV and suggested pricing for ice cream parlors and dessert businesses' },
-    placeholder: { pt: 'Telas da calculadora de precificação', en: 'Pricing calculator screens' },
-    stack: ['React 18', 'TypeScript', 'Vite', 'EmailJS', 'Netlify Identity'],
-    problem: { pt: 'Lojistas de sorveterias e negócios de sobremesas dependiam de planilhas paralelas para precificar, sem visibilidade real de CMV e sem padronização entre unidades de uma mesma rede.', en: 'Ice cream shop and dessert business owners relied on parallel spreadsheets for pricing, with no real visibility into CMV and no standardization between stores of the same chain.' },
-    result: { pt: 'Ferramenta que transforma custo de ingrediente e rendimento de embalagem em custo por grama/ml/unidade, aplica à ficha de receita, soma margem de desperdício e sugere preço de venda, com exportação para padronizar entre lojas.', en: 'Tool transforming ingredient cost and packaging yield into cost per gram/ml/unit, applying it to the recipe sheet, adding wastage margins, and suggesting sales prices, with export features to standardize between stores.' },
-    challenges: { pt: 'Recalcular tudo ao vivo, sem botão de "enviar", mantendo alvos de toque de ~40px para uso em tablet de balcão; e manter a estética artesanal da marca (verde, âmbar, creme, mascote de picolé) sem parecer software genérico de gestão.', en: 'Recalculating everything live, without a "submit" button, maintaining touch targets of ~40px for counter tablet use; and keeping the brand\'s handcrafted aesthetic (green, amber, cream, popsicle mascot) without looking like generic management software.' },
-    evolution: { pt: 'Primeiro projeto em que priorizei "visualização calma por padrão, edição opcional". A tela abre mostrando o número certo, e editar é uma ação deliberada, não o estado inicial.', en: 'First project where I prioritized "calm visualization by default, optional editing". The screen opens showing the right number, and editing is a deliberate action, not the initial state.' },
-    mapping: { pt: 'Mapeei o fluxo do lojista do jeito que ele realmente pensa: ingrediente → ficha de receita → CMV → preço sugerido, na mesma ordem em que ele resolveria isso numa planilha, só que sem planilha.', en: 'I mapped the merchant\'s workflow the way they actually think: ingredient → recipe sheet → CMV → suggested price, in the same order they would solve it in a spreadsheet, but without the spreadsheet.' },
-    repoUrl: 'https://github.com/andreterra-lgtm/Calculadora-Frutos-de-Goi-s',
-    liveUrl: 'https://calculadorasalomaosantos.netlify.app/',
-  },
-  {
-    id: 'frutos-lp', order: '05', slot: 'proj-5', badge: { pt: 'Projeto 05', en: 'Project 05' }, accent: false,
-    logo: './assets/screenshot-frutos-lp.webp', illustration: null, logoIsScreenshot: true,
-    color: '#41af73', colorRgb: '65,175,115', baseLikes: 15,
-    title: 'Frutos de Goiás — Seja um Lojista', subtitle: { pt: 'Landing institucional com calculadora de investimento', en: 'Institutional landing page with an investment calculator' },
-    placeholder: { pt: 'Landing page Frutos de Goiás (16:9)', en: 'Frutos de Goiás landing page (16:9)' },
+    id: 'frutos-lp', order: '05', group: 'frutos',
+    color: '#41af73', colorRgb: '65,175,115',
+    title: 'Seja um Lojista Frutos de Goiás',
+    subtitle: { pt: 'Site para quem quer abrir uma loja, com calculadora de investimento', en: 'A site for people who want to open a store, with an investment calculator' },
+    cover: './assets/screenshot-frutos-lp.webp',
+    coverAlt: { pt: 'Página Seja um Lojista da Frutos de Goiás', en: 'The Frutos de Goiás "become a store owner" page' },
+    context: {
+      pt: 'Quem pensa em abrir uma loja licenciada da Frutos de Goiás (um modelo sem royalties, que não é franquia) precisa avaliar um investimento de R$ 180 mil a R$ 260 mil. Os textos de marketing já estavam aprovados pelo cliente e não podiam mudar; meu trabalho era construir o site em volta deles.',
+      en: 'Anyone considering a licensed Frutos de Goiás store (a royalty-free model, not a franchise) needs to weigh an investment of R$180k to R$260k. The marketing copy had already been approved by the client and could not change; my job was to build the site around it.',
+    },
+    did: {
+      pt: 'Construí a página com uma calculadora de investimento para os 4 formatos de loja (convencional, contêiner, quiosque e ponto de venda), o processo de licenciamento em 7 passos e o contato pelo WhatsApp.',
+      en: 'I built the page with an investment calculator for the 4 store formats (standard, container, kiosk and point of sale), the 7-step licensing process and contact through WhatsApp.',
+    },
+    how: [
+      { pt: 'Sem framework: TypeScript puro com Vite e um limite de 12 KB (gzip) de JavaScript na página inicial.', en: 'No framework: plain TypeScript with Vite and a 12 KB (gzip) JavaScript budget on the home page.' },
+      { pt: 'Cada efeito (rolagem, letreiro iluminado, calculadora) é um módulo isolado; se um falhar, os outros continuam funcionando.', en: 'Each effect (scrolling, the lit shop sign, the calculator) is an isolated module; if one fails, the others keep working.' },
+      { pt: 'Testes de unidade (Vitest), de ponta a ponta (Playwright) e de acessibilidade (axe-core, WCAG 2.2 AA).', en: 'Unit tests (Vitest), end-to-end tests (Playwright) and accessibility tests (axe-core, WCAG 2.2 AA).' },
+      { pt: 'Um teste falha de propósito se o hash da CSP mudar, para que todo script inline novo passe por revisão.', en: 'A test fails on purpose if the CSP hash changes, so every new inline script gets reviewed.' },
+    ],
+    learned: {
+      pt: 'Aprendi a separar o que não pode mudar (o texto e a ordem das seções já aprovados) do que é decisão técnica, e a manter limite de tamanho e testes mesmo num projeto sem framework.',
+      en: 'I learned to separate what cannot change (the approved copy and section order) from what is a technical decision, and to keep a size budget and tests even in a project without a framework.',
+    },
     stack: ['TypeScript', 'Vite', 'Vitest', 'Playwright', 'Vercel Functions'],
-    problem: { pt: 'Investidor avaliando entrar como lojista licenciado da Frutos de Goiás (modelo 0% royalty, não franquia) precisa decidir sobre um investimento de R$180 a 260 mil sem conseguir estimar retorno sozinho — e a copy de marketing já aprovada pelo cliente não podia ser reescrita, só o site construído em volta dela.', en: "An investor evaluating a licensed Frutos de Goiás store (a 0%-royalty model, not a franchise) needs to size up a R$180k–260k investment without an easy way to estimate return — and the client's already-approved marketing copy couldn't be rewritten, only the site built around it." },
-    result: { pt: 'Landing institucional com calculadora de investimento embutida, cobrindo os 4 formatos de loja (convencional, container, quiosque, ponto de venda) e o processo de licenciamento em 7 passos, com WhatsApp como único canal de conversão.', en: 'Institutional landing page with an embedded investment calculator, covering all 4 store formats (conventional, container, kiosk, point of sale) and the 7-step licensing process, with WhatsApp as the single conversion channel.' },
-    challenges: { pt: 'Construída sem framework — TypeScript vanilla modular sobre Vite, com um orçamento de 12KB (gzip) de JS na home e módulos isolados (efeitos de scroll, iluminação do letreiro da loja, calculadora) carregados por um wrapper que isola a falha de um módulo sem derrubar os outros. Suíte de teste cobre Vitest (unidade), Playwright (e2e) e axe-core (acessibilidade WCAG 2.2 AA), mais um teste que quebra de propósito se o hash de CSP mudar, forçando revisão manual de qualquer script inline novo.', en: 'Built with no framework — modular vanilla TypeScript on Vite, with a 12KB (gzip) JS budget for the homepage and isolated modules (scroll effects, the shop sign\'s lighting effect, the calculator) loaded through a wrapper that keeps one module\'s failure from taking down the others. The test suite spans Vitest (unit), Playwright (e2e), and axe-core (WCAG 2.2 AA accessibility), plus a test that deliberately breaks if the CSP hash changes, forcing manual review of any new inline script.' },
-    evolution: { pt: 'Foi o projeto que me ensinou a separar identidade visual intocável (copy e ordem de seção já aprovadas) de liberdade técnica total por baixo dela — o mesmo rigor de orçamento de performance e teste que uso em produtos com framework, aplicado sem nenhum.', en: 'This was the project that taught me to separate untouchable visual identity (already-approved copy and section order) from full technical freedom underneath it — the same performance-budget and testing rigor I use on framework-based products, applied with none at all.' },
-    mapping: { pt: 'Mapeei a jornada do investidor em cima da copy já aprovada pelo cliente (intocável), decidindo só a arquitetura técnica por trás dela: quais efeitos entram como módulo isolado, o que a calculadora precisa resolver sozinha no navegador, e onde o orçamento de 12KB obriga a cortar em vez de adicionar.', en: "I mapped the investor's journey on top of the client's already-approved copy (untouchable), deciding only the technical architecture underneath it: which effects become an isolated module, what the calculator needs to compute entirely in the browser, and where the 12KB budget forces a cut instead of an addition." },
     liveUrl: 'https://www.sejafrutosdegoias.com.br/',
   },
   {
-    id: 'hiring', order: '06', slot: 'proj-6', badge: { pt: 'Projeto 06', en: 'Project 06' }, accent: false,
-    logo: './assets/screenshot-contratacao.webp', illustration: null, logoIsScreenshot: true,
-    color: '#7DB9E8', colorRgb: '125,185,232', baseLikes: 18,
-    title: 'Calculadora de Contratação', subtitle: { pt: 'Custo real de uma contratação CLT, com cálculo reverso', en: 'Real cost of a CLT hire, with reverse calculation' },
-    placeholder: { pt: 'Captura da Calculadora de Contratação (16:9)', en: 'Hiring Calculator screenshot (16:9)' },
-    stack: ['React 19', 'TypeScript', 'Vite', 'Netlify Functions', 'Vitest'],
-    problem: { pt: 'Quem contrata costuma olhar só o salário. O custo real inclui encargos patronais, benefícios, provisões de 13º e férias e muda com o regime tributário da empresa, e o contratante pensa em "quanto a pessoa precisa receber na conta", não em salário bruto.', en: 'Whoever hires usually looks only at the salary. The real cost includes employer charges, benefits, 13th-salary and vacation provisions, and changes with the company\'s tax regime, and the employer thinks in "how much the person needs to receive net", not in gross salary.' },
-    result: { pt: 'Simulador com dois perfis. O contratante informa o líquido desejado e a ferramenta encontra o bruto (INSS, IRRF 2026 e vales), soma FGTS, encargos, benefícios e provisões até o custo total e compara Simples, Lucro Presumido e Lucro Real. O funcionário vê holerite estimado, pacote anual, FGTS e verbas na dispensa.', en: 'Two-profile simulator. The employer enters the desired net pay and the tool finds the gross (social security, 2026 income tax and vouchers), adds severance fund, charges, benefits and provisions up to the total cost, and compares Simples, Presumed Profit and Real Profit. The employee sees an estimated payslip, annual package, severance fund and termination pay.' },
-    challenges: { pt: 'Proteger uma metodologia proprietária num app público: o motor de cálculo roda numa função Netlify e o bundle publicado não contém as fórmulas (conferido por busca das constantes no build); a API só aceita POST da mesma origem, corpo de até 4 KB, lista branca de campos e 60 chamadas por minuto por IP. Versão DEMO com termo de uso e marca d\'água no relatório, e LGPD sem cookies nem analytics.', en: 'Protecting a proprietary methodology in a public app: the calculation engine runs in a Netlify function and the published bundle contains none of the formulas (checked by searching the build for the constants); the API only accepts same-origin POST, bodies up to 4 KB, a field allow-list and 60 calls per minute per IP. A DEMO version with a terms-of-use gate and a watermark on the report, and LGPD compliance with no cookies or analytics.' },
-    evolution: { pt: 'Aprendi a escrever o limite da proteção em vez de prometer o impossível: a documentação diz com todas as letras que quem chamar a API ainda recebe os resultados, e que rate limit, checagem de origem e termo de uso tornam a extração em massa pouco prática, não impossível.', en: 'I learned to write down the limit of the protection instead of promising the impossible: the docs say outright that anyone calling the API still gets the results, and that rate limiting, origin checks and the terms of use make bulk extraction impractical, not impossible.' },
-    mapping: { pt: 'Mapeei os dois lados da mesa antes de desenhar telas: o contratante, que parte do líquido e quer o custo total, e o funcionário, que quer entender o holerite e os direitos. O motor é validado por testes contra regras de referência, e o fluxo de trabalho (branch, PR, revisão, squash) está documentado no próprio repositório.', en: 'I mapped both sides of the table before drawing screens: the employer, who starts from net pay and wants the total cost, and the employee, who wants to understand the payslip and their rights. The engine is validated by tests against reference rules, and the workflow (branch, PR, review, squash) is documented in the repository itself.' },
-    liveUrl: 'https://calculadoracontratacao.salomaosantosconsultec.com.br/',
+    id: 'pricing', order: '06', group: 'frutos',
+    color: '#E4A23C', colorRgb: '228,162,60',
+    title: 'Calculadora de Precificação',
+    subtitle: { pt: 'Custo da mercadoria (CMV) e preço sugerido para sorveterias', en: 'Cost of goods sold and a suggested price for ice cream shops' },
+    cover: './assets/screenshot-pricing.webp',
+    coverAlt: { pt: 'Telas da Calculadora de Precificação com ingredientes e preço sugerido', en: 'Pricing Calculator screens with ingredients and a suggested price' },
+    context: {
+      pt: 'Os lojistas precificavam em planilhas separadas, sem enxergar o custo da mercadoria vendida (CMV) e sem um padrão entre as lojas da mesma rede.',
+      en: 'Store owners priced their products in separate spreadsheets, without seeing the cost of goods sold and without a shared standard across the chain\'s stores.',
+    },
+    did: {
+      pt: 'Fiz uma ferramenta que transforma o custo do ingrediente e o rendimento da embalagem em custo por grama, mililitro ou unidade, aplica isso à ficha da receita, soma uma margem de desperdício e sugere o preço de venda. O resultado pode ser exportado para padronizar as lojas.',
+      en: 'I built a tool that turns the ingredient cost and the package yield into a cost per gram, millilitre or unit, applies it to the recipe sheet, adds a waste margin and suggests a selling price. The result can be exported to keep the stores consistent.',
+    },
+    how: [
+      { pt: 'Os valores são recalculados enquanto a pessoa digita, sem botão de enviar.', en: 'Values are recalculated as the person types, with no submit button.' },
+      { pt: 'Botões e campos com cerca de 40 px, pensados para um tablet no balcão.', en: 'Buttons and fields of about 40 px, designed for a tablet at the counter.' },
+      { pt: 'A ordem das telas segue o raciocínio do lojista: ingrediente, ficha da receita, CMV e preço sugerido.', en: 'The screens follow the store owner\'s reasoning: ingredient, recipe sheet, cost of goods and suggested price.' },
+      { pt: 'Visual com a identidade da marca: verde, âmbar, creme e o mascote de picolé.', en: 'A look that follows the brand: green, amber, cream and the popsicle mascot.' },
+    ],
+    learned: {
+      pt: 'Foi o primeiro projeto em que a tela abre mostrando o resultado e editar é uma ação escolhida, não o estado inicial. Isso deixou a ferramenta mais tranquila de usar.',
+      en: 'It was the first project where the screen opens showing the result and editing is a deliberate action, not the starting state. That made the tool calmer to use.',
+    },
+    stack: ['React 18', 'TypeScript', 'Vite', 'EmailJS', 'Netlify Identity'],
+    repoUrl: 'https://github.com/andreterra-lgtm/Calculadora-Frutos-de-Goi-s',
+    liveUrl: 'https://calculadorasalomaosantos.netlify.app/',
   },
 ];
