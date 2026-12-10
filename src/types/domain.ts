@@ -254,6 +254,9 @@ export interface ComponentState {
   lang: 'pt' | 'en';
   /** Selected theme. */
   theme: 'default' | 'alternate';
+  /** Reading mode: the 3D workshop (and smooth scroll) switched off. Mirrored
+   *  to `<html data-reading>`, which <oficina-scene> watches. */
+  reading: boolean;
 }
 
 /** `Component`'s props — the DC editor schema declared in the `.dc.html`'s `data-props` attribute. */
