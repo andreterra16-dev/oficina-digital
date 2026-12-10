@@ -406,9 +406,12 @@ export async function createTriagem(init: StageInit): Promise<Triagem> {
 
   // ---- view ----
   let aspect = 2;
+  /** Phones: two stations at a time, the camera following one sheet. */
+  let narrow = false;
   const target = new Vector3(0, 0.3, -0.05);
   const resize = (w: number, h: number): void => {
     aspect = Math.max(0.3, w / Math.max(1, h));
+    narrow = w < 720;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.5));
     renderer.setSize(w, h, false);
     camera.aspect = aspect;
@@ -422,6 +425,9 @@ export async function createTriagem(init: StageInit): Promise<Triagem> {
   let started = false;
   let px = 0, py = 0;
   let last = 0;
+  /** The sheet the narrow camera follows, and where the camera is along x. */
+  let followed: Sheet | null = null;
+  let camX = GATES[0];
   const lost: Array<() => void> = [];
   const onLost = (e: Event): void => { e.preventDefault(); lost.forEach((f) => f()); };
   canvas.addEventListener('webglcontextlost', onLost);
@@ -467,22 +473,36 @@ export async function createTriagem(init: StageInit): Promise<Triagem> {
       m.opacity += ((inside ? 0.85 : 0.35) + Math.sin(now / 300 + i) * 0.05 - m.opacity) * ease(8);
     });
 
-    // Camera: high and almost frontal, so the four stations read left to
-    // right and the gates' near pillars don't hide the sheets.
+    // Camera: high and almost frontal, so the stations read left to right
+    // and the gates' near pillars don't hide the sheets. Wide boxes see all
+    // four; narrow ones (phones) frame two at a time and follow one sheet
+    // from the first gate to the list, waiting a moment on a sheet that is
+    // turned away before going back for the next.
     const tx = pointer ? pointer.x : 0, ty = pointer ? pointer.y : 0;
     px += (tx - px) * ease(3);
     py += (ty - py) * ease(3);
     const t = Math.tan((camera.fov * Math.PI) / 360);
-    // Narrow boxes (phones) frame the belt tighter, with bigger plates; the
-    // outer plates' ends then fall in the element's edge fade.
-    const narrow = aspect < 1.6;
-    const dist = Math.max(1.6 / (2 * t), (narrow ? 3.9 : 4.9) / (2 * t * aspect));
+    const lastX = GATES[GATES.length - 1] ?? 0.5;
+    let goal = 0;
+    if (narrow) {
+      const done = !followed || !followed.mesh.visible || followed.out > 0.9 || followed.mesh.position.x > LIST_X + 0.3;
+      if (done) {
+        // The next one to come through the first gate.
+        followed = sheets
+          .filter((s) => s.mesh.visible && s.out < 0 && s.mesh.position.x < (GATES[0] ?? 0) - 0.1)
+          .sort((a, b) => b.mesh.position.x - a.mesh.position.x)[0] ?? null;
+      }
+      goal = Math.min(lastX + 0.5, Math.max((GATES[0] ?? 0) + 0.5, followed ? followed.mesh.position.x : 0));
+    }
+    camX += (goal - camX) * ease(narrow ? 1.6 : 4);
+    target.x = camX;
+    const dist = Math.max(1.6 / (2 * t), (narrow ? 2.4 : 4.9) / (2 * t * aspect));
     const dir = new Vector3(0.1 + px * 0.06, 1.05 - py * 0.04, 1).normalize();
     camera.position.copy(target).addScaledVector(dir, dist);
     camera.lookAt(target);
     for (const p of plates) {
       p.mesh.quaternion.copy(camera.quaternion);
-      p.mesh.scale.setScalar(narrow ? 1.25 : 1);
+      p.mesh.scale.setScalar(narrow ? 1.1 : 1);
     }
 
     renderer.render(scene, camera);
