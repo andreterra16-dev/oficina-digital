@@ -2,7 +2,20 @@
   "name": "oficina-digital-andre-ricco",
   "version": "1.0.0",
   "private": true,
-  "description": "Portfólio de página única (André Ricco Terra) — fonte TypeScript em src/, compilada para o Design Component estático (Portfolio Andre Ricco.dc.html + components/*.js).",
+  "description": "Portfólio de André Ricco Terra: página única com cenas 3D (Three.js, Blender), bilíngue, dois temas, pré-renderizada e testada no navegador.",
+  "author": "André Ricco Terra (https://portfolioweb-andreterra.netlify.app/)",
+  "license": "MIT",
+  "homepage": "https://portfolioweb-andreterra.netlify.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andreterra16-dev/oficina-digital.git"
+  },
+  "bugs": {
+    "url": "https://github.com/andreterra16-dev/oficina-digital/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",

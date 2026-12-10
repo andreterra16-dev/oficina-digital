@@ -1,4 +1,5 @@
-"""Splits the contact portrait into two layers for the goodbye wave.
+"""Cuts the contact portrait out of its backdrop and splits it into two layers
+for the goodbye wave.
 
 The first attempt at the wave bent the *mesh* around the arm (a vertex-shader
 rotation weighted by position). That drags the pixels around the hand along with
@@ -11,10 +12,11 @@ uses: separate it into its own layer and move it as a rigid body.
 
 Writes, next to the other 3D textures in assets/3d/:
 
-  andre-retrato-contato-base.webp   the portrait with the waving forearm and hand
-                                    removed and the backdrop rebuilt behind them
+  andre-retrato-contato-base.webp   the figure on a transparent backdrop, with the
+                                    waving forearm and hand removed
   andre-retrato-contato-arm.webp    that forearm and hand alone, with a soft alpha
                                     edge, aligned pixel-for-pixel with the base
+  andre-retrato-contato.webp        the whole figure cut out (the still fallback)
 
 <character-3d> draws the base as the scene and the arm as a second plane that
 rotates about the elbow (see three-stage.ts). The pivot printed at the end is the
@@ -28,10 +30,12 @@ on a smooth grey backdrop):
   3. The waving arm is the part of the figure that is not shirt-blue, inside a
      box around the raised forearm/hand (left of the sleeve, above the elbow).
   4. The arm is split at the elbow: the forearm and hand are the moving layer, the
-     upper arm stays in the base. Base = image with the forearm pixels (grown a
-     little) replaced by the backdrop model. Arm layer = those pixels with a
-     feathered alpha that fades out across the cut, so the moving edge blends into
-     the static upper arm instead of ending in a visible line.
+     upper arm stays in the base. Base = the cut-out figure without the forearm
+     pixels (grown a little). Arm layer = those pixels with a feathered alpha that
+     fades out across the cut, so the moving edge blends into the static upper arm
+     instead of ending in a visible line.
+  5. No backdrop is kept at all (see matte()): the page paints a still one behind
+     the scene, so only the figure moves and no grey rim is dragged along.
 """
 from pathlib import Path
 
@@ -70,6 +74,39 @@ def backdrop_model(rgb: np.ndarray, figure: np.ndarray, sigma: float = 28.0) -> 
     return out
 
 
+def matte(rgb: np.ndarray, bg: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """A soft alpha for the figure and its colour with the backdrop taken out.
+
+    The figure was rendered on a light grey backdrop, and its outline is a blend
+    of the two. Kept as it was, that rim is a pale halo that every movement of the
+    3D scene drags along (it was the blur around the waving hand), so the
+    backdrop goes away entirely and the page draws its own, still, behind it:
+      * alpha ramps from 0 to 1 as a pixel moves away from the backdrop model
+        (14 to 48 levels of colour distance), choked by 1px so no grey rim survives;
+      * inside the silhouette it is solid (a light-blue shirt is close enough to
+        the grey to read as half-transparent otherwise), holes in it filled;
+      * the bottom rows fade out, so the trousers' cut edge never shows as a line;
+      * edge colours are decontaminated: C = a·F + (1 - a)·B solved for F.
+    """
+    h = rgb.shape[0]
+    diff = np.linalg.norm(rgb - bg, axis=2)
+    a = np.clip((diff - 14.0) / 34.0, 0, 1)
+    solid = ndi.binary_closing(diff > 16, disk(3))
+    holes = ndi.binary_fill_holes(solid) & ~solid
+    lab, n = ndi.label(holes)
+    sizes = ndi.sum(holes, lab, range(1, n + 1))
+    solid |= holes & np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s < 30000])
+    lab, n = ndi.label(solid)
+    sizes = ndi.sum(solid, lab, range(1, n + 1))
+    solid = lab == (int(np.argmax(sizes)) + 1)
+    a = np.maximum(a * ndi.binary_dilation(solid, disk(2)), ndi.binary_erosion(solid, disk(3)))
+    a = ndi.gaussian_filter(ndi.grey_erosion(a, footprint=disk(1)), 0.7)
+    a *= np.clip((h - 1 - np.arange(h)[:, None]) / 36.0, 0, 1)
+    fg = np.clip(bg + (rgb - bg) / np.maximum(a[..., None], 0.08), 0, 255)
+    fg = np.where(a[..., None] > 0.98, rgb, fg)
+    return np.clip(a, 0, 1), fg
+
+
 def main() -> None:
     im = Image.open(SRC).convert("RGB")
     rgb = np.asarray(im, dtype=np.float32)
@@ -106,27 +143,35 @@ def main() -> None:
     side = 0.97 * (xx - px) + 0.25 * (yy - py)   # < 0: forearm side, > 0: upper-arm side
     forearm = arm & (side < 0)
 
-    # 4a. base: the forearm (grown, to swallow its antialiased fringe) is replaced by
-    # the backdrop model; the upper arm stays as it was.
-    # The 14px strip right beside the cut keeps its arm pixels: when the forearm
-    # swings away it uncovers *skin* there (as a bending elbow does), not backdrop.
-    hole = ndi.binary_dilation(forearm, disk(4)) & (side < -14)
-    base = np.where(hole[..., None], bg, rgb)
+    alpha_fig, fg = matte(rgb, bg)
 
-    # 4b. arm layer: opaque over the forearm, feathered 2px beyond its silhouette,
-    # and faded out over 18px across the cut so the moving edge blends into the
-    # static upper arm instead of ending in a visible line.
+    # 4a. base: the whole figure on a transparent backdrop, minus the forearm (grown,
+    # to swallow its antialiased fringe); the upper arm stays as it was.
+    # The 14px strip right beside the cut keeps its arm pixels: when the forearm
+    # swings away it uncovers *skin* there (as a bending elbow does), not a hole.
+    hole = ndi.binary_dilation(forearm, disk(4)) & (side < -14)
+    base_a = alpha_fig * ~hole
+
+    # 4b. arm layer: the forearm's own matte, and faded out over 18px across the
+    # cut so the moving edge blends into the static upper arm instead of ending in
+    # a visible line.
     dist = ndi.distance_transform_edt(~forearm)
-    alpha = np.clip(1.0 - (dist - 1.0) / 2.0, 0, 1) * figure
-    alpha = np.maximum(alpha, forearm.astype(np.float32))
+    reach = np.clip(1.0 - (dist - 3.0) / 2.0, 0, 1)
     seam = arm & (side >= 0) & (side < 18)
-    alpha = np.maximum(alpha, seam * np.clip(1.0 - side / 18.0, 0, 1))
-    alpha = np.clip(alpha, 0, 1)
-    rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)
+    reach = np.maximum(reach * (side < 0), seam * np.clip(1.0 - side / 18.0, 0, 1))
+    arm_a = alpha_fig * reach
+
+    def rgba(a: np.ndarray) -> Image.Image:
+        # Fully transparent pixels get black, not the backdrop's colour: invisible
+        # either way, and flat black costs the encoder next to nothing.
+        return Image.fromarray(np.dstack([fg * (a[..., None] > 0), a * 255]).round().astype(np.uint8), "RGBA")
 
     OUT.mkdir(exist_ok=True)
-    Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").save(OUT / "andre-retrato-contato-base.webp", "WEBP", quality=90, method=6)
-    Image.fromarray(rgba, "RGBA").save(OUT / "andre-retrato-contato-arm.webp", "WEBP", quality=90, method=6)
+    save = dict(format="WEBP", quality=86, alpha_quality=90, method=6)
+    rgba(base_a).save(OUT / "andre-retrato-contato-base.webp", **save)
+    rgba(arm_a).save(OUT / "andre-retrato-contato-arm.webp", **save)
+    # The still version (the <pixel-reveal> fallback): the same cut-out, arm and all.
+    rgba(alpha_fig).save(OUT / "andre-retrato-contato.webp", **save)
     # Debug previews (not shipped): the mask, and a rotated composite for eyeballing the seams.
     prev = OUT.parent / "depth"
     Image.fromarray((arm * 255).astype(np.uint8), "L").save(prev / "_arm-mask-preview.png")

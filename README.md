@@ -14,6 +14,7 @@ Campo Grande, MS · Brasil · Inglês avançado · Remoto ou híbrido
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-André%20Ricco-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/andr%C3%A9-ricco-1674b8283/)
 [![E-mail](https://img.shields.io/badge/e--mail-andre.terra16%40gmail.com-E4622E?style=flat-square)](mailto:andre.terra16@gmail.com)
 [![CI](https://github.com/andreterra16-dev/oficina-digital/actions/workflows/ci.yml/badge.svg)](https://github.com/andreterra16-dev/oficina-digital/actions/workflows/ci.yml)
+[![Licença MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-7E8C91?style=flat-square)](LICENSE)
 
 <br>
 
@@ -29,7 +30,7 @@ Minha base é engenharia: análise de projetos, planejamento e controle de produ
 
 Nos projetos trabalho de ponta a ponta: interface em React/Next.js, API em Node.js, dados em PostgreSQL e IA aplicada a problemas de operação, procurando entender o problema antes de escrever a primeira linha de código.
 
-Este repositório reúne meu portfólio pessoal: a página em si (**Oficina Digital**) e uma explicação simples de como ela foi construída.
+Este repositório é o meu portfólio pessoal, a **Oficina Digital**: o código da página, a documentação de como ela foi construída e as decisões técnicas por trás dela.
 
 ## Stack
 
@@ -137,7 +138,8 @@ Algumas partes da página são interativas:
 - **Prancheta e fim do expediente** · no "Sobre", a trajetória da engenharia ao código vira uma folha de desenho técnico que se desenha enquanto você rola: uma peça de corte e dobra, com cotas, vira uma janela de software, e a lista de materiais é a própria trajetória. No contato, o expediente da oficina termina: as luzes baixam para um tom quente e uma luminária acende sobre o personagem, que acena se despedindo. A troca de tema também muda a luz das cenas 3D, de forja quente para aço frio, com transição.
 - **Mapa de projetos** · os projetos num desenho técnico: o Salomão Select, projeto principal, é o centro, e os demais saem de uma linha ao lado dele, cada um com o tipo de projeto (site institucional, ferramenta web, landing page…). As linhas se desenham conforme o mapa entra na tela, um sinal percorre a linha principal, o centro pulsa, passar o mouse acende a ligação do projeto e o projeto aberto ganha uma ligação tracejada em movimento, tudo em CSS e parado para quem prefere menos movimento. O Select abre aberto; clicar num projeto (ou usar o teclado) abre o painel dele logo abaixo, com contexto, o que eu fiz, como funciona, o que aprendi, as tecnologias e, no Select e no portal, os números contados no repositório. O endereço vira um link para aquele projeto (`#projeto-<id>`). Sem JavaScript, todos os painéis aparecem, um embaixo do outro.
 - **Por dentro do Salomão Select** · com o Select aberto no mapa, logo abaixo do painel dele, um bloco que abre sob demanda mostra onde a IA entra no produto e onde ela fica de fora de propósito, cada ponto com o ADR que o explica; a triagem que lê o banco inteiro, numa esteira em 3D em que currículos fictícios passam pelos vetores, pelo modelo barato e pelo forte; cinco decisões técnicas em formato de folha técnica, que se desenham com a rolagem; e um Kanban com cards fictícios e a regra de movimento do produto: arraste (ou toque, ou use o teclado) e veja qual ação a coluna pede, ou por que ela recusa o card.
-- **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL por hardware, fica a imagem estática de sempre.
+- **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL por hardware, fica a imagem estática de sempre.
+- **A despedida** · no contato, o personagem é recortado do fundo e se move sozinho sobre um disco parado, sem rastro no contorno. Ele acena quando aparece, quando você volta até ele e quando o ponteiro chega perto, e os objetos em volta respondem com um pulso.
 
 ### Versionamento e revisão de código gerado por IA
 
@@ -153,6 +155,43 @@ Algumas partes da página são interativas:
 
 O padrão de commits dá para conferir no histórico deste repositório.
 
+## Como é feito
+
+Uma página única, sem servidor, publicada no Netlify. O conteúdo é escrito em TypeScript estrito (`src/`), e um build com esbuild gera a página estática. O detalhe está em [docs/arquitetura.md](docs/arquitetura.md). Em resumo:
+
+- **Chega pronta.** O `index.html` traz um retrato pré-renderizado da página, legível sem JavaScript e por buscadores. O primeiro conteúdo caiu de ~3,4 s para ~1,4 s num celular lento.
+- **Leve.** O 3D, as capas e os efeitos só baixam perto da tela e nunca para quem desligou o 3D, pede menos movimento ou não tem WebGL por hardware. A primeira tela tem orçamento de peso testado no CI (36 requisições, 300 KB de imagens e fontes).
+- **3D gerado por código.** A oficina é modelada e iluminada no Blender por script, com a luz assada numa textura, e renderizada com Three.js ([docs/oficina-3d.md](docs/oficina-3d.md)). O personagem é uma foto com relevo ([docs/3d-character.md](docs/3d-character.md)).
+- **Acessível.** Teclado nos elementos interativos, versão para "reduzir movimento" e modo leitura, e axe sem violações WCAG 2.1 A/AA nos dois temas.
+- **Testada.** Cada PR roda typecheck, build, testes no navegador e a conferência do retrato pré-renderizado.
+
+## Rodando localmente
+
+Requer Node 22.
+
+```bash
+npm ci
+npm run verify   # typecheck estrito + build
+npm test         # a página num navegador headless
+```
+
+Depois, sirva a pasta por um servidor estático (por exemplo `npx serve .`) e abra o `index.html`. O guia completo, com o que o CI confere e o fluxo de PR, está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Documentação
+
+| | |
+| --- | --- |
+| [Arquitetura](docs/arquitetura.md) | Do código ao arquivo publicado: build, pré-renderização, carregamento, componentes, testes |
+| [Decisões (ADR)](docs/decisoes/) | O porquê de cada escolha técnica, com contexto e consequências |
+| [A Oficina 3D](docs/oficina-3d.md) | A cena de corte e dobra, o painel de ferramentas e a linha de triagem |
+| [Personagem 3D](docs/3d-character.md) | O *depth photo*, o recorte e o aceno de despedida |
+| [Changelog](CHANGELOG.md) | O que mudou em cada etapa |
+| [Como contribuir](CONTRIBUTING.md) | Ambiente, comandos, convenções e fluxo de PR |
+
+## Licença
+
+O código é [MIT](LICENSE). Retratos, ilustrações e a marca pessoal são © André Ricco Terra, com todos os direitos reservados, e as capturas de projetos pertencem aos respectivos titulares. As fontes são OFL. Os detalhes estão em [assets/README.md](assets/README.md).
+
 ## Contato
 
 - **E-mail:** [andre.terra16@gmail.com](mailto:andre.terra16@gmail.com)
@@ -160,174 +199,6 @@ O padrão de commits dá para conferir no histórico deste repositório.
 - **GitHub:** [@andreterra16-dev](https://github.com/andreterra16-dev)
 
 Tem um projeto de web, dados ou IA em mente? Sempre aberto a conversar.
-
-<br>
-
----
-
-<details>
-<summary><b>Como este site foi construído</b> (clique para expandir)</summary>
-
-<br>
-
-Portfólio de página única. O código-fonte é TypeScript, 100% tipado em modo estrito, em `src/`.
-Um build (`npm run build`) compila essa fonte para o arquivo estático que o navegador carrega
-(`Portfolio Andre Ricco.dc.html`; o `index.html` publicado é a mesma página com o retrato
-pré-renderizado, veja abaixo).
-
-**Leve no celular.** Medido num celular simulado (CPU 4× mais lenta, 1,6 Mbps), contra a versão
-anterior: maior desenho da tela (LCP) de ~1,9 s para ~1,4 s, tempo bloqueado (TBT) de ~2,2 s
-para ~1,9 s, carga completa de ~5,2 s para ~2,3 s e de ~1.336 KB para ~950 KB. Como:
-
-- as fontes são servidas pelo próprio site (`assets/fonts`, só o subconjunto latino) e
-  declaradas depois que a página carrega; até lá o texto usa Arial, um pouco mais larga, então
-  nada cresce quando a Archivo entra;
-- o subtítulo da abertura desliza sem esmaecer: o navegador só conta texto pintado visível, e
-  esmaecido ele só contava depois que a página viva substituía o retrato;
-- as capas dos projetos e os retratos de baixo só baixam quando o visitante se aproxima; o efeito
-  de pixels e os objetos flutuantes só preparam o desenho perto da tela;
-- o 3D dos retratos fica de fora sem WebGL por hardware, e os shaders da oficina são compilados
-  antes do primeiro quadro.
-
-**Página que chega pronta.** O runtime monta a página no navegador a partir de modelos, então até o
-React renderizar não havia nada para ler. `npm run prerender` renderiza a página uma vez num
-navegador headless (português, tema padrão, sem 3D) e guarda um retrato estático em
-`prerender/pt.html`; o build o coloca no começo do `<body>` do `index.html`, e ele some no instante
-em que o runtime renderiza, com as animações da abertura continuando de onde estavam. O retrato é
-inerte (os elementos próprios viram `<div>` com shadow DOM declarativo, os ids viram `data-pre-id`),
-é o que vê quem navega sem JavaScript e não aparece para quem salvou inglês ou o outro tema. Num
-celular com CPU 4× mais lenta e 1,6 Mbps, o primeiro conteúdo passou de ~3,4 s para ~1,4 s.
-Título, descrição, card de preview (`npm run og-card`) e dados estruturados ficam no `<head>`
-estático, onde buscadores e previews de link leem.
-
-**Testes e CI.** `npm test` abre a página num navegador headless e confere: renderização em
-português e inglês sem erros, o retrato pré-renderizado, o `<head>` de previews, o mapa de
-projetos (um painel por vez, teclado, link direto, capas só perto da seção), o Kanban pelo
-teclado, nada de 3D no modo leitura nem com o caso fechado, o orçamento de peso da primeira tela
-(requisições e KB de imagens e fontes), que todo arquivo em `assets/` é usado, e o axe sem
-violações WCAG 2.1 A/AA nos dois temas. O CI (GitHub Actions) roda em cada PR: typecheck e build, confere que a saída do
-build e o retrato commitados batem com o código (`npm run prerender:check`) e roda os testes.
-Localmente os scripts usam o Edge; `BROWSER_CHANNEL=` usa o Chromium do Playwright.
-
-O site é bilíngue (português/inglês) e tem dois temas de cor — trocáveis ao vivo, sem recarregar
-a página, e lembrados na próxima visita.
-
-#### Estrutura
-
-```
-src/
-  data/        conteúdo do site, separado do design: projetos, habilidades, textos,
-               os passos do GitHub flow, os ícones do GitHub e as ilustrações em pixel
-  logic/       estado e comportamento da página (component.ts)
-  components/  pequenos elementos visuais próprios (cada um é um custom element):
-               revelação de imagem em pixels, cursor com rastro, chuva digital,
-               ilustração que se monta em pixels (pixel-sprite), a animação do
-               GitHub flow (git-flow), o personagem em 3D (character-3d + three-stage)
-               os objetos flutuantes (zdog-orbit),
-               a oficina em 3D (oficina-scene + oficina-stage), o painel de
-               ferramentas da Bancada de IA (painel-ferramentas + ferramentas-stage)
-               a prancheta do Sobre (prancheta-trajetoria), o fim do
-               expediente no contato (fim-expediente) e, no caso do Select,
-               a linha de triagem (triagem-linha + triagem-stage) e o Kanban (select-kanban)
-  oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline;
-               o painel de ferramentas e a linha de triagem
-scripts/       compila src/ → arquivos publicados; pré-renderiza a página e gera o card de preview;
-               scripts/depth gera os mapas de profundidade
-               e a camada do braço que acena; scripts/blender gera a oficina, as ferramentas e a esteira da triagem
-docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)
-prerender/     o retrato pré-renderizado da página (gerado por npm run prerender)
-tests/         testes no navegador (npm test)
-assets/        imagens do site; assets/fonts tem as fontes (OFL); assets/depth tem os mapas de profundidade do personagem;
-               assets/3d/oficina tem a oficina (GLB, light map e manifesto), as ferramentas e a esteira da triagem
-```
-
-Para regerar a oficina e as ferramentas (requer Blender, não faz parte do build): `npm run assets:oficina`, `npm run assets:ferramentas` e `npm run assets:linha`.
-
-**Ilustrações em pixel (`pixel-sprite`).** Cada peça da Bancada de IA tem um sprite 24×24
-desenhado em código (`src/data/pixel-sprites.ts`) com uma "caneta" mínima: retângulos, linhas,
-discos, polígonos e uma fonte 3×5. As cores vêm dos mesmos tokens do tema (Warm Forge / Cold
-Steel), então o sprite acompanha a troca de tema. Para ilustrar uma peça nova, basta adicionar
-um `sprite(...)` com o mesmo `id` da habilidade em `src/data/skills.ts`.
-
-**GitHub flow (`git-flow`).** O desenho é um único grafo descrito em dois eixos (tempo e
-"faixa"), e o mesmo desenho vira horizontal em telas largas e uma linha do tempo vertical no
-celular. Tudo no grafo carrega o passo em que aparece (`data-from`), então voltar um passo
-"desdesenha" sozinho. O texto de cada passo, em português e inglês, fica em
-`src/data/github-flow.ts`. A animação só roda enquanto está visível, para de vez quando a pessoa
-assume o controle e é substituída pelo grafo completo para quem prefere menos movimento.
-
-**Personagem em 3D (`character-3d`, Three.js).** Não existe um modelo 3D do André, só
-ilustrações. Então a imagem vira um *depth photo*: é aplicada numa malha subdividida, e cada
-vértice é empurrado para a frente conforme um mapa de profundidade (branco = perto). Inclinar
-a malha com o mouse move o corpo contra o fundo como um objeto real; o vertex shader adiciona
-uma respiração lenta e o fragment shader deriva uma normal do próprio mapa para iluminar o
-relevo com uma luz móvel. O `<pixel-reveal>` continua sendo a abertura (e o fallback): o
-componente só faz o *crossfade* para a cena viva depois que a abertura termina.
-
-- **Entra logo no começo.** A cena viva é o que o visitante deve ver se mexendo desde o início,
-  então ela carrega cedo: o módulo, a textura e o mapa de profundidade do herói são pré-carregados
-  no `<head>` (`modulepreload` + `preload`), a cena começa a subir antes do React montar a página,
-  e quando o runtime troca os elementos pelos finais, a cena já criada é *entregue* ao novo
-  elemento em vez de refeita. Ela só espera a sequência de boot terminar (`#boot-overlay`, ~1,6 s)
-  e então toca a própria entrada: a imagem se monta em blocos, já viva. O `<pixel-reveal>` slotado
-  é só o fallback: aparece se a cena demorar mais de 2,5 s depois do boot, e é tudo que vê quem tem
-  "reduzir movimento" ou não tem WebGL.
-- **Texturas leves.** A cena usa versões WebP de `assets/3d/` (a do herói tem ~75 KB, contra
-  2,6 MB do PNG original), também na abertura e no fallback: o PNG só alimenta os scripts de
-  profundidade. Se uma imagem de personagem mudar, gere de novo o WebP e o mapa de profundidade.
-- **Responsivo.** O canvas acompanha o tamanho do elemento (ResizeObserver). Nos retratos
-  redondos a imagem *cobre* o círculo (`fit="cover"`) e a câmera avança alguns por cento
-  (`zoom`), para a malha inclinada nunca expor a borda como um corte reto.
-- **Carregamento sob demanda.** O Three.js (~540 KB, já com tree-shaking) vive em um módulo
-  próprio, `components/three-stage.js`, importado com `import()`. Quem tem "reduzir movimento"
-  ligado, ou não tem WebGL 2 por hardware (renderização em software), nunca baixa nada disso.
-- **Só renderiza visível.** O loop de render para fora da tela e com a aba em segundo plano.
-- **Mapas de profundidade.** Ficam em `assets/depth/` e saem de `scripts/depth/make-depth.py`
-  (segmentação clássica, sem modelo de IA: o corpo vira um "travesseiro" suavizado).
-  Só é preciso rodar de novo se a imagem de um personagem mudar:
-  `pip install pillow numpy scipy && python scripts/depth/make-depth.py`.
-
-**O aceno.** No retrato do contato, o antebraço e a mão são uma *camada separada*, recortada da
-imagem (`scripts/depth/make-arm.py`) com o fundo reconstruído por trás, e giram como corpo rígido
-em torno do cotovelo (`arm` e `wave` no `<character-3d>`). A primeira versão deformava a malha
-em volta do braço e a mão borrava; mover uma camada não reamostra os pixels, então a mão fica
-nítida. Só antebraço e mão giram: o cotovelo é uma dobradiça. A amplitude "respira".
-
-> A referência completa do 3D (pipeline, atributos, estados de carregamento, orçamento de
-> performance, como acrescentar um personagem e solução de problemas) está em
-> [docs/3d-character.md](docs/3d-character.md).
-
-**Projetos (`src/data/projects.ts`).** Os seis projetos, cada um com o tipo de projeto (`kind`),
-contexto, o que eu fiz, como funciona e o que aprendi, em PT e EN; o que tem `highlight` é o
-centro do mapa. Os números do
-Select e do portal são contados nos repositórios (`STATS_COUNTED_ON` diz quando, e o painel
-mostra a data); refaça a contagem antes de mudar qualquer um.
-
-**Objetos flutuantes (`zdog-orbit`, Zdog).** Formas planas em pseudo-3D que giram, oscilam e
-reagem ao mouse conforme a profundidade, nas cores do tema. Ficam ao lado do cartão do
-personagem, nunca por cima do rosto. O Zdog (~30 KB) vai direto no bundle do componente.
-
-> **Armadilha do runtime.** O `support.js` converte o DOM já renderizado do template em
-> elementos React. Um custom element que escreve filhos no próprio DOM acaba tendo esses filhos
-> "adotados" pelo React e quebra no próximo render (`removeChild`). Por isso `pixel-sprite`,
-> `git-flow`, `character-3d` e `zdog-orbit` desenham dentro de um *shadow root* (o `<pixel-reveal>`
-> do `character-3d` entra por `<slot>`, sem ser tocado).
-
-**Rodando localmente**
-
-Requer Node 18+.
-
-```bash
-npm install
-npm run build      # compila src/ para o arquivo publicado
-npm run typecheck  # confere os tipos, sem gerar nada
-npm run verify     # typecheck + build: o que precisa passar antes de qualquer merge
-```
-
-Depois de `npm run build`, abra `index.html` por um servidor estático local (por exemplo
-`npx serve .`): o site carrega fontes e o React por CDN.
-
-</details>
 
 <br>
 

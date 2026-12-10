@@ -12,11 +12,11 @@ Resumo: não existe modelo 3D do André, só ilustrações. Cada imagem vira um 
 | `src/components/three-stage.ts` | A cena Three.js (shaders, camadas, loop). Módulo ES separado (`components/three-stage.js`, ~540 KB), carregado com `import()`. |
 | `src/components/zdog-orbit.ts` | Objetos flutuantes em Zdog (cubo, anel, hexágono, `</>`, voxels). Independente da cena. |
 | `scripts/depth/make-depth.py` | Gera os mapas de profundidade (`assets/depth/`). |
-| `scripts/depth/make-arm.py` | Separa o braço que acena em camada própria (`assets/3d/*-arm.webp`, `*-base.webp`). |
+| `scripts/depth/make-arm.py` | Recorta o retrato do contato do fundo (alfa) e separa o braço que acena em camada própria (`assets/3d/*-arm.webp`, `*-base.webp`). |
 | `assets/3d/` | Texturas WebP usadas pela cena (leves). |
 | `assets/depth/` | Mapas de profundidade (cinza; branco = perto). |
 
-O `<pixel-reveal>` (abertura e fallback) mostra as mesmas versões WebP de `assets/3d/`; o do contato usa `andre-retrato-contato.webp`, a imagem inteira, com o braço. Os PNGs originais em `assets/` ficam só como fonte dos scripts de profundidade: a página não os baixa.
+O `<pixel-reveal>` (abertura e fallback) mostra as mesmas versões WebP de `assets/3d/`; o do contato usa `andre-retrato-contato.webp`, a figura inteira recortada, com o braço. Os PNGs originais em `assets/` ficam só como fonte dos scripts de profundidade: a página não os baixa.
 
 ## Como o efeito é feito
 
@@ -24,7 +24,7 @@ O `<pixel-reveal>` (abertura e fallback) mostra as mesmas versões WebP de `asse
 2. **Respiração.** O mesmo shader faz o corpo inchar e subir um fio, devagar.
 3. **Luz.** O fragment shader tira uma normal do mapa de profundidade (amostrando-o por pixel, com filtro linear) e ilumina o relevo com uma luz que segue o mouse. Há também um brilho diagonal que atravessa o corpo de tempos em tempos.
 4. **Entrada.** A imagem se monta em blocos quadrados, em ordem aleatória, cada um piscando ao chegar (~1,1 s), e a câmera avança alguns por cento (`zoom`) para a malha inclinada nunca expor a borda.
-5. **Aceno (só no contato).** O antebraço e a mão são uma *segunda camada*, um plano que gira rigidamente em torno do cotovelo. Ver abaixo.
+5. **Aceno (só no contato).** O antebraço e a mão são uma *segunda camada*, um plano que gira rigidamente em torno do cotovelo, sobre uma figura recortada do fundo. Ver abaixo.
 
 ### Por que o aceno é uma camada (e não uma deformação)
 
@@ -36,20 +36,42 @@ A primeira versão do aceno entortava a malha em volta do braço no vertex shade
 2. A figura é onde a imagem difere desse modelo.
 3. O braço é a parte da figura que não é azul-camisa, dentro de uma caixa em volta do antebraço.
 4. O cotovelo é uma dobradiça: só **antebraço e mão** giram; o braço (do cotovelo à manga) fica no corpo. O corte é uma linha pelo pivô.
-5. *Base* = imagem com o antebraço trocado pelo fundo reconstruído (a faixa de 14 px ao lado do corte mantém pele, então ao girar aparece pele, não fundo). *Camada do braço* = só o antebraço, com borda suavizada e alfa que some ao longo do corte, para a borda móvel se fundir ao braço parado.
+5. *Base* = a figura recortada, sem o antebraço (a faixa de 14 px ao lado do corte mantém pele, então ao girar aparece pele, não um buraco). *Camada do braço* = só o antebraço, com o mesmo alfa da figura, sumindo ao longo do corte para a borda móvel se fundir ao braço parado.
 
-A cena desenha a base e, por cima, a camada do braço pendurada num grupo posicionado no cotovelo. A amplitude "respira" (balanços fortes alternam com mais suaves).
+A cena desenha a base e, por cima, a camada do braço pendurada num grupo posicionado no cotovelo.
+
+### Por que a figura é recortada (o fim do borrão)
+
+Até a fase 10 a textura trazia o fundo cinza claro da ilustração. A malha inclinava *com* o fundo, e o contorno da figura, uma mistura de pele e cinza, ia junto a cada quadro. Num tema escuro isso aparecia como um halo claro que borrava o movimento, pior ainda na mão que acena. A correção está na imagem, não na animação:
+
+- **Matte.** `make-arm.py` calcula um alfa suave pela distância de cada pixel ao modelo de fundo (14 a 48 níveis), deixa o interior sólido, contrai o contorno em 1 px para não sobrar aro cinza e esmaece as últimas linhas (a calça não termina num corte reto). As cores da borda são *descontaminadas*: resolve `C = a·F + (1 − a)·B` para `F`, tirando o cinza que vazava nelas.
+- **Fundo parado.** O disco atrás do retrato é pintado pela página (`.contact-portrait`, nas cores do tema). Só a figura se move.
+- **Alfa pré-multiplicado.** As texturas sobem para a GPU pré-multiplicadas (`premultiplyAlpha`), então o filtro linear e os mipmaps não puxam a cor dos pixels transparentes para dentro da borda; luz e brilho somados no shader também são multiplicados pelo alfa.
+
+### A coreografia do aceno
+
+O aceno deixou de ser um seno contínuo e virou um gesto de ~2,6 s: cerca de três balanços, com entrada rápida e saída lenta (`waveEnvelope`). Durante o gesto o balanço ocioso do corpo diminui, como quem se vira para o visitante, e a figura inclina um pouco na direção do aceno. Entre um aceno e outro a mão descansa erguida, só acompanhando a respiração.
+
+Ele acena:
+
+- quando a entrada termina (~0,9 s depois do início);
+- quando volta à tela depois de ter saído por mais de 1,5 s;
+- quando o ponteiro chega ao retrato (`pointerenter`, que no toque também dispara).
+
+Nunca dois acenos ao mesmo tempo. Cada aceno emite um evento `character-wave` que sobe pelo DOM; o `<zdog-orbit>` ao lado do retrato responde com um pulso curto: os objetos giram mais rápido e crescem um pouco, e voltam ao normal em ~1,6 s.
 
 ## `<character-3d>`
 
 ```html
-<character-3d src="./assets/andre-retrato-contato.png"
-              texture="./assets/3d/andre-retrato-contato-base.webp"
-              depth="./assets/depth/andre-retrato-contato.png"
-              arm="./assets/3d/andre-retrato-contato-arm.webp" wave="0.229,0.299,0.2,7"
-              amp="0.18" sway="1.15" fit="cover" zoom="1.1">
-  <pixel-reveal src="./assets/andre-retrato-contato.png" …></pixel-reveal>
-</character-3d>
+<div class="contact-portrait">  <!-- o disco de fundo, parado -->
+  <character-3d src="./assets/andre-retrato-contato.png"
+                texture="./assets/3d/andre-retrato-contato-base.webp"
+                depth="./assets/depth/andre-retrato-contato.png"
+                arm="./assets/3d/andre-retrato-contato-arm.webp" wave="0.229,0.299,0.2,7"
+                amp="0.18" sway="1.15" fit="cover" zoom="1.1">
+    <pixel-reveal src="./assets/3d/andre-retrato-contato.webp" …></pixel-reveal>
+  </character-3d>
+</div>
 ```
 
 | Atributo | Padrão | Significado |
@@ -62,7 +84,7 @@ A cena desenha a base e, por cima, a camada do braço pendurada num grupo posici
 | `fit` | `contain` | `cover` para retratos redondos: a imagem cobre o quadro e a borda cortada nunca aparece. |
 | `zoom` | `1.06` | Avanço final da câmera. Retratos redondos usam `1.1`. |
 | `arm` | — | Camada do membro animado (WebP com alfa, alinhada à textura). |
-| `wave` | — | `pivotU,pivotV,amp,speed`: pivô em UV da imagem (y para cima), balanço máximo em radianos, velocidade em rad/s. |
+| `wave` | — | `pivotU,pivotV,amp,speed`: pivô em UV da imagem (y para cima), balanço máximo em radianos, velocidade angular do balanço em rad/s. |
 
 O filho (`<pixel-reveal>`) entra por `<slot>` e é só o fallback.
 
@@ -107,7 +129,7 @@ Otimizações aplicadas:
 
 ## Acrescentando um personagem novo
 
-1. Coloque o PNG em `assets/`. A figura deve estar sobre um fundo liso (ou ter alfa).
+1. Coloque o PNG em `assets/`. A figura deve estar sobre um fundo liso (ou ter alfa). Se a cena vai se mover muito, recorte a figura (veja o matte acima) e pinte o fundo na página.
 2. Inclua uma função para ele em `scripts/depth/make-depth.py` (copie `contact()` ou `portrait()`) e rode `python scripts/depth/make-depth.py`.
 3. Gere uma versão WebP em `assets/3d/` (≈ 1024–1152 px no lado maior).
 4. Use `<character-3d>` com o WebP como filho `<pixel-reveal>` (fallback); o `src` do `<character-3d>` é só a chave da cena. Para retratos redondos, `fit="cover" zoom="1.1"`.
@@ -119,6 +141,8 @@ Otimizações aplicadas:
 | --- | --- | --- |
 | Faixa reta cortando o topo de um retrato redondo | A malha inclinada expôs a borda da imagem | `fit="cover"` e `zoom` ≥ 1.1 |
 | Membro borrado ao animar | Deformação da malha em vez de camada | Separe o membro em camada (`make-arm.py`) |
+| Contorno claro "arrastando" no movimento | Fundo da ilustração dentro da textura | Recorte a figura (matte em `make-arm.py`) e pinte o fundo na página |
+| Borda escura ou clara em volta do recorte | Filtro misturando a cor de pixels transparentes | Texturas com `premultiplyAlpha` (já é o padrão do `three-stage`) |
 | Manchas quadradas na luz | Normal por derivada de tela | Já corrigido: normal amostrada do mapa |
 | Imagem "dobrada" / fantasma | Cena e slot visíveis juntos | Conferir `data-state` (`live` esconde o slot) |
 | Cena aparece só depois do boot | Esperado: ela aguarda `#boot-overlay` | Encurtar a sequência de boot no `.dc.html` |

@@ -1,0 +1,41 @@
+name: Algo não funciona
+description: Um erro, uma quebra de layout ou um problema de acessibilidade ou desempenho.
+labels: [bug]
+body:
+  - type: textarea
+    id: o-que
+    attributes:
+      label: O que aconteceu
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra a página em…
+        2. Role até…
+        3. Veja…
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Navegador e aparelho
+      placeholder: Chrome 142 no Android, Safari no iPhone 15…
+    validations:
+      required: true
+  - type: checkboxes
+    id: preferencias
+    attributes:
+      label: Preferências ativas
+      options:
+        - label: Tema alternativo (Cold Steel)
+        - label: Inglês
+        - label: Modo leitura (3D desligado)
+        - label: Reduzir movimento, no sistema
+  - type: textarea
+    id: extra
+    attributes:
+      label: Prints ou mensagens do console
