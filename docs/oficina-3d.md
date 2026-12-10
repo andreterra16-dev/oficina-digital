@@ -40,9 +40,11 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | 0,00 | A câmera desce do plano geral da abertura até a bancada | 01 · Chão de fábrica |
 | 0,12 | O laser recorta o contorno da peça; faíscas proporcionais ao quanto o corte andou naquele quadro (parar de rolar para as faíscas) | 02 · Corte |
 | 0,44 | A sucata sobe e sai da bancada | 03 · Dobra |
-| 0,54 | Cinco dobras em ordem: aba frontal, pé, tela, abas laterais, aba superior, cada uma com um leve *springback* | 03 · Dobra |
-| 0,79 | O monitor liga e digita um terminal | 04 · Montagem |
+| 0,54 | Cinco dobras em ordem: aba frontal, pescoço (sobe a 95°), tela (inclina 13° para trás, parando a 82°), abas laterais e aba superior para trás, formando a caixa; cada uma com um leve *springback* | 03 · Dobra |
+| 0,79 | O display é montado (vidro escuro com bezel, 0,86 × 0,52) e liga, digitando um terminal numa imagem 16:9 (0,80 × 0,45) centrada nele | 04 · Montagem |
 | 0,89 | A câmera mergulha na tela; de 0,95 a 1 a canvas some sobre o fundo real da página, e a Bancada de IA continua a mesma imagem | 04 · Montagem |
+
+O pescoço quase vertical é de propósito: inclinado (como era, a 60°) ele espelhava as luminárias e aparecia como uma placa branca sob a tela. Em telas retrato, diante do monitor pronto a câmera recua até 25% para enquadrá-lo inteiro (`fitOut` em `stage.ts`); o mergulho desfaz o recuo.
 
 A seção tem `360vh` de altura com um quadro `position: sticky`. Por isso o container raiz da página usa `overflow: clip`, e não `hidden`: `hidden` criaria um contêiner de rolagem e quebraria o sticky.
 
@@ -65,7 +67,7 @@ Materiais com nome `EMIT_*` (lâmpadas, janelas, letreiro neon) ignoram o light 
 
 | Nível | Quem | O que muda |
 | --- | --- | --- |
-| `off` | "reduzir movimento", modo leitura, economia de dados, ≤ 2 GB de memória, sem WebGL 2 | Nada é baixado; página original; `#corte` estático |
+| `off` | "reduzir movimento", modo leitura, economia de dados, ≤ 2 GB de memória, sem WebGL 2 por hardware (`failIfMajorPerformanceCaveat`: GPU bloqueada ou renderização por software) | Nada é baixado; página original; `#corte` estático |
 | `low` | toque, tela < 820 px, ≤ 4 núcleos | Sem pós-processamento, DPR ≤ 1,5, teto de 1,1 MP, menos faíscas |
 | `high` | o resto | Bloom, vinheta, tone mapping ACES, MSAA, teto de 2,6 MP |
 
@@ -134,7 +136,7 @@ Estado em `<html data-linha>`, com as mesmas regras do painel.
 | `oficina-stage.js` | ~66 KB |
 | Three.js (chunk compartilhado com o personagem) | ~153 KB, dos quais ~18 KB novos |
 | `oficina.glb` (~4,7 mil triângulos, sem normais) | ~70–174 KB |
-| `oficina-light.webp` (1024², sem perdas) | ~640 KB |
+| `oficina-light.webp` (1024², RGB com perda q90, alfa sem perda) | ~210 KB |
 | `painel-ferramentas.js` (todos os visitantes) | ~2 KB |
 | `ferramentas-stage.js` + chunk do `GLTFLoader` (compartilhado) | ~4 KB + ~15 KB |
 | `ferramentas.glb` (14 ferramentas, ~9,3 mil triângulos) | ~71 KB |
@@ -164,6 +166,6 @@ Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quan
 | Cena com a cor do tema errada | Paleta lida antes de o tema ser aplicado | Já tratado: a paleta é relida quando a cena fica pronta e a cada troca de `data-theme` |
 | Sala estourada (branca) | Exposição | `EXPOSURE` em `src/oficina/stage.ts` |
 | Manchas ou bandas na luz | Precisão do light map | Mais amostras no bake, ou `soften()` mais forte em `oficina.py` |
-| Nada aparece | Nível `off` (veja a tabela) ou WebGL 2 indisponível | `?oficina=high` para forçar; console mostra `[oficina]` em caso de falha |
+| Nada aparece | Nível `off` (veja a tabela), WebGL 2 indisponível ou só por software (comum em navegador headless) | `?oficina=high` para forçar; console mostra `[oficina]` em caso de falha |
 | Painel de ferramentas não aparece | `<html data-painel="off">` (mesmos critérios de nível) | `?oficina=high`; console mostra `[painel-ferramentas]` em caso de falha |
 | Esteira não aparece | `<html data-linha="off">`, ou ainda `pending` (só carrega perto da tela) | `?oficina=high`; console mostra `[linha-producao]` em caso de falha |

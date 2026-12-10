@@ -50,8 +50,10 @@ const OUTLINE: ReadonlyArray<readonly [number, number]> = [
 ];
 /** The raw blank the part is cut from: x ∈ ±0.6, s ∈ [-0.06, 1.2]. */
 const BLANK = { x: 0.6, s0: -0.06, s1: 1.2 };
-/** Where the screen's centre sits on the screen panel, and its drawable size. */
-export const SCREEN = { width: 0.86, height: 0.5 };
+/** The display mounted on the screen panel (0.9 × 0.56): its glass, with a
+ *  dark bezel and a rim of bare steel around it, and the 16:9 image inside. */
+export const BEZEL = { width: 0.86, height: 0.52 };
+export const SCREEN = { width: 0.8, height: 0.45 };
 
 /** State the timeline drives (all 0..1 unless noted). */
 export interface SheetState {
@@ -327,10 +329,12 @@ export class Sheet {
 
     // Folds. Angles from flat; signs follow the hinge maths in the file header.
     this.lipHinge.rotation.x = -90 * R * ease(s.lip);
-    this.standHinge.rotation.x = 60 * R * ease(s.stand);
-    // The stand rises to 60° carrying the screen with it; the screen then tips
-    // a further 22°, to stand at 82° (leaning back a touch, like a monitor).
-    this.screenHinge.rotation.x = 22 * R * ease(s.screen);
+    // The neck rises a touch past vertical (95°) carrying the screen with it;
+    // the screen then tips back 13°, to stand at 82° like a monitor. A near-
+    // vertical neck mirrors the dark room behind the camera, not the lamps
+    // above it, so it reads as brushed steel instead of a white slab.
+    this.standHinge.rotation.x = 95 * R * ease(s.stand);
+    this.screenHinge.rotation.x = -13 * R * ease(s.screen);
     this.flangeL.rotation.z = 90 * R * ease(s.flanges);
     this.flangeR.rotation.z = -90 * R * ease(s.flanges);
     this.topHinge.rotation.x = -90 * R * ease(s.top);

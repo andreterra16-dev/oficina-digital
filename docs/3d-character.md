@@ -16,7 +16,7 @@ Resumo: não existe modelo 3D do André, só ilustrações. Cada imagem vira um 
 | `assets/3d/` | Texturas WebP usadas pela cena (leves). |
 | `assets/depth/` | Mapas de profundidade (cinza; branco = perto). |
 
-Os PNGs originais em `assets/` continuam sendo o que o `<pixel-reveal>` mostra (fallback).
+O `<pixel-reveal>` (abertura e fallback) mostra as mesmas versões WebP de `assets/3d/`; o do contato usa `andre-retrato-contato.webp`, a imagem inteira, com o braço. Os PNGs originais em `assets/` ficam só como fonte dos scripts de profundidade: a página não os baixa.
 
 ## Como o efeito é feito
 
@@ -108,7 +108,7 @@ Otimizações aplicadas:
 1. Coloque o PNG em `assets/`. A figura deve estar sobre um fundo liso (ou ter alfa).
 2. Inclua uma função para ele em `scripts/depth/make-depth.py` (copie `contact()` ou `portrait()`) e rode `python scripts/depth/make-depth.py`.
 3. Gere uma versão WebP em `assets/3d/` (≈ 1024–1152 px no lado maior).
-4. Use `<character-3d>` com o PNG como filho `<pixel-reveal>` (fallback). Para retratos redondos, `fit="cover" zoom="1.1"`.
+4. Use `<character-3d>` com o WebP como filho `<pixel-reveal>` (fallback); o `src` do `<character-3d>` é só a chave da cena. Para retratos redondos, `fit="cover" zoom="1.1"`.
 5. Para animar um membro: adapte `scripts/depth/make-arm.py` (caixa, pivô, linha de corte), rode, e passe `arm` e `wave`.
 
 ## Solução de problemas

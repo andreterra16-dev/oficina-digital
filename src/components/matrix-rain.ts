@@ -21,6 +21,7 @@
     private _raf = 0;
     private _onResize: (() => void) | null = null;
     private _onVis: (() => void) | null = null;
+    private _io: IntersectionObserver | null = null;
     private _themeObserver: MutationObserver | null = null;
 
     connectedCallback(): void {
@@ -75,14 +76,29 @@
       this._onResize = rebuild;
       window.addEventListener('resize', this._onResize);
 
-      let vis = !document.hidden;
-      this._onVis = (): void => { vis = !document.hidden; };
-      document.addEventListener('visibilitychange', this._onVis);
-
+      // Animates only while on screen in a visible tab: it lives in the AI
+      // Workbench terminal, far below the fold, and used to burn the main
+      // thread from the first frame of the page load.
+      let vis = !document.hidden, onScreen = false;
       let last = performance.now();
+      const sync = (): void => {
+        if (vis && onScreen) {
+          if (!this._raf) { last = performance.now(); this._raf = requestAnimationFrame(frame); }
+        } else if (this._raf) {
+          cancelAnimationFrame(this._raf);
+          this._raf = 0;
+        }
+      };
+      this._onVis = (): void => { vis = !document.hidden; sync(); };
+      document.addEventListener('visibilitychange', this._onVis);
+      this._io = new IntersectionObserver((entries) => {
+        onScreen = entries.some((e) => e.isIntersecting);
+        sync();
+      });
+      this._io.observe(this);
+
       const frame = (now: number): void => {
         this._raf = requestAnimationFrame(frame);
-        if (!vis) { last = now; return; }
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
 
@@ -110,11 +126,13 @@
           drops[i] = nextY > h && Math.random() > 0.975 ? -fontSize : nextY;
         }
       };
-      this._raf = requestAnimationFrame(frame);
     }
 
     disconnectedCallback(): void {
       cancelAnimationFrame(this._raf);
+      this._raf = 0;
+      this._io?.disconnect();
+      this._io = null;
       if (this._onResize) window.removeEventListener('resize', this._onResize);
       if (this._onVis) document.removeEventListener('visibilitychange', this._onVis);
       if (this._themeObserver) this._themeObserver.disconnect();
