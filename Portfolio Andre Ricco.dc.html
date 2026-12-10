@@ -245,7 +245,8 @@
   .pm::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
   .pm-head { display: flex; justify-content: space-between; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 22px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-muted); }
   .pm-live { display: inline-flex; align-items: center; gap: 9px; }
-  .pm-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 0 rgba(var(--rgb-accent), .5); animation: pmBeat 2.4s ease-out infinite; }
+  .pm-live i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); }
+  .pm-live i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--color-accent); opacity: 0; animation: pmBeat 2.4s ease-out infinite; }
   .pm-board { --bus: 34px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; }
   /* The hub: Salomão Select, its cover on top, a line out to the bus. */
   .pm-hub { position: relative; padding-right: var(--bus); }
@@ -296,7 +297,7 @@
   .pm-node--hub[aria-expanded="true"] .pm-open { color: var(--pc); }
   /* Covers: painted near the section (or without JS). */
   html[data-projetos-near] .pm-img, html[data-projetos-near] .pp-cover, html:not([data-reading]) .pm-img, html:not([data-reading]) .pp-cover { background-image: var(--cover); }
-  @keyframes pmBeat { 0% { box-shadow: 0 0 0 0 rgba(var(--rgb-accent), .55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(var(--rgb-accent), 0); } }
+  @keyframes pmBeat { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(3.6); opacity: 0; } }
   @keyframes pmPulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
   @keyframes pmSignal { to { background-position: 0 calc(100% + 36px); } }
   @keyframes pmDash { to { background-position: 20px 0; } }
@@ -314,10 +315,10 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pm-live i, .pm-core::after, .pm-nodes::after, .pm-item::before, .pm-node:hover .pm-cover::after { animation: none !important; }
+    .pm-live i::after, .pm-core::after, .pm-nodes::after, .pm-item::before, .pm-node:hover .pm-cover::after { animation: none !important; }
     .pm-nodes::after { display: none; }
   }
-  html[data-reading="on"] .pm-live i, html[data-reading="on"] .pm-core::after, html[data-reading="on"] .pm-item::before { animation: none !important; }
+  html[data-reading="on"] .pm-live i::after, html[data-reading="on"] .pm-core::after, html[data-reading="on"] .pm-item::before { animation: none !important; }
   html[data-reading="on"] .pm-nodes::after { display: none; }
 
   .pp-wrap { max-width: 1320px; margin: 28px auto 0; display: flex; flex-direction: column; gap: 22px; }
@@ -570,16 +571,16 @@
   @keyframes emberDrift { 0% { transform: translate3d(0,0,0) scale(1); opacity: .5; } 50% { transform: translate3d(3%,-4%,0) scale(1.12); opacity: .8; } 100% { transform: translate3d(0,0,0) scale(1); opacity: .5; } }
 
   /* ---- Hacker-culture layer: CRT scanlines, signal glitch, terminal cursor ---- */
-  @keyframes scanSweep { 0% { background-position: 0 0; } 100% { background-position: 0 -240px; } }
+  /* The scanlines layer is 240px taller than the screen and slides up by that
+     much: moving the layer (transform) instead of its background-position keeps
+     the sweep on the compositor, where it used to repaint the whole screen every
+     frame. */
+  @keyframes scanSweep { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -240px, 0); } }
   @keyframes crtFlicker { 0%,96%,100% { opacity: .96; } 97% { opacity: .82; } 98% { opacity: .99; } 99% { opacity: .88; } }
   @keyframes termCursor { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
-  /* Slow "powered on" glow for the Bancada de IA terminal window — same
-     idle-ambient-life idea as `ringPulse`/`emberDrift` elsewhere on the
-     page, just on the accent-colored edge instead of a shape. */
-  @keyframes termGlow {
-    0%, 100% { box-shadow: 0 0 0 1px rgba(var(--rgb-accent),.12), 0 0 46px -12px rgba(var(--rgb-accent),.5); }
-    50% { box-shadow: 0 0 0 1px rgba(var(--rgb-accent),.22), 0 0 58px -10px rgba(var(--rgb-accent),.72); }
-  }
+  /* The Bancada de IA terminal keeps a steady accent glow. It used to breathe
+     (an infinite box-shadow animation), which repainted a 58px blur around the
+     whole window every frame for a barely visible change. */
   /* Brief signal-corruption burst: sits idle almost the whole cycle (0%–92%),
      then jitters position + throws a cheap red/steel channel-split via
      stacked drop-shadows for a few steps — a glitch that reads as
@@ -738,7 +739,7 @@
        a phosphor screen's electron-beam pass; `crtFlicker` on the same layer
        adds an occasional exposure dip instead of a constant strobe, which
        would fight `prefers-reduced-motion` users far more than a rare dip. -->
-  <div aria-hidden="true" style="position:fixed;inset:0;z-index:69;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0px,rgba(0,0,0,.55) 1px,transparent 1px,transparent 3px);background-size:100% 3px;animation:scanSweep 9s linear infinite,crtFlicker 6.5s steps(1) infinite"></div>
+  <div aria-hidden="true" style="position:fixed;top:0;left:0;right:0;bottom:-240px;z-index:69;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0px,rgba(0,0,0,.55) 1px,transparent 1px,transparent 3px);background-size:100% 3px;animation:scanSweep 9s linear infinite,crtFlicker 6.5s steps(1) infinite"></div>
   <sc-if value="{{ cursorOn }}" hint-placeholder-val="{{ true }}">
     <ascii-cursor cell-size="18" radius="64" density="{{ cursorDensity }}" hold="15" box-color="var(--color-accent)" text-color="var(--color-text-main)" fade="0.3"></ascii-cursor>
   </sc-if>
@@ -957,7 +958,7 @@
          glowing accent edge instead of a soft drop shadow, and monospace for
          every character inside, labels included — real terminal output
          never switches to a display font partway through. -->
-    <div style="position:relative;border-radius:0;border:1px solid rgba(var(--rgb-accent),.5);background:var(--color-bg-base);overflow:hidden;box-shadow:0 0 0 1px rgba(var(--rgb-accent),.12),0 0 46px -12px rgba(var(--rgb-accent),.5);animation:rise 1s cubic-bezier(.16,1,.3,1) both, termGlow 4.5s ease-in-out infinite;font-family:'JetBrains Mono',monospace">
+    <div style="position:relative;border-radius:0;border:1px solid rgba(var(--rgb-accent),.5);background:var(--color-bg-base);overflow:hidden;box-shadow:0 0 0 1px rgba(var(--rgb-accent),.16),0 0 52px -11px rgba(var(--rgb-accent),.6);animation:rise 1s cubic-bezier(.16,1,.3,1) both;font-family:'JetBrains Mono',monospace">
       <!-- Title bar: a system status readout, not macOS window dots. -->
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:rgba(var(--rgb-accent),.14);border-bottom:2px solid var(--color-accent);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-hover)">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">root@oficina-digital:~/bancada-ia</span>
