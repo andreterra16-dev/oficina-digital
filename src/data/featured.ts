@@ -6,7 +6,7 @@ import type { I18nString } from '../types/domain';
  * delivers, and *how much engineering* sits behind it. The panel's job is to
  * show level, so every figure below is something that can be counted in the
  * project's own repository — nothing is estimated or rounded up. They were
- * counted on 2026-11-03 (the page says so); re-run the counts before changing
+ * counted on 2026-12-10 (the page says so); re-run the counts before changing
  * a number.
  *
  *   Select  (BANCO-DE-TALENTOS):  `model`/`enum` blocks in prisma/schema.prisma,
@@ -46,8 +46,8 @@ export const FEATURED: Record<string, Featured> = {
         en: 'Two doors, one funnel: public self-signup and recruiter-entered candidates go through the same human gates.',
       },
       {
-        pt: 'A IA acelera, nunca decide: extrai currículo e pitch e redige a Carta de Indicação bilíngue, mas quem avança é sempre uma pessoa.',
-        en: 'AI accelerates, never decides: it extracts résumé and pitch and drafts the bilingual referral letter, but a person always moves candidates forward.',
+        pt: 'A IA acelera, nunca decide: lê o currículo e redige a Carta de Indicação bilíngue, o vídeo-pitch é avaliado só por pessoas, e quem avança é sempre uma pessoa.',
+        en: 'AI accelerates, never decides: it reads the résumé and drafts the bilingual referral letter, the video pitch is rated by people only, and a person always moves candidates forward.',
       },
       {
         pt: 'Matching por Smart Tags ponderadas, do banco de talentos à vaga, até o dossiê final.',
@@ -59,12 +59,12 @@ export const FEATURED: Record<string, Featured> = {
       },
     ],
     stats: [
-      { value: 34, label: { pt: 'modelos de dados', en: 'data models' } },
-      { value: 66, label: { pt: 'migrações', en: 'migrations' } },
-      { value: 71, label: { pt: 'rotas de API', en: 'API routes' } },
-      { value: 18, label: { pt: 'decisões de arquitetura (ADRs)', en: 'architecture decisions (ADRs)' } },
-      { value: 129, label: { pt: 'arquivos de teste, com e2e', en: 'test files, incl. e2e' } },
-      { value: 502, label: { pt: 'commits', en: 'commits' } },
+      { value: 58, label: { pt: 'modelos de dados', en: 'data models' } },
+      { value: 124, label: { pt: 'migrações', en: 'migrations' } },
+      { value: 120, label: { pt: 'rotas de API', en: 'API routes' } },
+      { value: 103, label: { pt: 'decisões de arquitetura (ADRs)', en: 'architecture decisions (ADRs)' } },
+      { value: 346, label: { pt: 'arquivos de teste, com e2e', en: 'test files, incl. e2e' } },
+      { value: 841, label: { pt: 'commits', en: 'commits' } },
     ],
   },
   lp: {
@@ -93,10 +93,10 @@ export const FEATURED: Record<string, Featured> = {
       },
     ],
     stats: [
-      { value: 11, label: { pt: 'releases versionadas', en: 'tagged releases' } },
+      { value: 13, label: { pt: 'releases versionadas', en: 'tagged releases' } },
       { value: 9, label: { pt: 'áreas de página', en: 'page areas' } },
-      { value: 29, label: { pt: 'arquivos de teste, com e2e', en: 'test files, incl. e2e' } },
-      { value: 193, label: { pt: 'commits', en: 'commits' } },
+      { value: 33, label: { pt: 'arquivos de teste, com e2e', en: 'test files, incl. e2e' } },
+      { value: 222, label: { pt: 'commits', en: 'commits' } },
     ],
   },
 };

@@ -64,7 +64,7 @@ Seis projetos reais, entregues para clientes de consultoria e negócios próprio
 
 **[Salomão Select](https://select.salomaosantosconsultec.com.br/)** · projeto principal
 Curadoria executiva de talentos internacionais. Funil de 7 fases com portões humanos explícitos, motor de matching por Smart Tags ponderadas e Carta de Indicação bilíngue gerada por IA.
-`Next.js 16` `React 19` `TypeScript` `PostgreSQL + Prisma` `OpenAI GPT-4o-mini`
+`Next.js 16` `React 19` `TypeScript` `PostgreSQL + Prisma` `OpenAI GPT-4.1 · 4.1-mini · 4o-mini`
 [repositório →](https://github.com/andreterra-lgtm/BANCO-DE-TALENTOS)
 
 </td>
@@ -130,7 +130,7 @@ Detalhes de problema, resultado, desafios técnicos e estratégia de cada projet
 
 ## Dentro da página
 
-Duas partes da página são interativas de verdade, e valem o clique:
+Várias partes da página são interativas de verdade, e valem o clique:
 
 - **A Oficina (corte e dobra)** · atrás da abertura existe uma oficina em 3D, que acende as luminárias uma a uma quando a página carrega. Ao rolar, a câmera desce até a bancada: um laser recorta uma chapa de aço (com faíscas que só saem enquanto você rola), a sucata sai e a peça é dobrada, dobra a dobra, até virar o monitor que abre a Bancada de IA. É a minha trajetória, do PCP de corte e dobra ao software, contada em uma rolagem. A cena acompanha o tema, tem três níveis de qualidade e um botão **3D** no cabeçalho que a desliga (modo leitura). Detalhes em [docs/oficina-3d.md](docs/oficina-3d.md).
 - **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome). Acima do terminal, um painel de ferramentas em 3D mostra cada peça como uma ferramenta pendurada (a furadeira é LLM, o martelo é PostgreSQL…): a peça escolhida sai do gancho e gira, e clicar numa ferramenta escolhe a peça no terminal.
@@ -138,6 +138,7 @@ Duas partes da página são interativas de verdade, e valem o clique:
 - **Linha de produção** · antes dos projetos, uma esteira em 3D leva cada projeto como uma peça de chapa na cor dele. A peça entra no portal de inspeção como desenho técnico (cotas, linhas de centro) e sai como a peça pronta, com a capa do projeto impressa. A esteira corre com a rolagem, para quando o mouse passa numa peça, e o clique abre o case do projeto.
 - **Prancheta e fim do expediente** · no "Sobre", a trajetória da engenharia ao código vira uma folha de desenho técnico que se desenha enquanto você rola: uma peça de corte e dobra, com cotas, vira uma janela de software, e a lista de materiais é a própria trajetória. No contato, o expediente da oficina termina: as luzes baixam para um tom quente e uma luminária acende sobre o personagem, que acena se despedindo. A troca de tema também muda a luz das cenas 3D, de forja quente para aço frio, com transição.
 - **Projetos em destaque** · Salomão Select e o portal da Salomão Santos têm painéis próprios, com captura real do site no ar, o que cada um entrega e os números de engenharia (modelos de dados, migrações, rotas, ADRs, testes, releases) subindo quando entram na tela. Todos os números foram contados nos repositórios, e a página informa a data da contagem.
+- **O caso do Salomão Select por dentro** · abaixo dos painéis, um bloco que abre sob demanda mostra onde a IA entra no produto e onde ela fica de fora de propósito, cada ponto com o ADR que o explica; a triagem que lê o banco inteiro, numa esteira em 3D em que currículos fictícios passam pelos vetores, pelo modelo barato e pelo forte; cinco decisões técnicas em formato de folha técnica, que se desenham com a rolagem; e um Kanban com cards fictícios e a regra de movimento do produto: arraste (ou toque, ou use o teclado) e veja qual ação a coluna pede, ou por que ela recusa o card.
 - **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL, fica a imagem estática de sempre.
 
 ### Como eu versiono (e reviso o que a IA escreve)
@@ -193,10 +194,11 @@ src/
                a oficina em 3D (oficina-scene + oficina-stage), o painel de
                ferramentas da Bancada de IA (painel-ferramentas + ferramentas-stage)
                a linha de produção dos projetos (linha-producao + linha-stage),
-               a prancheta do Sobre (prancheta-trajetoria) e o fim do
-               expediente no contato (fim-expediente)
+               a prancheta do Sobre (prancheta-trajetoria), o fim do
+               expediente no contato (fim-expediente) e, no caso do Select,
+               a linha de triagem (triagem-linha + triagem-stage) e o Kanban (select-kanban)
   oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline;
-               o painel de ferramentas e a linha de produção
+               o painel de ferramentas, a linha de produção e a linha de triagem
 scripts/       compila src/ → arquivos publicados; scripts/depth gera os mapas de profundidade
                e a camada do braço que acena; scripts/blender gera a oficina, as ferramentas e a esteira
 docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)

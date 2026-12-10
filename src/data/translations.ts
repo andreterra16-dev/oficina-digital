@@ -114,7 +114,7 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   featuredVisit: { pt: 'Abrir o site', en: 'Open the site' },
   featuredLive: { pt: 'ao vivo', en: 'live' },
   featuredCase: { pt: 'Ver o caso completo', en: 'Read the full case' },
-  featuredNote: { pt: 'Números contados nos repositórios em 03/11/2026.', en: 'Figures counted in the repositories on 2026-11-03.' },
+  featuredNote: { pt: 'Números contados nos repositórios em 10/12/2026.', en: 'Figures counted in the repositories on 2026-12-10.' },
   projectsDeliveredLabel: { pt: 'Mais peças entregues', en: 'More delivered pieces' },
   projectsDeliveredTitle: { pt: 'O resto do que saiu desta oficina', en: 'The rest of what left this workshop' },
   projectsDeliveredDesc: { pt: 'Projetos reais versionados com o mesmo fluxo de seis passos acima.', en: 'Real projects versioned with the same six-step flow above.' },

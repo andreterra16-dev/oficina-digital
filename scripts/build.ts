@@ -40,7 +40,7 @@ const GENERATED_BANNER =
   '// Edit the .ts source and re-run the build instead; hand edits here will be overwritten.\n';
 
 /** Standalone custom elements: no cross-file imports, bundled as a self-registering IIFE. */
-const COMPONENTS: readonly string[] = ['pixel-reveal', 'ascii-cursor', 'image-slot', 'matrix-rain', 'pixel-sprite', 'git-flow', 'character-3d', 'zdog-orbit', 'count-up', 'oficina-scene', 'painel-ferramentas', 'linha-producao', 'prancheta-trajetoria', 'fim-expediente'];
+const COMPONENTS: readonly string[] = ['pixel-reveal', 'ascii-cursor', 'image-slot', 'matrix-rain', 'pixel-sprite', 'git-flow', 'character-3d', 'zdog-orbit', 'count-up', 'oficina-scene', 'painel-ferramentas', 'linha-producao', 'prancheta-trajetoria', 'fim-expediente', 'select-kanban', 'triagem-linha'];
 
 async function buildComponents(): Promise<void> {
   for (const name of COMPONENTS) {
@@ -77,7 +77,7 @@ async function buildComponents(): Promise<void> {
  *  (tree-shaken to what either uses) lands once, in a shared chunk under
  *  components/chunks/, instead of twice. Chunk names carry a content hash, so a
  *  changed chunk is a new URL; the folder is emptied first so stale ones go. */
-const STAGES: readonly string[] = ['three-stage', 'oficina-stage', 'ferramentas-stage', 'linha-stage'];
+const STAGES: readonly string[] = ['three-stage', 'oficina-stage', 'ferramentas-stage', 'linha-stage', 'triagem-stage'];
 
 async function buildStages(): Promise<void> {
   const outdir = path.join(root, 'components');

@@ -28,10 +28,13 @@ Resumo: a sala é modelada e iluminada no **Blender** (por script, sem interface
 | `src/components/linha-producao.ts` | O elemento `<linha-producao>` (~2 KB gzip, carregado sempre): repassa a lista de projetos e o avanço da rolagem. |
 | `src/components/linha-stage.ts` | Ponto de entrada do módulo sob demanda `components/linha-stage.js`. |
 | `src/oficina/linha.ts` | A cena da esteira: correia, portal, peças com blueprint e sólido, capas impressas. |
+| `src/components/triagem-linha.ts` | O elemento `<triagem-linha>` (~3 KB gzip, carregado sempre) do caso do Salomão Select: repassa os nomes das estações e o avanço da rolagem. |
+| `src/components/triagem-stage.ts` | Ponto de entrada do módulo sob demanda `components/triagem-stage.js`. |
+| `src/oficina/triagem.ts` | A linha de triagem: a mesma esteira com três portais, currículos fictícios, notas e placas das estações. |
 | `src/components/prancheta-trajetoria.ts` | A folha de desenho técnico do Sobre (SVG, sem WebGL), desenhada pela rolagem; textos em `src/data/prancheta.ts`. |
 | `src/components/fim-expediente.ts` | Mede a chegada ao Contato e escreve `--expediente` no `<html>`; o CSS faz a luz. |
 | `src/oficina/fade.ts` | Transição de cores na troca de tema, para o painel e a esteira. |
-| `src/oficina/lazy-stage.ts` | Ciclo de vida comum das cenas dentro do fluxo da página (painel e esteira): nível, carga por proximidade, render só visível, troca de elemento, modo leitura, clique virando evento. |
+| `src/oficina/lazy-stage.ts` | Ciclo de vida comum das cenas dentro do fluxo da página (painel, esteira e triagem): nível, carga por proximidade, render só visível, troca de elemento, modo leitura, clique virando evento. |
 
 ## A sequência (`#corte`, 0 → 1 da rolagem)
 
@@ -116,6 +119,22 @@ Antes dos projetos principais, uma esteira leva os seis projetos como peças de 
 
 Estado em `<html data-linha>`, com as mesmas regras do painel.
 
+## Linha de triagem (caso do Salomão Select)
+
+Dentro do caso recolhível `#select-caso`, abaixo dos painéis principais, a mesma esteira (`linha.glb`) vira a triagem da análise de melhores candidatos do Select. O portal do modelo vira o primeiro de três (os outros dois são clones que compartilham geometria e materiais), e currículos fictícios (folhas com linhas cinza, sem nome) passam por eles:
+
+1. **Vetores**: a folha ganha uma faixa de células, o vetor de 512 dimensões.
+2. **gpt-4.1-mini lê todos**: a folha ganha uma nota; abaixo de 50, é empurrada para fora da esteira e some.
+3. **gpt-4.1 confirma**: a nota final substitui a primeira; 55 ou menos sai da esteira.
+4. **Lista**: o que sobra ganha a moldura na cor de destaque ao cruzar a linha final.
+
+- Uma placa sobre cada estação (sempre de frente para a câmera) traz o nome, vindo da página (`labels`, JSON, segue o idioma), e contadores ao vivo.
+- As notas são sorteadas a cada volta; os cortes (50 e 55) são os do produto (ADR 0039 e 0073).
+- Nada é clicável: a lista de estações logo abaixo é o conteúdo; a cena é um extra. Em caixas estreitas (celular) a câmera fecha mais e as placas crescem.
+- Dentro de um `<details>` fechado o elemento nunca chega perto da tela, então nada é baixado até o caso ser aberto.
+
+Estado em `<html data-triagem>`, com as mesmas regras do painel. O Kanban do mesmo caso (`<select-kanban>`, `src/components/select-kanban.ts`) não usa WebGL: é DOM com shadow root, carregado para todos (~5 KB gzip).
+
 ## Prancheta (Sobre) e fim do expediente (Contato)
 
 **Prancheta.** Abaixo do texto do Sobre, uma folha de desenho técnico conta a trajetória engenharia → software e se desenha conforme a rolagem: a peça A (um suporte em Z, de corte e dobra, com cotas e linhas de dobra) segue por uma linha de centro até a peça B (uma janela de software). Balões numerados apontam para as duas, e a **lista de materiais** ao lado é a própria trajetória, uma linha por balão: projetos mecânicos, elétricos e civis; PCP de corte e dobra; laudos e relatórios técnicos; dev web na Salomão Santos; IA aplicada. O carimbo fecha a folha.
@@ -144,6 +163,8 @@ Estado em `<html data-linha>`, com as mesmas regras do painel.
 | `linha-stage.js` | ~4 KB |
 | `linha.glb` (esteira e portal, ~7,5 mil triângulos) | ~61 KB |
 | `prancheta-trajetoria.js` + `fim-expediente.js` (todos os visitantes) | ~4 KB |
+| `triagem-linha.js` + `select-kanban.js` (todos os visitantes) | ~3 KB + ~5 KB |
+| `triagem-stage.js` (só com o caso aberto; reusa `linha.glb` e o chunk do Three.js) | ~4 KB |
 
 Otimizações: tudo carrega depois do conteúdo e só para quem vai ver; Three.js num só chunk (`components/chunks/`, nome com hash); quadro pulado quando nada mudou (rolagem parada, sem faíscas no ar); render parado fora de `#corte` e com a aba oculta; teto de pixels por nível; `dispose` completo ao desligar.
 
@@ -169,3 +190,4 @@ Requer Blender 4.2+ (testado no 5.3). Usa GPU (OptiX/CUDA/HIP/oneAPI/Metal) quan
 | Nada aparece | Nível `off` (veja a tabela), WebGL 2 indisponível ou só por software (comum em navegador headless) | `?oficina=high` para forçar; console mostra `[oficina]` em caso de falha |
 | Painel de ferramentas não aparece | `<html data-painel="off">` (mesmos critérios de nível) | `?oficina=high`; console mostra `[painel-ferramentas]` em caso de falha |
 | Esteira não aparece | `<html data-linha="off">`, ou ainda `pending` (só carrega perto da tela) | `?oficina=high`; console mostra `[linha-producao]` em caso de falha |
+| Linha de triagem não aparece | Caso fechado (normal), ou `<html data-triagem="off">` | Abra o caso; `?oficina=high`; console mostra `[triagem-linha]` em caso de falha |
