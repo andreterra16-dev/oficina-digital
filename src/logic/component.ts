@@ -11,6 +11,7 @@ import { whatsAppLink } from './whatsapp';
 import { TRANSLATIONS } from '../data/translations';
 import type { LinhaItem } from '../oficina/linha';
 import { pranchetaLabels } from '../data/prancheta';
+import { selectCaseView, type SelectCaseView } from '../data/select-caso';
 import type {
   ComponentProps,
   ComponentState,
@@ -103,6 +104,8 @@ interface RenderVals {
   lineItems: string;
   /** The about section's drawing sheet labels, as JSON (<prancheta-trajetoria labels>). */
   pranchetaLabels: string;
+  /** Salomão Select's case, inside (#select-caso), in the active language. */
+  selectCase: SelectCaseView;
   activeProject: EnrichedProject | null;
   openProject: (ev: ReactMouseEvent) => void;
   closeProject: () => void;
@@ -590,6 +593,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       featuredProjects: this.featuredViews(lang),
       lineItems: LINE_ITEMS,
       pranchetaLabels: JSON.stringify(pranchetaLabels(lang)),
+      selectCase: selectCaseView(lang),
       activeProject: activeProjectSource ? this.enrichProject(activeProjectSource, lang) : null,
       openProject: this.openProject,
       closeProject: this.closeProject,

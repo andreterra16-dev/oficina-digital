@@ -517,3 +517,44 @@ export const CASE_TEXT = {
     en: 'Everything here comes from the project’s documentation. The Kanban’s cards and names are made up; the rule is the product’s, simplified.',
   },
 } satisfies Record<string, I18nString>;
+
+// ---------------------------------------------------------------- view
+
+export interface SelectCaseView {
+  label: string; title: string; open: string; close: string;
+  flowLabel: string; flowDesc: string; rulesLabel: string;
+  triageLabel: string; triageDesc: string; triageHint: string; triageNote: string;
+  decisionsLabel: string; decisionsDesc: string;
+  context: string; decision: string; result: string;
+  kanbanLabel: string; kanbanDesc: string; footnote: string;
+  flow: readonly { name: string; items: readonly { kind: 'ia' | 'sem'; badge: string; text: string; why: string; adr: string }[] }[];
+  rules: readonly { title: string; text: string; adr: string }[];
+  triage: readonly { n: string; station: string; text: string }[];
+  decisions: readonly { adr: string; title: string; context: string; decision: string; result: string; sheet: string }[];
+  /** Station names as JSON, for <triagem-linha labels>. */
+  triageStations: string;
+  /** Kanban labels as JSON, for <select-kanban labels>. */
+  kanban: string;
+}
+
+/** Everything the template needs, in one language. */
+export function selectCaseView(lang: 'pt' | 'en'): SelectCaseView {
+  const t = pick(CASE_TEXT, lang);
+  const total = CASE_DECISIONS.length;
+  return {
+    ...t,
+    triageNote: CASE_TRIAGE_NOTE[lang],
+    flow: CASE_FLOW.map((s) => ({
+      name: s.name[lang],
+      items: s.items.map((it) => ({ kind: it.kind, badge: it.kind === 'ia' ? t.badgeAi : t.badgeNo, text: it.text[lang], why: it.why[lang], adr: it.adr })),
+    })),
+    rules: CASE_RULES.map((r) => ({ title: r.title[lang], text: r.text[lang], adr: r.adr })),
+    triage: CASE_TRIAGE.map((s, i) => ({ n: String(i + 1).padStart(2, '0'), station: s.station[lang], text: s.text[lang] })),
+    decisions: CASE_DECISIONS.map((d, i) => ({
+      adr: d.adr, title: d.title[lang], context: d.context[lang], decision: d.decision[lang], result: d.result[lang],
+      sheet: `${lang === 'pt' ? 'folha' : 'sheet'} ${i + 1}/${total}`,
+    })),
+    triageStations: JSON.stringify(CASE_TRIAGE.map((s) => s.station[lang])),
+    kanban: JSON.stringify(kanbanLabels(lang)),
+  };
+}
