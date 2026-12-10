@@ -222,7 +222,8 @@ async function writeIndexHtml(html: string): Promise<void> {
     // build), the snapshot paints styled from the first frame, and the boot
     // overlay's keyframes survive the moment the runtime swaps <x-dc> out.
     // (The fonts are already in the page's static <head>.)
-    const helmet = html.slice(html.indexOf('<helmet>'), html.indexOf('</helmet>'));
+    const xdc = html.indexOf('<x-dc>');
+    const helmet = html.slice(html.indexOf('<helmet>', xdc), html.indexOf('</helmet>', xdc));
     const styles = helmet.match(/<style>[\s\S]*?<\/style>/g) ?? [];
     if (!styles.length) throw new Error('Could not find the page CSS in <helmet>');
     out = out.replace('</head>', styles.map((s) => s.replace('<style>', '<style data-pre-page>')).join('\n') + '\n</head>');

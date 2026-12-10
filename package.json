@@ -10,6 +10,7 @@
     "verify": "npm run typecheck && npm run build",
     "prerender": "tsx scripts/prerender.ts && npm run build",
     "prerender:check": "tsx scripts/prerender.ts --check",
+    "og-card": "tsx scripts/og-card.ts",
     "assets:oficina": "tsx scripts/blender/run.ts oficina",
     "assets:ferramentas": "tsx scripts/blender/run.ts ferramentas",
     "assets:linha": "tsx scripts/blender/run.ts linha"

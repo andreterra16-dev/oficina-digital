@@ -3,8 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- What search engines and link previews (LinkedIn, WhatsApp…) read: static,
+     in Portuguese, and in the real <head> (the runtime only manages what the
+     template declares, and a crawler doesn't run it). Not re-set per language
+     on purpose: the page is one URL. og-card.jpg comes from `npm run og-card`. -->
+<title>André Ricco Terra · Oficina Digital</title>
+<meta name="description" content="Engenheiro de IA e desenvolvedor web full stack. React, Next.js, Node, dados e IA aplicada à operação real.">
+<link rel="canonical" href="https://portfolioweb-andreterra.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://portfolioweb-andreterra.netlify.app/">
+<meta property="og:site_name" content="Oficina Digital">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="André Ricco Terra · Oficina Digital">
+<meta property="og:description" content="Engenheiro de IA e desenvolvedor web full stack. React, Next.js, Node, dados e IA aplicada à operação real.">
+<meta property="og:image" content="https://portfolioweb-andreterra.netlify.app/assets/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Topo do portfólio: André Ricco Terra, Oficina Digital, com o personagem na lousa">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="André Ricco Terra · Oficina Digital">
+<meta name="twitter:description" content="Engenheiro de IA e desenvolvedor web full stack. React, Next.js, Node, dados e IA aplicada à operação real.">
+<meta name="twitter:image" content="https://portfolioweb-andreterra.netlify.app/assets/og-card.jpg">
+<!-- Cold Steel colours; favicon.ts swaps the href to the visitor's theme. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='2' x2='38' y2='38' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2322D3EE'/%3E%3Cstop offset='100%25' stop-color='%2360A5FA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='url(%23g)'/%3E%3Cpath d='M6.5 9.5 6.5 13.5M6.5 9.5 10.5 9.5' stroke='%23111827' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M33.5 30.5 33.5 26.5M33.5 30.5 29.5 30.5' stroke='%23111827' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3Ctext x='20' y='26.5' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%23111827'%3EAR%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "André Ricco Terra", "url": "https://portfolioweb-andreterra.netlify.app/", "jobTitle": "Engenheiro de IA e desenvolvedor web full stack", "image": "https://portfolioweb-andreterra.netlify.app/assets/andre-portrait-circle.png", "address": {"@type": "PostalAddress", "addressLocality": "Campo Grande", "addressRegion": "MS", "addressCountry": "BR"}, "knowsAbout": ["Inteligência artificial aplicada", "React", "Next.js", "Node.js", "TypeScript", "PostgreSQL", "Docker"], "sameAs": ["https://www.linkedin.com/in/andr%C3%A9-ricco-1674b8283/", "https://github.com/andreterra-lgtm"]}</script>
 <script src="./support.js"></script>
-<!-- Fonts in the static <head>, not in the template's <helmet>: the runtime
+<!-- Fonts in the static <head>, not in the template's helmet: the runtime
      appends a fresh copy of every helmet <link> when it renders, and a second
      copy of this stylesheet re-registers the fonts, so the text would flash in
      the fallback font right after the pre-rendered snapshot is swapped out.
@@ -46,31 +71,6 @@
 <body>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Static, PT-only — this is what search engines and link-unfurlers
-     (LinkedIn included) actually read; they don't run the page's JS. Not
-     re-set per language toggle on purpose: the DC runtime's helmet
-     manager re-applies this exact static textContent to <title> on every
-     render (see `createHelmetManager`'s non-LINK/META branch in
-     support.js), so a `document.title =` write from toggleLang would just
-     get silently reverted by the very re-render that call triggers. -->
-<title>André Ricco Terra · Oficina Digital</title>
-<meta name="description" content="Engenheiro de IA e desenvolvedor web full stack. React, Next.js, Node, dados e IA aplicada à operação real.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://portfolioweb-andreterra.netlify.app/">
-<meta property="og:title" content="André Ricco Terra · Oficina Digital">
-<meta property="og:description" content="Engenheiro de IA e desenvolvedor web full stack. React, Next.js, Node, dados e IA aplicada à operação real.">
-<meta property="og:image" content="https://portfolioweb-andreterra.netlify.app/assets/andre-portrait-circle.png">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="André Ricco Terra · Oficina Digital">
-<meta name="twitter:description" content="Engenheiro de IA e desenvolvedor web full stack. React, Next.js, Node, dados e IA aplicada à operação real.">
-<meta name="twitter:image" content="https://portfolioweb-andreterra.netlify.app/assets/andre-portrait-circle.png">
-<!-- Cold Steel ("tema noturno") colors — the design this favicon is meant
-     to carry by default. `updateFavicon()` in component.ts (favicon.ts)
-     swaps this link's `href` on mount and on every theme toggle, so a
-     visitor actually in Warm Forge sees the matching orange variant
-     instead; this static tag is only what paints before that JS runs. -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='2' x2='38' y2='38' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2322D3EE'/%3E%3Cstop offset='100%25' stop-color='%2360A5FA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='url(%23g)'/%3E%3Cpath d='M6.5 9.5 6.5 13.5M6.5 9.5 10.5 9.5' stroke='%23111827' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M33.5 30.5 33.5 26.5M33.5 30.5 29.5 30.5' stroke='%23111827' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E%3Ctext x='20' y='26.5' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%23111827'%3EAR%3C/text%3E%3C/svg%3E">
 <script src="./components/image-slot.js"></script>
 <script src="./components/pixel-reveal.js"></script>
 <script src="./components/ascii-cursor.js"></script>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolioweb-andreterra.netlify.app/sitemap.xml
