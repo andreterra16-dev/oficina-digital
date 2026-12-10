@@ -4,7 +4,7 @@
 
 <h1>André Ricco Terra</h1>
 
-<b>Engenheiro de IA · Desenvolvedor Web Full Stack</b>
+<b>Desenvolvedor web · Estudante de IA aplicada</b>
 <br>
 Campo Grande, MS · Brasil · Inglês avançado · Remoto ou híbrido
 
@@ -25,15 +25,15 @@ Campo Grande, MS · Brasil · Inglês avançado · Remoto ou híbrido
 
 ## Sobre
 
-Minha base é engenharia: análise de projetos, planejamento e controle de produção (PCP) em operação industrial de corte e dobra, projetos mecânicos, elétricos e de construção civil, produzindo laudos e relatórios técnicos. Hoje aplico essa mesma lógica analítica ao desenvolvimento web, atuando como Desenvolvedor Web na Salomão Santos Consultoria e Tecnologia.
+Minha base é engenharia: análise de projetos, planejamento e controle de produção (PCP) em operação industrial de corte e dobra, projetos mecânicos, elétricos e de construção civil, produzindo laudos e relatórios técnicos. Hoje levo essa forma de pensar para o desenvolvimento web: trabalho como desenvolvedor web na Salomão Santos Consultoria e Tecnologia e estudo IA aplicada, principalmente construindo projetos reais.
 
-Construo produto de ponta a ponta: interface em React/Next.js, API em Node.js, dados em PostgreSQL e IA aplicada a problemas reais de operação, sempre modelando o problema antes de escrever a primeira linha de código.
+Nos projetos trabalho de ponta a ponta: interface em React/Next.js, API em Node.js, dados em PostgreSQL e IA aplicada a problemas de operação, procurando entender o problema antes de escrever a primeira linha de código.
 
 Este repositório reúne meu portfólio pessoal: a página em si (**Oficina Digital**) e uma explicação simples de como ela foi construída.
 
 ## Stack
 
-O que uso no dia a dia entregando projetos de clientes (ver **Projetos** abaixo) — não necessariamente tudo que roda *este* site especificamente.
+O que uso no dia a dia nos projetos (ver **Projetos** abaixo), não necessariamente tudo o que roda *este* site.
 
 <p>
   <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React">
@@ -56,15 +56,17 @@ Nesta página em si, o 3D usa **Blender** (a oficina, modelada e iluminada por s
 
 ## Projetos
 
-Seis projetos reais, entregues para clientes de consultoria e negócios próprios, do zero ao deploy. Os dois primeiros, **Salomão Select** e o **portal da Salomão Santos**, são os principais e ganham destaque na página, com o que cada um entrega e números de engenharia contados nos repositórios.
+Seis projetos reais, feitos para dois clientes: a Salomão Santos Consultoria, onde trabalho, e a Frutos de Goiás. O **Salomão Select** é o maior e o que mais me ensinou. No site, eles ficam num mapa de projetos: cada um abre um painel com o contexto, o que eu fiz, como funciona e o que aprendi.
+
+**Salomão Santos Consultoria**
 
 <table>
 <tr>
 <td width="60"><b>01</b></td>
 <td>
 
-**[Salomão Select](https://select.salomaosantosconsultec.com.br/)** · projeto principal
-Curadoria executiva de talentos internacionais. Funil de 7 fases com portões humanos explícitos, motor de matching por Smart Tags ponderadas e Carta de Indicação bilíngue gerada por IA.
+**[Salomão Select](https://select.salomaosantosconsultec.com.br/)** · projeto em destaque
+Sistema de recrutamento internacional com etapas revisadas por pessoas: funil de 7 fases, matching por Smart Tags com pesos e Carta de Indicação bilíngue redigida com ajuda de IA.
 `Next.js 16` `React 19` `TypeScript` `PostgreSQL + Prisma` `OpenAI GPT-4.1 · 4.1-mini · 4o-mini`
 [repositório →](https://github.com/andreterra-lgtm/BANCO-DE-TALENTOS)
 
@@ -74,8 +76,8 @@ Curadoria executiva de talentos internacionais. Funil de 7 fases com portões hu
 <td><b>02</b></td>
 <td>
 
-**[LP Institucional Salomão Santos](https://salomaosantosconsultec.com.br/)** · projeto principal
-Portal da consultoria (franquias, valuation, tributário, recrutamento e tecnologia) feito para passar autoridade e levar o visitante ao WhatsApp. Uma página HTML pré-renderizada por rota, textos em dicionários i18n, testes de navegador com axe e releases versionadas por tag (`vAAAA.MM.N`) publicadas por workflow.
+**[Portal Salomão Santos](https://salomaosantosconsultec.com.br/)**
+Site institucional da consultoria, com uma página HTML pré-renderizada por rota, textos em dicionários de tradução, testes de navegador com axe e publicação por versão.
 `React 18` `TypeScript` `Vite` `Playwright + axe` `Vitest`
 [repositório →](https://github.com/andreterra-lgtm/LP-SALOM-O-SANTOS)
 
@@ -85,21 +87,26 @@ Portal da consultoria (franquias, valuation, tributário, recrutamento e tecnolo
 <td><b>03</b></td>
 <td>
 
-**[Frutos de Goiás — Seja um Lojista](https://www.sejafrutosdegoias.com.br/)**
-Landing institucional de licenciamento (modelo 0% royalty) com calculadora de investimento embutida, construída sem framework — TypeScript vanilla modular, orçamento de 12KB de JS na home, Vitest + Playwright + axe-core (WCAG 2.2 AA).
-`TypeScript` `Vite` `Vitest` `Playwright` `Vercel Functions`
-Código privado — cliente Frutos de Goiás.
+**[Calculadora de Contratação](https://calculadoracontratacao.salomaosantosconsultec.com.br/)**
+Quanto custa, de fato, uma contratação CLT, em dois perfis: quem contrata parte do líquido e chega ao custo total, comparando os regimes tributários; o funcionário vê holerite, pacote anual, FGTS e verbas na dispensa. O cálculo roda no servidor.
+`React 19` `TypeScript` `Vite` `Netlify Functions` `Vitest`
+Código privado (metodologia da Salomão Santos).
 
 </td>
 </tr>
+</table>
+
+**Frutos de Goiás**
+
+<table>
 <tr>
-<td><b>04</b></td>
+<td width="60"><b>04</b></td>
 <td>
 
-**[Catálogo Lojas Cuiabá — Frutos de Goiás](https://lojascuiaba.frutosdegoiasmt.com.br/)**
-Diretório das 8 lojas da distribuidora em Cuiabá-MT, com página própria por loja (WhatsApp, rota, compartilhar), painel interno com QR codes para marketing, sitemap e dado estruturado schema.org.
+**[Lojas Frutos de Goiás em Cuiabá](https://lojascuiaba.frutosdegoiasmt.com.br/)**
+Diretório das 8 lojas de Cuiabá (MT), com uma página por loja (WhatsApp, rota, compartilhar), painel interno com QR codes para o marketing, sitemap e dados estruturados.
 `React 19` `React Router 8` `TypeScript` `Vite` `Vercel`
-Código privado — cliente Frutos de Goiás.
+Código privado (cliente Frutos de Goiás).
 
 </td>
 </tr>
@@ -107,10 +114,10 @@ Código privado — cliente Frutos de Goiás.
 <td><b>05</b></td>
 <td>
 
-**[Calculadora de Precificação](https://calculadorasalomaosantos.netlify.app/)**
-CMV e preço sugerido para sorveterias e negócios de sobremesa, recalculado ao vivo e pensado para uso em tablet de balcão.
-`React 18` `TypeScript` `Vite` `EmailJS` `Netlify Identity`
-[repositório →](https://github.com/andreterra-lgtm/Calculadora-Frutos-de-Goi-s)
+**[Seja um Lojista Frutos de Goiás](https://www.sejafrutosdegoias.com.br/)**
+Site para quem quer abrir uma loja licenciada, com calculadora de investimento, feito sem framework (TypeScript com Vite, até 12 KB de JS na home) e com testes de unidade, ponta a ponta e acessibilidade.
+`TypeScript` `Vite` `Vitest` `Playwright` `Vercel Functions`
+Código privado (cliente Frutos de Goiás).
 
 </td>
 </tr>
@@ -118,33 +125,30 @@ CMV e preço sugerido para sorveterias e negócios de sobremesa, recalculado ao 
 <td><b>06</b></td>
 <td>
 
-**[Calculadora de Contratação](https://calculadoracontratacao.salomaosantosconsultec.com.br/)**
-Custo real de uma contratação CLT em dois perfis: o contratante informa o líquido desejado e a ferramenta encontra o bruto (INSS, IRRF 2026, vales) e soma encargos, benefícios e provisões, comparando Simples, Lucro Presumido e Lucro Real; o funcionário vê holerite e verbas na dispensa. O motor de cálculo roda numa função Netlify, fora do bundle publicado.
-`React 19` `TypeScript` `Vite` `Netlify Functions` `Vitest`
-Código privado — metodologia proprietária da Salomão Santos.
+**[Calculadora de Precificação](https://calculadorasalomaosantos.netlify.app/)**
+Custo da mercadoria (CMV) e preço sugerido para sorveterias, recalculado enquanto a pessoa digita e pensado para um tablet no balcão.
+`React 18` `TypeScript` `Vite` `EmailJS` `Netlify Identity`
+[repositório →](https://github.com/andreterra-lgtm/Calculadora-Frutos-de-Goi-s)
 
 </td>
 </tr>
 </table>
 
-Detalhes de problema, resultado, desafios técnicos e estratégia de cada projeto estão no próprio site, na seção **Peças já entregues**.
-
 ## Dentro da página
 
-Várias partes da página são interativas de verdade, e valem o clique:
+Algumas partes da página são interativas:
 
 - **A Oficina (corte e dobra)** · atrás da abertura existe uma oficina em 3D, que acende as luminárias uma a uma quando a página carrega. Ao rolar, a câmera desce até a bancada: um laser recorta uma chapa de aço (com faíscas que só saem enquanto você rola), a sucata sai e a peça é dobrada, dobra a dobra, até virar o monitor que abre a Bancada de IA. É a minha trajetória, do PCP de corte e dobra ao software, contada em uma rolagem. A cena acompanha o tema, tem três níveis de qualidade e um botão **3D** no cabeçalho que a desliga (modo leitura). Detalhes em [docs/oficina-3d.md](docs/oficina-3d.md).
 - **Bancada de IA** · um terminal onde cada peça da minha stack (React, RAG, Docker, SQL…) é um comando. Clicar numa peça, ou só digitar o nome dela, monta no centro do terminal uma ilustração em pixel art, pixel por pixel, com a explicação de como uso aquilo na prática logo abaixo. Funciona com toque no celular e com teclado no desktop (`Tab` completa o nome). Acima do terminal, um painel de ferramentas em 3D mostra cada peça como uma ferramenta pendurada (a furadeira é LLM, o martelo é PostgreSQL…): a peça escolhida sai do gancho e gira, e clicar numa ferramenta escolhe a peça no terminal.
-- **GitHub flow para a era dos agentes** · uma animação que constrói, passo a passo, o caminho de uma mudança até a `main`, com os comandos reais de cada etapa: worktree isolado por tarefa, checkpoints reescritos em commits, revisão por risco, verificação antes do olho humano, squash e uma rede de segurança (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer passo.
-- **Linha de produção** · antes dos projetos, uma esteira em 3D leva cada projeto como uma peça de chapa na cor dele. A peça entra no portal de inspeção como desenho técnico (cotas, linhas de centro) e sai como a peça pronta, com a capa do projeto impressa. A esteira corre com a rolagem, para quando o mouse passa numa peça, e o clique abre o case do projeto.
+- **GitHub flow com agentes de IA** · depois do mapa, uma animação que constrói, passo a passo, o caminho de uma mudança até a `main`, com os comandos reais de cada etapa: worktree isolado por tarefa, checkpoints reescritos em commits, revisão por risco, verificação antes do olho humano, squash e uma rede de segurança (`bisect`, `revert`, `reflog`). Tem play/pausa e dá para pular para qualquer passo.
 - **Prancheta e fim do expediente** · no "Sobre", a trajetória da engenharia ao código vira uma folha de desenho técnico que se desenha enquanto você rola: uma peça de corte e dobra, com cotas, vira uma janela de software, e a lista de materiais é a própria trajetória. No contato, o expediente da oficina termina: as luzes baixam para um tom quente e uma luminária acende sobre o personagem, que acena se despedindo. A troca de tema também muda a luz das cenas 3D, de forja quente para aço frio, com transição.
-- **Projetos em destaque** · Salomão Select e o portal da Salomão Santos têm painéis próprios, com captura real do site no ar, o que cada um entrega e os números de engenharia (modelos de dados, migrações, rotas, ADRs, testes, releases) subindo quando entram na tela. Todos os números foram contados nos repositórios, e a página informa a data da contagem.
-- **O caso do Salomão Select por dentro** · abaixo dos painéis, um bloco que abre sob demanda mostra onde a IA entra no produto e onde ela fica de fora de propósito, cada ponto com o ADR que o explica; a triagem que lê o banco inteiro, numa esteira em 3D em que currículos fictícios passam pelos vetores, pelo modelo barato e pelo forte; cinco decisões técnicas em formato de folha técnica, que se desenham com a rolagem; e um Kanban com cards fictícios e a regra de movimento do produto: arraste (ou toque, ou use o teclado) e veja qual ação a coluna pede, ou por que ela recusa o card.
+- **Mapa de projetos** · os seis projetos num desenho técnico, um quadro por cliente. O Salomão Select fica em destaque e abre aberto; clicar num projeto (ou usar o teclado) abre o painel dele logo abaixo, com contexto, o que eu fiz, como funciona, o que aprendi, as tecnologias e, no Select e no portal, os números contados no repositório. O endereço vira um link para aquele projeto (`#projeto-<id>`). Sem JavaScript, todos os painéis aparecem, um embaixo do outro.
+- **Por dentro do Salomão Select** · com o Select aberto no mapa, logo abaixo do painel dele, um bloco que abre sob demanda mostra onde a IA entra no produto e onde ela fica de fora de propósito, cada ponto com o ADR que o explica; a triagem que lê o banco inteiro, numa esteira em 3D em que currículos fictícios passam pelos vetores, pelo modelo barato e pelo forte; cinco decisões técnicas em formato de folha técnica, que se desenham com a rolagem; e um Kanban com cards fictícios e a regra de movimento do produto: arraste (ou toque, ou use o teclado) e veja qual ação a coluna pede, ou por que ela recusa o card.
 - **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. No contato ele também acena se despedindo. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL, fica a imagem estática de sempre.
 
 ### Como eu versiono (e reviso o que a IA escreve)
 
-É o fluxo que a animação mostra. Quando agentes geram diffs enormes, o gargalo deixa de ser escrever e passa a ser revisar com segurança, então o fluxo troca volume por risco:
+É o fluxo que a animação mostra. Os agentes propõem mudanças grandes, então o cuidado está em revisar com segurança:
 
 - **Uma tarefa, um worktree.** Cada tarefa, minha ou de um agente, tem branch e `git worktree` próprios, o que permite vários agentes em paralelo sem colisão. Nenhum deles chega à `main`.
 - **Checkpoints viram história.** O agente comita à vontade; antes do PR eu leio cada hunk (`git add -p`) e reescrevo em commits de uma ideia só (`feat` / `fix` / `docs` / `chore`), com o trailer `Co-Authored-By` marcando o que foi IA.
@@ -210,23 +214,22 @@ src/
                revelação de imagem em pixels, cursor com rastro, chuva digital,
                ilustração que se monta em pixels (pixel-sprite), a animação do
                GitHub flow (git-flow), o personagem em 3D (character-3d + three-stage)
-               os objetos flutuantes (zdog-orbit), o contador dos painéis de projeto (count-up)
+               os objetos flutuantes (zdog-orbit),
                a oficina em 3D (oficina-scene + oficina-stage), o painel de
                ferramentas da Bancada de IA (painel-ferramentas + ferramentas-stage)
-               a linha de produção dos projetos (linha-producao + linha-stage),
                a prancheta do Sobre (prancheta-trajetoria), o fim do
                expediente no contato (fim-expediente) e, no caso do Select,
                a linha de triagem (triagem-linha + triagem-stage) e o Kanban (select-kanban)
   oficina/     a cena da oficina: sala com luz assada, chapa, laser, tela, timeline;
-               o painel de ferramentas, a linha de produção e a linha de triagem
+               o painel de ferramentas e a linha de triagem
 scripts/       compila src/ → arquivos publicados; pré-renderiza a página e gera o card de preview;
                scripts/depth gera os mapas de profundidade
-               e a camada do braço que acena; scripts/blender gera a oficina, as ferramentas e a esteira
+               e a camada do braço que acena; scripts/blender gera a oficina, as ferramentas e a esteira da triagem
 docs/          documentação de referência (docs/3d-character.md, docs/oficina-3d.md)
 prerender/     o retrato pré-renderizado da página (gerado por npm run prerender)
 tests/         testes no navegador (npm test)
 assets/        imagens do site; assets/depth tem os mapas de profundidade do personagem;
-               assets/3d/oficina tem a oficina (GLB, light map e manifesto), as ferramentas e a esteira
+               assets/3d/oficina tem a oficina (GLB, light map e manifesto), as ferramentas e a esteira da triagem
 ```
 
 Para regerar a oficina e as ferramentas (requer Blender, não faz parte do build): `npm run assets:oficina`, `npm run assets:ferramentas` e `npm run assets:linha`.
@@ -285,10 +288,10 @@ nítida. Só antebraço e mão giram: o cotovelo é uma dobradiça. A amplitude 
 > performance, como acrescentar um personagem e solução de problemas) está em
 > [docs/3d-character.md](docs/3d-character.md).
 
-**Projetos em destaque (`src/data/featured.ts`).** Cada painel combina o projeto (em
-`projects.ts`) com as vantagens e os números de engenharia. Os números são contados nos
-repositórios (a data fica no próprio painel); refaça a contagem antes de mudar qualquer um.
-O `<count-up>` conta de zero quando o número entra na tela.
+**Projetos (`src/data/projects.ts`).** Os quadros do mapa (`PROJECT_GROUPS`) e os seis projetos,
+cada um com contexto, o que eu fiz, como funciona e o que aprendi, em PT e EN. Os números do
+Select e do portal são contados nos repositórios (`STATS_COUNTED_ON` diz quando, e o painel
+mostra a data); refaça a contagem antes de mudar qualquer um.
 
 **Objetos flutuantes (`zdog-orbit`, Zdog).** Formas planas em pseudo-3D que giram, oscilam e
 reagem ao mouse conforme a profundidade, nas cores do tema. Ficam ao lado do cartão do
