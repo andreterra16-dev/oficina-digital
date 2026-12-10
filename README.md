@@ -236,8 +236,8 @@ componente só faz o *crossfade* para a cena viva depois que a abertura termina.
   é só o fallback: aparece se a cena demorar mais de 2,5 s depois do boot, e é tudo que vê quem tem
   "reduzir movimento" ou não tem WebGL.
 - **Texturas leves.** A cena usa versões WebP de `assets/3d/` (a do herói tem ~75 KB, contra
-  2,6 MB do PNG original, que continua sendo o fallback). Se uma imagem de personagem mudar,
-  gere de novo o WebP e o mapa de profundidade.
+  2,6 MB do PNG original), também na abertura e no fallback: o PNG só alimenta os scripts de
+  profundidade. Se uma imagem de personagem mudar, gere de novo o WebP e o mapa de profundidade.
 - **Responsivo.** O canvas acompanha o tamanho do elemento (ResizeObserver). Nos retratos
   redondos a imagem *cobre* o círculo (`fit="cover"`) e a câmera avança alguns por cento
   (`zoom`), para a malha inclinada nunca expor a borda como um corte reto.

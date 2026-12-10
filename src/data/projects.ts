@@ -36,7 +36,7 @@ export const PROJECTS: readonly Project[] = [
   },
   {
     id: 'frutos-lojas', order: '03', slot: 'proj-3', badge: { pt: 'Projeto 03', en: 'Project 03' }, accent: false,
-    logo: './assets/screenshot-frutos-lojas.png', illustration: null, logoIsScreenshot: true,
+    logo: './assets/screenshot-frutos-lojas.webp', illustration: null, logoIsScreenshot: true,
     color: '#088142', colorRgb: '8,129,66', baseLikes: 19,
     title: 'Catálogo Lojas Cuiabá — Frutos de Goiás', subtitle: { pt: 'Diretório de lojas com QR codes e painel de marketing', en: 'Store directory with QR codes and a marketing panel' },
     placeholder: { pt: 'Diretório de lojas Frutos de Goiás (16:9)', en: 'Frutos de Goiás store directory (16:9)' },
@@ -50,7 +50,7 @@ export const PROJECTS: readonly Project[] = [
   },
   {
     id: 'pricing', order: '04', slot: 'proj-4', badge: { pt: 'Projeto 04', en: 'Project 04' }, accent: false,
-    logo: './assets/screenshot-pricing.png', illustration: null, logoIsScreenshot: true,
+    logo: './assets/screenshot-pricing.webp', illustration: null, logoIsScreenshot: true,
     color: '#E4A23C', colorRgb: '228,162,60', baseLikes: 22,
     title: 'Calculadora de Precificação', subtitle: { pt: 'CMV e preço sugerido para sorveterias e negócios de sobremesa', en: 'CMV and suggested pricing for ice cream parlors and dessert businesses' },
     placeholder: { pt: 'Telas da calculadora de precificação', en: 'Pricing calculator screens' },
@@ -65,7 +65,7 @@ export const PROJECTS: readonly Project[] = [
   },
   {
     id: 'frutos-lp', order: '05', slot: 'proj-5', badge: { pt: 'Projeto 05', en: 'Project 05' }, accent: false,
-    logo: './assets/screenshot-frutos-lp.png', illustration: null, logoIsScreenshot: true,
+    logo: './assets/screenshot-frutos-lp.webp', illustration: null, logoIsScreenshot: true,
     color: '#41af73', colorRgb: '65,175,115', baseLikes: 15,
     title: 'Frutos de Goiás — Seja um Lojista', subtitle: { pt: 'Landing institucional com calculadora de investimento', en: 'Institutional landing page with an investment calculator' },
     placeholder: { pt: 'Landing page Frutos de Goiás (16:9)', en: 'Frutos de Goiás landing page (16:9)' },
