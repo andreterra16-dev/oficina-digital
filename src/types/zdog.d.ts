@@ -6,6 +6,8 @@ declare module 'zdog' {
     constructor(options?: Record<string, unknown>);
     translate: { x: number; y: number; z: number };
     rotate: { x: number; y: number; z: number };
+    /** A Vector once constructed (a number is accepted only as an option). */
+    scale: { x: number; y: number; z: number };
   }
   class Shape extends Anchor { color: string; [k: string]: unknown }
   class Illustration extends Anchor {

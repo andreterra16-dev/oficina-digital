@@ -17,6 +17,13 @@
 // the surrounding backdrop and sleeve with it and smeared the hand: a rigid
 // layer moves the pixels without resampling them, so the hand stays crisp.
 //
+// The layers carry no backdrop: the portrait is cut out (alpha) and the page
+// paints a still disc behind the canvas. A backdrop baked into the texture
+// moved with the tilt and dragged the figure's pale outline along with it,
+// which read as motion blur; now only the figure moves. Textures are uploaded
+// premultiplied, so filtering across a soft edge never bleeds the colour of
+// transparent pixels into it.
+//
 // This file is the only one that imports three.js, and it is built as a
 // separate ES module (components/three-stage.js) that the custom element
 // loads on demand with `import()` — visitors who never reach a character
@@ -39,7 +46,8 @@ import {
 
 export interface StageOptions {
   canvas: HTMLCanvasElement;
-  /** The base layer's texture (sRGB image, straight alpha). */
+  /** The base layer's texture (sRGB image, straight alpha in the file;
+   *  premultiplied on upload). */
   image: string;
   /** Depth map, same framing as the image (white = near). */
   depth: string;
@@ -67,12 +75,29 @@ export interface StageOptions {
   };
 }
 
+/** One wave of the hand: about three swings with an eased start and finish. */
+const WAVE_MS = 2600;
+/** How long the scene must have been off screen before coming back waves again. */
+const WAVE_AGAIN_MS = 1500;
+
+/** 0 → 1 → 0 over a wave: quick to rise, holds, settles slowly (t in [0, 1]). */
+function waveEnvelope(t: number): number {
+  if (t <= 0 || t >= 1) return 0;
+  const rise = Math.min(1, t / 0.12), fall = Math.min(1, (1 - t) / 0.3);
+  const ease = (x: number): number => x * x * (3 - 2 * x);
+  return ease(rise) * ease(fall);
+}
+
 export interface Stage {
   start(): void;
   stop(): void;
   /** Plays the entrance: the picture assembles from square tiles, in random
    *  order, in about a second. Idempotent — it plays once per scene. */
   reveal(): void;
+  /** Plays one wave of the arm layer, unless one is already playing. */
+  wave(): void;
+  /** Called as each wave starts (the page echoes it in the orbiting shapes). */
+  onWave(cb: () => void): void;
   /** Normalised pointer in [-1, 1] on both axes. */
   setPointer(x: number, y: number): void;
   resize(): void;
@@ -131,13 +156,14 @@ void main() {
   vec3 l = normalize(vec3(uLight, 0.9));
   float lit = dot(n, l) - dot(vec3(0.0, 0.0, 1.0), l);
   float body = smoothstep(0.02, 0.2, vDepth);
+  // c is premultiplied: scaling it keeps it so, and anything added is scaled
+  // by alpha too, so light never spills past the figure's edge.
   vec3 rgb = c.rgb * (1.0 + lit * 0.32 * body);
   // A slow diagonal sheen sweeping across the figure every few seconds.
   float sweep = fract(uTime * 0.13);
   float band = smoothstep(0.07, 0.0, abs((vUv.x + (1.0 - vUv.y)) * 0.5 - (sweep * 1.5 - 0.25)));
-  rgb += band * body * 0.09;
-  rgb += fresh * 0.4;
-  gl_FragColor = vec4(rgb * c.a, c.a);
+  rgb += (band * body * 0.09 + fresh * 0.4) * c.a;
+  gl_FragColor = vec4(rgb, c.a);
 }`;
 
 // The DC runtime mounts the page's React tree *after* the template was already
@@ -150,6 +176,7 @@ function loadTexture(url: string, mips: boolean): Promise<Texture> {
   return new Promise((resolve, reject) => {
     new TextureLoader().load(url, (t) => {
       t.generateMipmaps = mips;
+      t.premultiplyAlpha = true;
       t.minFilter = mips ? LinearMipmapLinearFilter : LinearFilter;
       t.magFilter = LinearFilter;
       resolve(t);
@@ -238,6 +265,14 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
   let px = 0, py = 0; // smoothed pointer
   let baseZ = 3;
   let revealAt = -1;
+  let waveAt = -Infinity;
+  let stoppedAt = -Infinity;
+  const waveCbs: Array<() => void> = [];
+  const playWave = (at: number): void => {
+    if (!armPivot || at - waveAt < WAVE_MS) return; // one at a time
+    waveAt = at;
+    setTimeout(() => waveCbs.forEach((f) => f()), Math.max(0, at - performance.now()));
+  };
 
   const fit = (): void => {
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
@@ -272,15 +307,21 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
 
     // Pointer-driven tilt plus a slow idle sway that keeps it alive on touch
     // screens and when the pointer rests.
-    const s = opts.sway;
+    // While waving, the figure settles to face the viewer (the idle sway eases
+    // off) and leans a touch into the gesture.
+    const wt = (now - waveAt) / WAVE_MS;
+    const we = waveEnvelope(wt);
+    const s = opts.sway * (1 - 0.6 * we);
     root.rotation.y = px * 0.17 + Math.sin(time * 0.55) * 0.05 * s;
     root.rotation.x = -py * 0.1 + Math.cos(time * 0.4) * 0.022 * s;
+    root.rotation.z = we * 0.012;
     root.position.y = Math.sin(time * 0.9) * 0.006 * s;
 
-    // The wave: a rigid swing about the elbow whose strength itself breathes
-    // (strong swings alternate with softer ones).
+    // The wave: a rigid swing about the elbow. Between waves the hand rests,
+    // raised, and only drifts with the breathing.
     if (armPivot && opts.arm) {
-      armPivot.rotation.z = Math.sin(time * opts.arm.speed) * opts.arm.amp * (0.75 + 0.25 * Math.sin(time * 0.9));
+      const swing = we > 0 ? Math.sin(wt * (WAVE_MS / 1000) * opts.arm.speed) * opts.arm.amp * we : 0;
+      armPivot.rotation.z = swing + Math.sin(time * 1.45) * 0.012;
     }
 
     shared.uTime.value = time;
@@ -293,16 +334,22 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
       if (running) return;
       running = true;
       last = performance.now();
+      // Coming back into view after a while: wave again, as if just noticed.
+      if (revealAt >= 0 && last - stoppedAt > WAVE_AGAIN_MS) playWave(last + 350);
       raf = requestAnimationFrame(frame);
     },
     stop(): void {
+      if (running) stoppedAt = performance.now();
       running = false;
       cancelAnimationFrame(raf);
     },
     reveal(): void {
       if (revealAt >= 0) return; // the entrance plays once per scene
       revealAt = performance.now();
+      playWave(revealAt + 900); // the first wave, as the entrance settles
     },
+    wave(): void { playWave(performance.now()); },
+    onWave(cb): void { waveCbs.push(cb); },
     setPointer(x, y): void { tx = x; ty = y; },
     resize: fit,
     onLost(cb): void { lost.push(cb); },

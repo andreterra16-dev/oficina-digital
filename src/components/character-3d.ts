@@ -22,6 +22,10 @@
 //     with `import()`, so visitors who prefer reduced motion or have no
 //     hardware WebGL 2 never download it.
 //   • The render loop runs only while the element is on screen.
+//   • With an `arm` layer, the figure waves: once as its entrance settles,
+//     again whenever it comes back into view or the pointer reaches it. Each
+//     wave is announced with a bubbling `character-wave` event, which the
+//     <zdog-orbit> beside the portrait answers with a pulse.
 //
 // Everything it adds lives in a shadow root: the DC runtime adopts light-DOM
 // children into React, so the only light-DOM child is the slotted one, which
@@ -134,6 +138,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._ro = new ResizeObserver(() => this._stage?.resize());
       this._ro.observe(this);
       window.addEventListener('pointermove', this._onPointer, { passive: true });
+      this.addEventListener('pointerenter', this._onEnter);
       document.addEventListener('visibilitychange', this._sync);
     }
 
@@ -143,6 +148,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._ro?.disconnect();
       clearTimeout(this._showTimer);
       window.removeEventListener('pointermove', this._onPointer);
+      this.removeEventListener('pointerenter', this._onEnter);
       document.removeEventListener('visibilitychange', this._sync);
       this._stage?.stop();
       this._stage = null;
@@ -163,6 +169,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
     private _onPointer = (ev: PointerEvent): void => {
       if (!this._visible) return;
       this._stage?.setPointer((ev.clientX / window.innerWidth) * 2 - 1, (ev.clientY / window.innerHeight) * 2 - 1);
+    };
+
+    private _onEnter = (): void => {
+      if (this.getAttribute('data-state') === 'live') this._stage?.wave();
     };
 
     private _sync = (): void => {
@@ -196,7 +206,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
             owner: null,
             promise: (import(/* @vite-ignore */ STAGE_URL) as Promise<typeof import('./three-stage')>)
               .then((mod) => mod.createStage(opts))
-              .then((stage) => ({ stage, canvas })),
+              .then((stage) => {
+                stage.onWave(() => sh!.owner?.dispatchEvent(new CustomEvent('character-wave', { bubbles: true })));
+                return { stage, canvas };
+              }),
           };
           SHARED.set(key, sh);
         }
