@@ -34,7 +34,7 @@ export function logoMark(size: number, withPulse: boolean, theme: 'default' | 'a
     R('rect', { x: 1, y: 1, width: 38, height: 38, rx: 9, fill: 'none', stroke: 'rgba(27,25,23,.22)' }),
     R('path', { d: 'M6.5 9.5 L6.5 13.5 M6.5 9.5 L10.5 9.5', fill: 'none', stroke: ink, strokeOpacity: .55, strokeWidth: 1.4, strokeLinecap: 'round' }),
     R('path', { d: 'M33.5 30.5 L33.5 26.5 M33.5 30.5 L29.5 30.5', fill: 'none', stroke: ink, strokeOpacity: .55, strokeWidth: 1.4, strokeLinecap: 'round' }),
-    R('text', { x: 20, y: 26.5, textAnchor: 'middle', fontFamily: "'JetBrains Mono',monospace", fontWeight: 700, fontSize: 15, letterSpacing: -.5, fill: ink }, 'AR'),
+    R('text', { x: 20, y: 26.5, textAnchor: 'middle', fontFamily: "'Martian Mono',monospace", fontWeight: 700, fontSize: 15, letterSpacing: -.5, fill: ink }, 'AR'),
     withPulse ? R('circle', { cx: 32, cy: 8, r: 2.3, fill: ink, style: { animation: 'blink 2.2s ease-in-out infinite' } }) : null
   );
 }

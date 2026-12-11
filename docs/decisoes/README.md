@@ -14,6 +14,7 @@ Cada arquivo registra uma decisão técnica deste repositório no formato **cont
 | [0008](0008-orcamento-de-peso-no-ci.md) | Orçamento de peso testado no CI | Aceita |
 | [0009](0009-despedida-pre-renderizada.md) | Despedida pré-renderizada no Blender, como vídeo | Aceita |
 | [0010](0010-desenho-tecnico-no-lugar-de-efeitos.md) | Linguagem de desenho técnico no lugar dos efeitos de terminal | Aceita |
+| [0011](0011-tipografia-de-oficina.md) | Tipografia de oficina: Big Shoulders, Instrument Sans e Martian Mono | Aceita |
 
 ## Modelo
 

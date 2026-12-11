@@ -70,7 +70,7 @@ export class Screen {
     this.group.add(this.bezel, this.mesh);
     this.group.visible = false;
     // The page's mono font is loaded by its stylesheet; redraw once it's ready.
-    void document.fonts?.load('500 28px "JetBrains Mono"').then(() => { this.fontReady = true; this.key = ''; });
+    void document.fonts?.load('500 28px "Martian Mono"').then(() => { this.fontReady = true; this.key = ''; });
   }
 
   /** `boot` ∈ [0, 1]: 0 = dark glass, then the screen lights up and types. */
@@ -96,11 +96,11 @@ export class Screen {
     g.fillRect(0, 0, W, 54);
     g.globalAlpha = 1;
     g.fillRect(0, 52, W, 3);
-    g.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
+    g.font = '500 22px "Martian Mono", ui-monospace, monospace';
     g.textBaseline = 'middle';
     g.fillText('root@oficina-digital:~', 28, 28);
 
-    g.font = '500 30px "JetBrains Mono", ui-monospace, monospace';
+    g.font = '500 30px "Martian Mono", ui-monospace, monospace';
     g.textBaseline = 'alphabetic';
     const LINE_H = 52, X0 = 28, Y0 = 120;
     let left = chars, y = Y0;

@@ -24,7 +24,7 @@ import type { PranchetaLabels } from '../data/prancheta';
   const STYLE = `
     :host { display: block; color: rgba(var(--rgb-text-main), .55); }
     svg { display: block; width: 100%; height: auto; overflow: visible; }
-    text { font-family: 'JetBrains Mono', ui-monospace, monospace; fill: currentColor; }
+    text { font-family: var(--font-mono); fill: currentColor; }
     .s { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
     .part { stroke: var(--color-text-main); stroke-width: 2.2; }
     .acc { stroke: var(--color-accent); }

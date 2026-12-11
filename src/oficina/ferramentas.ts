@@ -133,7 +133,7 @@ function holeTile(): CanvasTexture {
 }
 
 /** The tags' and tape's lettering: the page's monospace. */
-const TAG_FONT = '"JetBrains Mono", ui-monospace, monospace';
+const TAG_FONT = '"Martian Mono", ui-monospace, monospace';
 
 /** Text on a small canvas, for tags and tape. */
 function label(text: string, w: number, h: number, bg: string, fg: string, size: number, align: 'left' | 'center', stripe?: string): CanvasTexture {
