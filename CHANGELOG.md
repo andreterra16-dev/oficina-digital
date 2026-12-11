@@ -4,14 +4,16 @@ As mudanças do site, por etapa. Cada etapa é um pull request com squash merge 
 
 ## Não publicado
 
-Fase 12: ferramentas ligadas ao terminal, textos didáticos e tipografia própria. Revisão 12 do carimbo.
+Fase 13: a oficina abre num terminal, e o terminal vale para a página toda. Revisão 13 do carimbo.
 
-- **Ferramentas.** A seção vira "As ferramentas do meu dia a dia". Passos 1 e 2, ligados por uma linha de chamada, mostram o caminho do painel até o terminal. As etiquetas do painel 3D têm nomes legíveis no idioma da página. O terminal diz qual ferramenta representa a peça e por quê, e em quais projetos ela aparece. Um clique no painel leva até a resposta.
-- **Textos didáticos.** As peças começam dizendo o que a ferramenta é, o versionamento abre em palavras simples e a abertura diz a ordem da página.
-- **Tipografia.** Big Shoulders nos títulos, Instrument Sans no texto e Martian Mono no terminal e nos rótulos, recortadas por `scripts/fonts/subset.py`: 86 KB contra 119 KB.
+- **Abertura.** Volta a tela de terminal na entrada, agora com as seções da página na ordem em que aparecem, terminando num portão de oficina que sobe. Uma vez por sessão, fora de links compartilhados e de "reduzir movimento"; qualquer tecla ou clique a faz subir na hora.
+- **Terminal de comandos.** Ctrl+K, `/` ou o botão `>_` do cabeçalho: ir para as seções, abrir projetos, escolher uma ferramenta na Bancada, trocar tema, idioma e 3D, e abrir os links de contato e o código do site.
+- **Ficha técnica.** "Por dentro deste site", antes do rodapé: com o que o site é feito, como é testado, o que pesa e onde está a documentação.
+- **404.** Uma página de endereço não encontrado no mesmo terminal, com atalhos para as seções.
 
 ## Dezembro de 2026
 
+- **Ferramentas ligadas ao terminal, textos didáticos e tipografia própria** (#17). O painel 3D ganha etiquetas e leva à resposta no terminal, que diz qual ferramenta é, por quê e onde é usada. Textos mais didáticos e tipografia própria (Big Shoulders, Instrument Sans e Martian Mono, 86 KB contra 119 KB).
 - **A despedida no Blender e uma página com cara própria** (#16). Retrato do contato como boneco com esqueleto no Blender, renderizado em vídeo por tema. Saem os efeitos de terminal (boot, CRT, glitch, chuva digital, cursor ASCII, anéis); entram o carimbo no rodapé, a etiqueta de peça e a cota. Contraste corrigido e textos revisados.
 - **Documentação oficial e despedida sem borrão** (#15). README como apresentação, com a referência técnica em `docs/` (arquitetura, ADRs, changelog, guia de contribuição). Retrato do contato recortado sobre um disco parado, aceno com começo e fim, e os loops infinitos que repintavam a cada quadro movidos para o compositor.
 - **Mapa animado, textos técnicos e página mais leve** (#14). O mapa de projetos ganha animação em CSS guiada pela rolagem. Textos de versionamento mais técnicos. Fontes próprias declaradas no `load`, capas e efeitos carregados perto da tela, orçamento de peso no CI. LCP de ~1,9 s para ~1,4 s num celular lento.
