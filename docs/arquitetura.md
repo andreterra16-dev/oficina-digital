@@ -66,7 +66,7 @@ Título, descrição, card de preview e dados estruturados ficam no `<head>` est
 
 A regra é: **o que não está perto da tela não custa nada.**
 
-- **Fontes próprias** (`assets/fonts/`, só o subconjunto latino, licença OFL). São declaradas no evento `load`. Até lá o texto usa Arial, um pouco mais larga que a Archivo, então nada cresce quando a fonte entra e o maior desenho da tela (LCP) não espera por ela.
+- **Fontes próprias** (`assets/fonts/`, só o subconjunto latino, licença OFL). Big Shoulders (títulos), Instrument Sans (texto) e Martian Mono (terminal e rótulos), em `--font-display` e `--font-mono`. As de texto e de terminal são declaradas no evento `load`; até lá o texto usa Arial, um pouco mais larga, então nada cresce quando a fonte entra e o maior desenho da tela (LCP) não espera por ela. A dos títulos é pré-carregada ([ADR 0011](decisoes/0011-tipografia-de-oficina.md)).
 - **Capas dos projetos.** Só são pintadas quando o visitante se aproxima do mapa (`<html data-projetos-near>`), ou sempre, sem JavaScript.
 - **`<pixel-reveal>` e `<zdog-orbit>`.** Só preparam o desenho perto da tela.
 - **3D sob demanda.** O renderizador de cada cena é um módulo separado, importado com `import()`. Ele não é baixado:

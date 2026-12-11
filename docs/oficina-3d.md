@@ -87,7 +87,9 @@ Acima do terminal da Bancada de IA, cada comando é uma ferramenta pendurada num
 
 - a peça selecionada no terminal (clique ou digitação) sai do gancho, vem para a frente e gira, com um brilho na cor do ramo; clicar de novo no mesmo comando repete o movimento (atributo `nonce`);
 - um comando de ramo (`ia`, `web`, `dados`) acende a fita daquele ramo e faz as ferramentas dele balançarem;
-- clicar numa ferramenta dispara o evento `oficina-skill` (`detail.id`), que a lógica da página trata exatamente como o clique no comando;
+- clicar numa ferramenta dispara o evento `oficina-skill` (`detail.id`), que a lógica da página trata como o clique no comando, e ainda leva o visitante até a resposta do terminal, marcada como "escolhida no painel";
+- as etiquetas mostram o nome da peça no idioma da página (atributo `labels`, JSON montado de `PEGBOARD` em `src/data/skills.ts`), com até oito letras para caber no tamanho de leitura;
+- o terminal diz qual ferramenta representa a peça e por quê, e em quais projetos da página ela aparece (`STACK_MATCH`, comparado com as stacks de `src/data/projects.ts`);
 - passar o mouse dá um leve empurrão na ferramenta (pêndulo) e a câmera se inclina com o ponteiro.
 
 | Peça | Ferramenta | Peça | Ferramenta |
