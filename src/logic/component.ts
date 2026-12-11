@@ -1,7 +1,7 @@
 /// <reference path="../types/dc-runtime.d.ts" />
 import { BRANCH } from '../data/branch';
 import { PROJECTS, STATS_COUNTED_ON } from '../data/projects';
-import { SKILLS } from '../data/skills';
+import { PEGBOARD, SKILLS, STACK_MATCH } from '../data/skills';
 import { updateFavicon } from './favicon';
 import { logoMark } from './logo-mark';
 import { whatsAppLink } from './whatsapp';
@@ -111,6 +111,8 @@ interface RenderVals {
   statsNote: string;
   /** The footer's title block: the page's revision (src/data/revisao.ts). */
   revisao: { numero: string; data: string; iso: string; href: string; label: string };
+  /** The pegboard's tag names, as JSON (<painel-ferramentas labels>). */
+  painelLabels: string;
   /** The about section's drawing sheet labels, as JSON (<prancheta-trajetoria labels>). */
   pranchetaLabels: string;
   /** Salomão Select's case, inside (#select-caso), in the active language. */
@@ -197,6 +199,14 @@ function projectStyle(p: Project): string {
   return '--pc:' + p.color + ';--pc-rgb:' + p.colorRgb + ';--cover:url(' + p.cover + ')';
 }
 
+/** The projects on this page whose stack uses a skill (see `STACK_MATCH`),
+ *  in map order, joined for the terminal's "where I use it" line. */
+function usedIn(skillId: string): string {
+  const re = STACK_MATCH[skillId];
+  if (!re) return '';
+  return PROJECTS.filter((p) => p.stack.some((s) => re.test(s))).map((p) => p.title).join(' · ');
+}
+
 /** Distance, in screens, from the projects section at which its covers load. */
 const PROJECTS_NEAR_SCREENS = 1.5;
 
@@ -205,6 +215,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     skill: 'ia',
     terminalQuery: '',
     skillNonce: 0,
+    skillFrom: 'terminal',
     project: projectFromHash() ?? DEFAULT_PROJECT,
     lang: loadLang(),
     theme: loadTheme(),
@@ -285,7 +296,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     // skill exactly like a click on the terminal's command chip.
     this._toolPick = (ev: Event): void => {
       const id = (ev as CustomEvent<{ id?: unknown }>).detail?.id;
-      if (typeof id === 'string' && SKILLS.some((s) => s.id === id)) this._selectSkill(id);
+      if (typeof id === 'string' && SKILLS.some((s) => s.id === id)) this._selectSkill(id, 'painel');
     };
     document.addEventListener('oficina-skill', this._toolPick);
     // A shared link to a project (`#projeto-<id>`) opens it. The browser
@@ -382,22 +393,25 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     // was previously typed — otherwise a stale typed query still matching
     // some *other* skill would keep overriding the just-clicked node in
     // `renderVals()`'s `sel` (typed match takes priority — see there).
-    this._selectSkill(id);
+    this._selectSkill(id, 'terminal');
   };
 
-  private _selectSkill(id: string): void {
-    this.setState({ skill: id, terminalQuery: '', skillNonce: this.state.skillNonce + 1 });
-    this._keepSpriteInView();
+  private _selectSkill(id: string, from: 'painel' | 'terminal'): void {
+    this.setState({ skill: id, terminalQuery: '', skillNonce: this.state.skillNonce + 1, skillFrom: from });
+    // A pick on the pegboard is answered in the terminal below it: bring the
+    // answer into view, on any screen. A pick in the terminal already is, but
+    // on a phone the chips can sit a screen away from it.
+    if (from === 'painel' || window.matchMedia?.('(max-width: 720px)').matches) this._keepSpriteInView();
   }
 
-  /** On a phone the command chips can sit a screen away from the readout
-   *  they drive, so a tap would animate the pixel illustration somewhere the
-   *  visitor can't see. After the click's render lands, bring it into view —
+  /** The readout can sit a screen away from what drove it (the pegboard
+   *  above the terminal, or the command chips on a phone), so a pick would
+   *  animate the pixel illustration somewhere the visitor can't see. After
+   *  the click's render lands, bring it into view —
    *  centered, so the chips stay visible above it and the start of the
    *  description below — but only when it isn't already comfortably on screen
    *  (24px clear of the viewport's bottom edge, and below the fixed header). */
   private _keepSpriteInView(): void {
-    if (!window.matchMedia?.('(max-width: 720px)').matches) return;
     setTimeout(() => {
       const fig = document.getElementById('ia-sprite-fig');
       if (!fig) return;
@@ -414,7 +428,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
    *  (`matchSkill`) so there's one source of truth for "what's selected"
    *  shared with `pickSkill` above. */
   handleTerminalInput = (ev: ChangeEvent<HTMLInputElement>): void => {
-    this.setState({ terminalQuery: ev.target.value });
+    this.setState({ terminalQuery: ev.target.value, skillFrom: 'terminal' });
   };
 
   /** `Tab` inside the terminal input completes the typed text toward a
@@ -560,7 +574,12 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
           : sel.lvl >= 74
             ? (lang === 'pt' ? 'uso em projetos' : 'used in projects')
             : (lang === 'pt' ? 'estudando' : 'learning'),
+        tool: PEGBOARD[sel.id]?.tool?.[lang] ?? '',
+        toolWhy: PEGBOARD[sel.id]?.why?.[lang] ?? '',
+        usedIn: usedIn(sel.id),
+        fromPanel: this.state.skillFrom === 'painel' && !typedMatch ? 'true' : 'false',
       },
+      painelLabels: JSON.stringify(Object.fromEntries(Object.entries(PEGBOARD).map(([id, p]) => [id, p.tag[lang]]))),
       terminalNotFound,
       handleTerminalInput: this.handleTerminalInput,
       handleTerminalKeyDown: this.handleTerminalKeyDown,

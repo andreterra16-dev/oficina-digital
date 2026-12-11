@@ -93,6 +93,14 @@ export interface SelectionView {
    *  value, so a plain `string` (rather than a closed PT/EN union) is the
    *  right type once it's resolved to the active language. */
   levelLabel: string;
+  /** The tool that stands for this skill on the pegboard, and why ('' when
+   *  it has none, like the core node). */
+  tool: string;
+  toolWhy: string;
+  /** The projects on this page whose stack uses this skill, joined ('' when none). */
+  usedIn: string;
+  /** "true" right after a pick on the pegboard: the readout says where it came from. */
+  fromPanel: 'true' | 'false';
 }
 
 /** A figure counted in the project's own repository (never estimated). */
@@ -204,6 +212,9 @@ export interface ComponentState {
    *  pixel illustration (`<pixel-sprite nonce>`) replays its assembly instead
    *  of staying put when the same word is clicked twice. */
   skillNonce: number;
+  /** Where the last pick came from: a tool on the 3D pegboard, or the
+   *  terminal itself (a command clicked or typed). */
+  skillFrom: 'painel' | 'terminal';
   /** The project open on the map (`Project.id`). */
   project: string;
   /** Selected language. */
