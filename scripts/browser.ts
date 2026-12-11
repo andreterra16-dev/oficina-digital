@@ -14,7 +14,7 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary',
-  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.mp4': 'video/mp4',
 };
 
 /** A static server over the repository, on a free port. */
@@ -27,8 +27,18 @@ export async function serve(): Promise<{ server: Server; url: string }> {
         const file = path.join(root, p);
         if (!file.startsWith(root)) throw new Error('outside');
         await stat(file);
-        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' });
-        res.end(await readFile(file));
+        const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+        const body = await readFile(file);
+        // Byte ranges, as a real host serves them: a <video> asks for them.
+        const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+        if (range) {
+          const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+          res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${body.length}` });
+          res.end(body.subarray(start, end + 1));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes' });
+        res.end(body);
       } catch {
         res.writeHead(404);
         res.end('not found');

@@ -19,5 +19,8 @@ uploads/
 # Thumbnail gerada por ferramenta de edição — não é conteúdo do site.
 .thumbnail
 
-# Prévia de depuração que scripts/depth/make-arm.py grava a cada execução.
+# Prévias de depuração que scripts/depth/make-depth.py grava a cada execução.
 assets/depth/_*
+
+# Intermediários da despedida (recorte e quadros renderizados), regeráveis.
+scripts/despedida/.build/

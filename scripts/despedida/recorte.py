@@ -1,42 +1,30 @@
-"""Cuts the contact portrait out of its backdrop and splits it into two layers
-for the goodbye wave.
-
-The first attempt at the wave bent the *mesh* around the arm (a vertex-shader
-rotation weighted by position). That drags the pixels around the hand along with
-it — the backdrop, the sleeve, the edge of the shirt — and the hand smeared. The
-robust way to animate a limb in a 2D illustration is the one cut-out animation
-uses: separate it into its own layer and move it as a rigid body.
+"""Step 1 of the farewell animation (scripts/despedida/run.ts): cuts the contact
+portrait out of its backdrop and prepares it for the rig in boneco.py.
 
     pip install pillow numpy scipy
-    python scripts/depth/make-arm.py
+    python scripts/despedida/recorte.py
 
-Writes, next to the other 3D textures in assets/3d/:
+Writes:
+  assets/despedida/parado.webp   the cut-out in the video's framing: the still
+                                 shown to whoever does not get the video
+  .build/figura.png              the cut-out at full size, lossless, for Blender
+  .build/peso-<bone>.png         one soft weight map per bone of the rig
+  .build/enquadramento.json      the framing (FRAME), shared with boneco.py
 
-  andre-retrato-contato-base.webp   the figure on a transparent backdrop, with the
-                                    waving forearm and hand removed
-  andre-retrato-contato-arm.webp    that forearm and hand alone, with a soft alpha
-                                    edge, aligned pixel-for-pixel with the base
-  andre-retrato-contato.webp        the whole figure cut out (the still fallback)
-
-<character-3d> draws the base as the scene and the arm as a second plane that
-rotates about the elbow (see three-stage.ts). The pivot printed at the end is the
-`wave="…"` attribute's first two numbers.
-
-How the cut is made (nothing here is a learned model; the portrait is one figure
-on a smooth grey backdrop):
+How it is done (nothing here is a learned model; the portrait is one figure on
+a smooth grey backdrop):
   1. Model the backdrop: a heavily blurred copy of the image with the figure
      masked out, so it follows the backdrop's gradient and grain-free tone.
-  2. The figure is wherever the image differs from that model.
-  3. The waving arm is the part of the figure that is not shirt-blue, inside a
-     box around the raised forearm/hand (left of the sleeve, above the elbow).
-  4. The arm is split at the elbow: the forearm and hand are the moving layer, the
-     upper arm stays in the base. Base = the cut-out figure without the forearm
-     pixels (grown a little). Arm layer = those pixels with a feathered alpha that
-     fades out across the cut, so the moving edge blends into the static upper arm
-     instead of ending in a visible line.
-  5. No backdrop is kept at all (see matte()): the page paints a still one behind
-     the scene, so only the figure moves and no grey rim is dragged along.
+  2. The figure is wherever the image differs from that model; matte() turns
+     that into a soft alpha with the backdrop's grey taken out of the edges.
+  3. The parts the rig moves: the raised arm (the part of the figure that is
+     not shirt-blue, in a box around it), split at the elbow into upper arm and
+     forearm, and at the wrist into forearm and hand; the head, above the neck.
+     The rest is the body.
+  4. Every pixel, backdrop included, belongs to its nearest part, and those
+     labels are blurred a few pixels into weights, so the joints bend smoothly.
 """
+import json
 from pathlib import Path
 
 import numpy as np
@@ -45,7 +33,8 @@ from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "assets" / "andre-retrato-contato.png"
-OUT = ROOT / "assets" / "3d"
+OUT = ROOT / "assets" / "despedida"
+BUILD = Path(__file__).resolve().parent / ".build"
 
 # Box (pixels, in the 813x799 source) around the raised forearm and hand. Below
 # SLEEVE_Y the sleeve is in the way, but it is shirt-blue and skin is not, so the
@@ -56,6 +45,16 @@ SLEEVE_Y = 430
 FOREARM_X1 = 262    # right edge below y = SLEEVE_Y
 ARM_Y1 = 600        # bottom: just past the elbow
 PIVOT = (186, 560)  # the elbow, in source pixels
+WRIST = (150, 392)  # the wrist (the hand bends about it)
+NECK_Y = 336        # below this, the head's weight fades into the body's
+JOINT_SOFTNESS = 5.0  # px: how far a joint's bend spreads
+# The square the page shows, in source px: centre and side. The figure's own
+# centre (the raised hand widens it to the left), headroom for the hair and
+# room for the hand's widest swing inside the disc. boneco.py frames its camera
+# from the same numbers (it reads them from .build/enquadramento.json), so the
+# still and the video line up exactly.
+FRAME = {"cx": 392, "cy": 418, "side": 850}
+STILL_PX = 768
 
 
 def disk(r: int) -> np.ndarray:
@@ -101,9 +100,9 @@ def matte(rgb: np.ndarray, bg: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     solid = lab == (int(np.argmax(sizes)) + 1)
     a = np.maximum(a * ndi.binary_dilation(solid, disk(2)), ndi.binary_erosion(solid, disk(3)))
     a = ndi.gaussian_filter(ndi.grey_erosion(a, footprint=disk(1)), 0.7)
-    a *= np.clip((h - 1 - np.arange(h)[:, None]) / 36.0, 0, 1)
     fg = np.clip(bg + (rgb - bg) / np.maximum(a[..., None], 0.08), 0, 255)
     fg = np.where(a[..., None] > 0.98, rgb, fg)
+    a *= np.clip((h - 1 - np.arange(h)[:, None]) / 36.0, 0, 1)  # after the colours: the faded rows are opaque cloth, not an edge
     return np.clip(a, 0, 1), fg
 
 
@@ -142,40 +141,45 @@ def main() -> None:
     px, py = PIVOT
     side = 0.97 * (xx - px) + 0.25 * (yy - py)   # < 0: forearm side, > 0: upper-arm side
     forearm = arm & (side < 0)
+    upper = arm & (side >= 0)
+    # The hand bends at the wrist, a near-horizontal line across the forearm.
+    hand = forearm & (yy < WRIST[1] + 0.35 * (xx - WRIST[0]))
+    forearm &= ~hand
+    head = figure & (yy < NECK_Y) & (xx > 255) & (xx < 565)
 
-    alpha_fig, fg = matte(rgb, bg)
+    alpha, fg = matte(rgb, bg)
 
-    # 4a. base: the whole figure on a transparent backdrop, minus the forearm (grown,
-    # to swallow its antialiased fringe); the upper arm stays as it was.
-    # The 14px strip right beside the cut keeps its arm pixels: when the forearm
-    # swings away it uncovers *skin* there (as a bending elbow does), not a hole.
-    hole = ndi.binary_dilation(forearm, disk(4)) & (side < -14)
-    base_a = alpha_fig * ~hole
-
-    # 4b. arm layer: the forearm's own matte, and faded out over 18px across the
-    # cut so the moving edge blends into the static upper arm instead of ending in
-    # a visible line.
-    dist = ndi.distance_transform_edt(~forearm)
-    reach = np.clip(1.0 - (dist - 3.0) / 2.0, 0, 1)
-    seam = arm & (side >= 0) & (side < 18)
-    reach = np.maximum(reach * (side < 0), seam * np.clip(1.0 - side / 18.0, 0, 1))
-    arm_a = alpha_fig * reach
-
-    def rgba(a: np.ndarray) -> Image.Image:
-        # Fully transparent pixels get black, not the backdrop's colour: invisible
-        # either way, and flat black costs the encoder next to nothing.
-        return Image.fromarray(np.dstack([fg * (a[..., None] > 0), a * 255]).round().astype(np.uint8), "RGBA")
-
+    # The still: the cut-out in the video's framing, for whoever does not get the
+    # video (reduced motion, reading mode, no JavaScript).
     OUT.mkdir(exist_ok=True)
-    save = dict(format="WEBP", quality=86, alpha_quality=90, method=6)
-    rgba(base_a).save(OUT / "andre-retrato-contato-base.webp", **save)
-    rgba(arm_a).save(OUT / "andre-retrato-contato-arm.webp", **save)
-    # The still version (the <pixel-reveal> fallback): the same cut-out, arm and all.
-    rgba(alpha_fig).save(OUT / "andre-retrato-contato.webp", **save)
-    # Debug previews (not shipped): the mask, and a rotated composite for eyeballing the seams.
-    prev = OUT.parent / "depth"
-    Image.fromarray((arm * 255).astype(np.uint8), "L").save(prev / "_arm-mask-preview.png")
-    print(f"arm layer written. pivot px=({px},{py}) -> uv=({px / w:.3f}, {1 - py / h:.3f}); image {w}x{h}")
+    still = np.dstack([fg * (alpha[..., None] > 0), alpha * 255]).round().astype(np.uint8)
+    half = FRAME["side"] / 2
+    box = (FRAME["cx"] - half, FRAME["cy"] - half, FRAME["cx"] + half, FRAME["cy"] + half)
+    framed = Image.fromarray(still, "RGBA").transform((FRAME["side"], FRAME["side"]), Image.EXTENT, box, Image.BICUBIC)
+    framed.resize((STILL_PX, STILL_PX), Image.LANCZOS).save(OUT / "parado.webp", format="WEBP", quality=86, alpha_quality=90, method=6)
+
+    # For Blender: the figure, lossless, and one weight map per bone. Every pixel,
+    # backdrop included, follows the nearest part (so the transparent margin around
+    # the hand travels with it instead of stretching), and the one-hot labels are
+    # blurred so each joint bends over a few pixels instead of folding.
+    BUILD.mkdir(exist_ok=True)
+    Image.fromarray(still, "RGBA").save(BUILD / "figura.png")
+    (BUILD / "enquadramento.json").write_text(json.dumps(FRAME))
+    # The body is the rest of the figure, but only its main piece: slivers left
+    # over at the edge of the hand or the hair (the masks above are not pixel
+    # perfect) would otherwise be pinned to the body and tear off when the hand
+    # moves; dropped here, they follow their nearest part like the backdrop does.
+    spine = figure & ~(upper | forearm | hand | head)
+    lab, n = ndi.label(spine)
+    spine = lab == (int(np.argmax(ndi.sum(spine, lab, range(1, n + 1)))) + 1)
+    parts = {"spine": spine, "upperarm": upper, "forearm": forearm, "hand": hand, "head": head}
+    dist = np.stack([ndi.distance_transform_edt(~m) for m in parts.values()])
+    label = np.argmin(dist, axis=0)
+    soft = np.stack([ndi.gaussian_filter((label == k).astype(np.float32), JOINT_SOFTNESS) for k in range(len(parts))])
+    soft /= np.maximum(soft.sum(axis=0), 1e-6)
+    for k, name in enumerate(parts):
+        Image.fromarray((soft[k] * 255).round().astype(np.uint8), "L").save(BUILD / f"peso-{name}.png")
+    print(f"cut-out and weights written ({w}x{h}); joints: elbow {PIVOT}, wrist {WRIST}, neck y {NECK_Y}")
 
 
 if __name__ == "__main__":

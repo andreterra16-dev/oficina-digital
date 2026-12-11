@@ -27,7 +27,8 @@
     "test": "tsx --test tests/site.test.ts",
     "assets:oficina": "tsx scripts/blender/run.ts oficina",
     "assets:ferramentas": "tsx scripts/blender/run.ts ferramentas",
-    "assets:linha": "tsx scripts/blender/run.ts linha"
+    "assets:linha": "tsx scripts/blender/run.ts linha",
+    "assets:despedida": "tsx scripts/despedida/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
