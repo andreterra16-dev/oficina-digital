@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Oficina Digital</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<!-- The page for an address that doesn't exist (Netlify serves /404.html with
+     the 404 status). Self-contained: absolute paths, its own CSS, and a small
+     script that only reads the saved language and theme and prints the
+     address asked for. -->
+<style>
+  @font-face { font-family: 'Martian Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/assets/fonts/martian-mono-latin.woff2) format('woff2'); }
+  :root { --bg: #1B1917; --panel: #26231F; --line: rgba(241, 234, 221, .16); --text: #F1EADD; --sec: #A69C8C; --accent: #E4622E; --accent-hover: #F4885A; --ok: #E0A544; }
+  html[data-theme="alternate"] { --bg: #111827; --panel: #1F2937; --line: rgba(243, 244, 246, .16); --text: #F3F4F6; --sec: #9CA3AF; --accent: #06B6D4; --accent-hover: #22D3EE; --ok: #5190F7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg) repeating-linear-gradient(180deg, transparent 0 46px, rgba(255, 255, 255, .025) 46px 48px, transparent 48px 50px); color: var(--sec); font: 400 14px/1.9 'Martian Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+  main { width: min(640px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .bar { display: flex; justify-content: space-between; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }
+  .tela { padding: 22px 22px 26px; }
+  h1 { margin: 0 0 4px; font: inherit; color: var(--text); }
+  p { margin: 0; overflow-wrap: anywhere; }
+  .p { color: var(--accent); }
+  .erro { color: var(--ok); }
+  ul { margin: 6px 0 18px; padding: 0 0 0 1.4em; list-style: none; }
+  a { color: var(--accent-hover); text-decoration: none; }
+  a:hover, a:focus-visible { color: var(--text); text-decoration: underline; }
+  .voltar { display: inline-block; margin-top: 4px; padding: 8px 14px; border-radius: 3px; background: var(--accent); color: var(--bg); font-weight: 500; }
+  .voltar:hover, .voltar:focus-visible { background: var(--accent-hover); color: var(--bg); }
+  [lang="en"], html[data-lang="en"] [lang="pt-BR"] { display: none; }
+  html[data-lang="en"] [lang="en"] { display: revert; }
+</style>
+<script>
+  (function () {
+    var html = document.documentElement;
+    try {
+      if (localStorage.getItem('oficina-theme') === 'alternate') html.setAttribute('data-theme', 'alternate');
+      if (localStorage.getItem('oficina-lang') === 'en') { html.setAttribute('data-lang', 'en'); html.lang = 'en'; }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<main>
+  <div class="bar" aria-hidden="true"><span>root@oficina-digital:~</span><span>404</span></div>
+  <div class="tela">
+    <h1><span class="p" aria-hidden="true">$ </span>cd <span data-caminho>/</span></h1>
+    <p class="erro"><span lang="pt-BR">bash: cd: <span data-caminho>/</span>: esta página não existe na oficina.</span><span lang="en">bash: cd: <span data-caminho>/</span>: this page doesn't exist in the workshop.</span></p>
+    <p style="margin-top:18px"><span class="p" aria-hidden="true">$ </span>ls /</p>
+    <ul>
+      <li><a href="/#topo"><span lang="pt-BR">inicio/</span><span lang="en">home/</span></a></li>
+      <li><a href="/#ia"><span lang="pt-BR">ferramentas/</span><span lang="en">tools/</span></a></li>
+      <li><a href="/#projetos"><span lang="pt-BR">projetos/</span><span lang="en">projects/</span></a></li>
+      <li><a href="/#sobre"><span lang="pt-BR">sobre/</span><span lang="en">about/</span></a></li>
+      <li><a href="/#contato"><span lang="pt-BR">contato/</span><span lang="en">contact/</span></a></li>
+    </ul>
+    <a class="voltar" href="/"><span lang="pt-BR">cd ~ · voltar ao início</span><span lang="en">cd ~ · back to the start</span></a>
+  </div>
+</main>
+<script>
+  // The address asked for, as text (never as markup).
+  (function () {
+    var path = location.pathname;
+    try { path = decodeURIComponent(path); } catch (e) {}
+    path = path.slice(0, 80);
+    document.querySelectorAll('[data-caminho]').forEach(function (el) { el.textContent = path; });
+  })();
+</script>
+</body>
+</html>

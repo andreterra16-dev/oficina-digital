@@ -40,8 +40,10 @@ export async function serve(): Promise<{ server: Server; url: string }> {
         res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes' });
         res.end(body);
       } catch {
-        res.writeHead(404);
-        res.end('not found');
+        // Like Netlify: a missing address gets /404.html, with the 404 status.
+        const page = await readFile(path.join(root, '404.html')).catch(() => null);
+        res.writeHead(404, { 'Content-Type': page ? TYPES['.html']! : 'text/plain' });
+        res.end(page ?? 'not found');
       }
     })();
   });
