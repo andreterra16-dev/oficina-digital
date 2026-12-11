@@ -1,5 +1,4 @@
-// <character-3d src="…png" texture="…webp" depth="…png" amp=".2" sway="1" fit="contain|cover" zoom="1.06"
-//               arm="…webp" wave="pivotU,pivotV,amp,speed">
+// <character-3d src="…png" texture="…webp" depth="…png" amp=".2" sway="1" fit="contain|cover" zoom="1.06">
 //   <pixel-reveal …></pixel-reveal>   ← the fallback, slotted
 // </character-3d>
 //
@@ -8,13 +7,12 @@
 //
 //   • The live scene is meant to be what everyone sees *from the start*, so
 //     it loads eagerly (as soon as the element is within a viewport of the
-//     screen, not when it scrolls in), waits only for the boot overlay to
-//     clear, and then plays its own entrance — the picture assembling from
+//     screen, not when it scrolls in), and plays its own entrance — the picture assembling from
 //     tiles — straight into the live, parallaxing figure.
 //   • The slotted child — in the page, the <pixel-reveal> — is the fallback:
 //     it's all anyone sees when WebGL is unavailable or only in software, the
 //     context is lost, or the visitor prefers reduced motion, and it is shown if the live scene
-//     isn't ready within 2.5s of the boot overlay ending (slow network), after
+//     isn't ready within 2.5s (slow network), after
 //     which the live scene fades over it whenever it does arrive. While the
 //     scene is expected, the slot stays hidden, so nothing flashes a still
 //     image and then swaps it for the animation.
@@ -22,10 +20,6 @@
 //     with `import()`, so visitors who prefer reduced motion or have no
 //     hardware WebGL 2 never download it.
 //   • The render loop runs only while the element is on screen.
-//   • With an `arm` layer, the figure waves: once as its entrance settles,
-//     again whenever it comes back into view or the pointer reaches it. Each
-//     wave is announced with a bubbling `character-wave` event, which the
-//     <zdog-orbit> beside the portrait answers with a pulse.
 //
 // Everything it adds lives in a shadow root: the DC runtime adopts light-DOM
 // children into React, so the only light-DOM child is the slotted one, which
@@ -44,24 +38,6 @@ import { hasFastWebGL2 } from '../oficina/quality';
   // so remember where this file came from to find its sibling module.
   const SELF = (document.currentScript as HTMLScriptElement | null)?.src;
   const STAGE_URL = SELF ? new URL('three-stage.js', SELF).href : './components/three-stage.js';
-
-  /** Resolves once the page's boot overlay (a one-shot CSS animation on
-   *  `#boot-overlay`) has finished, so the entrance plays when it can be seen
-   *  rather than underneath it. The overlay only starts animating once the
-   *  page's template has rendered, so wait for that first; give up after 3s
-   *  (no overlay, or its animation was collapsed) rather than hold the scene back. */
-  function bootDone(): Promise<void> {
-    return new Promise((resolve) => {
-      const t0 = performance.now();
-      const tick = (): void => {
-        const anims = document.getElementById('boot-overlay')?.getAnimations?.() ?? [];
-        if (anims.length) { void Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => resolve()); return; }
-        if (performance.now() - t0 > 3000) { resolve(); return; }
-        requestAnimationFrame(tick);
-      };
-      tick();
-    });
-  }
 
   const CSS = `
 :host{display:block;position:relative}
@@ -138,7 +114,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._ro = new ResizeObserver(() => this._stage?.resize());
       this._ro.observe(this);
       window.addEventListener('pointermove', this._onPointer, { passive: true });
-      this.addEventListener('pointerenter', this._onEnter);
       document.addEventListener('visibilitychange', this._sync);
     }
 
@@ -148,7 +123,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._ro?.disconnect();
       clearTimeout(this._showTimer);
       window.removeEventListener('pointermove', this._onPointer);
-      this.removeEventListener('pointerenter', this._onEnter);
       document.removeEventListener('visibilitychange', this._sync);
       this._stage?.stop();
       this._stage = null;
@@ -171,10 +145,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._stage?.setPointer((ev.clientX / window.innerWidth) * 2 - 1, (ev.clientY / window.innerHeight) * 2 - 1);
     };
 
-    private _onEnter = (): void => {
-      if (this.getAttribute('data-state') === 'live') this._stage?.wave();
-    };
-
     private _sync = (): void => {
       if (!this._stage) return;
       if (this._visible && !document.hidden) this._stage.start(); else this._stage.stop();
@@ -183,12 +153,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
     private async _boot(): Promise<void> {
       const key = this.getAttribute('src'), depth = this.getAttribute('depth');
       if (!key || !depth) return;
-      const booted = bootDone();
-      // Slow connection: 2.5s after the boot overlay, show the slotted fallback
-      // instead of an empty frame; the live scene still takes over when it arrives.
-      void booted.then(() => {
-        this._showTimer = setTimeout(() => { if (this.getAttribute('data-state') === 'pending') this.setAttribute('data-state', 'slot'); }, 2500);
-      });
+      // Slow connection: after 2.5s, show the slotted fallback instead of an
+      // empty frame; the live scene still takes over when it arrives.
+      this._showTimer = setTimeout(() => { if (this.getAttribute('data-state') === 'pending') this.setAttribute('data-state', 'slot'); }, 2500);
       try {
         let sh = SHARED.get(key);
         if (!sh) {
@@ -200,16 +167,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
             sway: parseFloat(this.getAttribute('sway') || '') || 1,
             fit: this.getAttribute('fit') === 'cover' ? 'cover' as const : 'contain' as const,
             zoom: parseFloat(this.getAttribute('zoom') || '') || 1.06,
-            ...this._arm(),
           };
           sh = {
             owner: null,
             promise: (import(/* @vite-ignore */ STAGE_URL) as Promise<typeof import('./three-stage')>)
               .then((mod) => mod.createStage(opts))
-              .then((stage) => {
-                stage.onWave(() => sh!.owner?.dispatchEvent(new CustomEvent('character-wave', { bubbles: true })));
-                return { stage, canvas };
-              }),
+              .then((stage) => ({ stage, canvas })),
           };
           SHARED.set(key, sh);
         }
@@ -221,7 +184,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
         stage.onLost(() => this._fallBack());
         this._stage = stage;
         stage.resize();
-        await booted;
         if (this._failed || sh.owner !== this) return;
         clearTimeout(this._showTimer);
         this.setAttribute('data-state', 'live');
@@ -232,13 +194,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       }
     }
 
-    /** `arm="layer.webp"` + `wave="pivotU,pivotV,amp,speed"` — see StageOptions.arm. */
-    private _arm(): { arm?: NonNullable<import('./three-stage').StageOptions['arm']> } {
-      const image = this.getAttribute('arm');
-      const [u, v, amp, speed] = (this.getAttribute('wave') || '').split(',').map(parseFloat);
-      if (!image || [u, v, amp, speed].some((n) => n === undefined || Number.isNaN(n))) return {};
-      return { arm: { image, pivot: [u!, v!], amp: amp!, speed: speed! } };
-    }
 
     /** WebGL unavailable or lost: back to the slotted image, for good. */
     private _fallBack(): void {

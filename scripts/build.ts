@@ -40,7 +40,7 @@ const GENERATED_BANNER =
   '// Edit the .ts source and re-run the build instead; hand edits here will be overwritten.\n';
 
 /** Standalone custom elements: no cross-file imports, bundled as a self-registering IIFE. */
-const COMPONENTS: readonly string[] = ['pixel-reveal', 'ascii-cursor', 'matrix-rain', 'pixel-sprite', 'git-flow', 'character-3d', 'zdog-orbit', 'oficina-scene', 'painel-ferramentas', 'prancheta-trajetoria', 'fim-expediente', 'select-kanban', 'triagem-linha'];
+const COMPONENTS: readonly string[] = ['pixel-reveal', 'pixel-sprite', 'git-flow', 'character-3d', 'aceno-despedida', 'zdog-orbit', 'oficina-scene', 'painel-ferramentas', 'prancheta-trajetoria', 'fim-expediente', 'select-kanban', 'triagem-linha'];
 
 async function buildComponents(): Promise<void> {
   for (const name of COMPONENTS) {
@@ -182,7 +182,7 @@ const PRERENDER_BOOT = `<style>x-dc{display:none!important}html[data-pre="off"] 
       mo.disconnect();
       var pre = document.getElementById('pre');
       var css = document.getElementById('pre-css');
-      // The intro (boot overlay, hero entrance) already played on the
+      // The intro (the hero entrance) already played on the
       // snapshot: the live page's CSS animations pick up where it is.
       if (pre && html.getAttribute('data-pre') !== 'off' && host.getAnimations) {
         try {
@@ -219,8 +219,8 @@ async function writeIndexHtml(html: string): Promise<void> {
     out = out.replace(/<body>\r?\n/, (m) => m + PRERENDER_BOOT + snapshot);
     // The page's CSS lives in the template's <helmet>, after the snapshot in
     // the document: copied into <head> (fresh from the source on every
-    // build), the snapshot paints styled from the first frame, and the boot
-    // overlay's keyframes survive the moment the runtime swaps <x-dc> out.
+    // build), the snapshot paints styled from the first frame, and the
+    // entrance keyframes survive the moment the runtime swaps <x-dc> out.
     // (The fonts are already in the page's static <head>.)
     const xdc = html.indexOf('<x-dc>');
     const helmet = html.slice(html.indexOf('<helmet>', xdc), html.indexOf('</helmet>', xdc));

@@ -7,8 +7,9 @@ Este é um portfólio pessoal, então mudanças de conteúdo partem do autor. Co
 - **Node 22** (o mesmo do CI) e npm.
 - **Edge ou Chromium** para os testes. Localmente os scripts usam o Edge. Com `BROWSER_CHANNEL=` (vazio), usam o Chromium do Playwright: `npx playwright-core install chromium`.
 - **Opcional:**
-  - Python 3 com `pillow numpy scipy`, para regerar os mapas de profundidade e o recorte do retrato (`scripts/depth/`);
-  - Blender, para regerar os modelos 3D (`npm run assets:*`).
+  - Python 3 com `pillow numpy scipy`, para regerar os mapas de profundidade (`scripts/depth/`) e o recorte da despedida (`scripts/despedida/`);
+  - Blender, para regerar os modelos 3D e a despedida (`npm run assets:*`);
+  - ffmpeg, para os vídeos da despedida.
 
 ```bash
 npm ci
@@ -51,7 +52,7 @@ O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) confere os quatro 
 - **Commits atômicos** no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) (`feat`, `fix`, `perf`, `docs`, `test`, `chore`), em português. O corpo diz o porquê. Código gerado com ajuda de IA leva o trailer `Co-Authored-By`.
 - **PR** com o template do repositório: o que muda, por quê, e como foi verificado.
 - **Squash merge.** Um commit por PR na `main`, com o título do PR.
-- **Decisões que mudam a arquitetura** ganham um registro em [docs/decisoes/](docs/decisoes/). A entrada no [CHANGELOG](CHANGELOG.md) acompanha o PR.
+- **Decisões que mudam a arquitetura** ganham um registro em [docs/decisoes/](docs/decisoes/). A entrada no [CHANGELOG](CHANGELOG.md) acompanha o PR. A cada fase nova, atualize também a revisão e a data do carimbo do rodapé em `src/data/revisao.ts`.
 
 ## Convenções do código
 

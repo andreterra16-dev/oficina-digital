@@ -7,8 +7,8 @@
 // of queueing behind the previous one (the Bancada de IA terminal fires this on
 // every click and every typed match, so it must never make a visitor wait).
 //
-// Colors come from the page's own theme tokens (the same `--rgb-*` triplets
-// <matrix-rain> reads) and are re-read when `data-theme` flips, so the
+// Colors come from the page's own theme tokens (the `--rgb-*` triplets) and
+// are re-read when `data-theme` flips, so the
 // sprite follows Warm Forge / Cold Steel instead of being baked in.
 //
 // Under `prefers-reduced-motion` the sprite is painted finished, once — no

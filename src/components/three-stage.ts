@@ -9,20 +9,11 @@
 // object would, a vertex shader adds a slow "breathing" swell, and a fragment
 // shader derives a normal from the depth map to catch a moving light.
 //
-// A limb can be animated on top of that as a *second layer*: the contact
-// portrait's waving forearm is cut out of the image (scripts/depth/make-arm.py),
-// the backdrop is rebuilt behind it in the base layer, and the cut-out is drawn
-// as its own plane that rotates rigidly about the elbow. This replaced a first
-// attempt that bent the mesh around the arm in the vertex shader, which dragged
-// the surrounding backdrop and sleeve with it and smeared the hand: a rigid
-// layer moves the pixels without resampling them, so the hand stays crisp.
+// Textures are uploaded premultiplied, so filtering across a soft edge (a
+// cut-out figure) never bleeds the colour of transparent pixels into it.
 //
-// The layers carry no backdrop: the portrait is cut out (alpha) and the page
-// paints a still disc behind the canvas. A backdrop baked into the texture
-// moved with the tilt and dragged the figure's pale outline along with it,
-// which read as motion blur; now only the figure moves. Textures are uploaded
-// premultiplied, so filtering across a soft edge never bleeds the colour of
-// transparent pixels into it.
+// (The contact portrait's goodbye wave used to be a second, rigid layer here;
+// it is now pre-rendered in Blender: see aceno-despedida.ts.)
 //
 // This file is the only one that imports three.js, and it is built as a
 // separate ES module (components/three-stage.js) that the custom element
@@ -63,30 +54,8 @@ export interface StageOptions {
   /** Final push-in once live, as a multiple of the fitted size — enough that
    *  the tilted plane's edges never come into frame. */
   zoom: number;
-  /** Optional animated limb: a second layer, pixel-aligned with the base, that
-   *  swings about `pivot` (image UV, y up — the elbow). */
-  arm?: {
-    image: string;
-    pivot: [number, number];
-    /** Peak swing, radians. */
-    amp: number;
-    /** Angular speed of the swing, radians per second. */
-    speed: number;
-  };
 }
 
-/** One wave of the hand: about three swings with an eased start and finish. */
-const WAVE_MS = 2600;
-/** How long the scene must have been off screen before coming back waves again. */
-const WAVE_AGAIN_MS = 1500;
-
-/** 0 → 1 → 0 over a wave: quick to rise, holds, settles slowly (t in [0, 1]). */
-function waveEnvelope(t: number): number {
-  if (t <= 0 || t >= 1) return 0;
-  const rise = Math.min(1, t / 0.12), fall = Math.min(1, (1 - t) / 0.3);
-  const ease = (x: number): number => x * x * (3 - 2 * x);
-  return ease(rise) * ease(fall);
-}
 
 export interface Stage {
   start(): void;
@@ -94,10 +63,6 @@ export interface Stage {
   /** Plays the entrance: the picture assembles from square tiles, in random
    *  order, in about a second. Idempotent — it plays once per scene. */
   reveal(): void;
-  /** Plays one wave of the arm layer, unless one is already playing. */
-  wave(): void;
-  /** Called as each wave starts (the page echoes it in the orbiting shapes). */
-  onWave(cb: () => void): void;
   /** Normalised pointer in [-1, 1] on both axes. */
   setPointer(x: number, y: number): void;
   resize(): void;
@@ -196,10 +161,9 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
-  const [map, depth, armMap] = await Promise.all([
+  const [map, depth] = await Promise.all([
     loadTexture(opts.image, true),
     loadTexture(opts.depth, false),
-    opts.arm ? loadTexture(opts.arm.image, true) : Promise.resolve(null),
   ]);
   const img = map.image as { width: number; height: number };
   const aspect = img.width / img.height;
@@ -241,18 +205,6 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
   scene.add(root);
   root.add(makeLayer(map, 0));
 
-  // The arm layer hangs off a pivot group placed at the elbow, with the mesh
-  // offset the other way, so rotating the group swings the mesh about the elbow.
-  let armPivot: Group | null = null;
-  if (opts.arm && armMap) {
-    const ax = (opts.arm.pivot[0] - 0.5) * aspect, ay = opts.arm.pivot[1] - 0.5;
-    armPivot = new Group();
-    armPivot.position.set(ax, ay, 0.004);
-    const armMesh = makeLayer(armMap, 1);
-    armMesh.position.set(-ax, -ay, 0);
-    armPivot.add(armMesh);
-    root.add(armPivot);
-  }
 
   const lost: Array<() => void> = [];
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost.forEach((f) => f()); });
@@ -265,14 +217,6 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
   let px = 0, py = 0; // smoothed pointer
   let baseZ = 3;
   let revealAt = -1;
-  let waveAt = -Infinity;
-  let stoppedAt = -Infinity;
-  const waveCbs: Array<() => void> = [];
-  const playWave = (at: number): void => {
-    if (!armPivot || at - waveAt < WAVE_MS) return; // one at a time
-    waveAt = at;
-    setTimeout(() => waveCbs.forEach((f) => f()), Math.max(0, at - performance.now()));
-  };
 
   const fit = (): void => {
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
@@ -307,22 +251,10 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
 
     // Pointer-driven tilt plus a slow idle sway that keeps it alive on touch
     // screens and when the pointer rests.
-    // While waving, the figure settles to face the viewer (the idle sway eases
-    // off) and leans a touch into the gesture.
-    const wt = (now - waveAt) / WAVE_MS;
-    const we = waveEnvelope(wt);
-    const s = opts.sway * (1 - 0.6 * we);
+    const s = opts.sway;
     root.rotation.y = px * 0.17 + Math.sin(time * 0.55) * 0.05 * s;
     root.rotation.x = -py * 0.1 + Math.cos(time * 0.4) * 0.022 * s;
-    root.rotation.z = we * 0.012;
     root.position.y = Math.sin(time * 0.9) * 0.006 * s;
-
-    // The wave: a rigid swing about the elbow. Between waves the hand rests,
-    // raised, and only drifts with the breathing.
-    if (armPivot && opts.arm) {
-      const swing = we > 0 ? Math.sin(wt * (WAVE_MS / 1000) * opts.arm.speed) * opts.arm.amp * we : 0;
-      armPivot.rotation.z = swing + Math.sin(time * 1.45) * 0.012;
-    }
 
     shared.uTime.value = time;
     shared.uLight.value = [px * 0.9 + Math.sin(time * 0.35) * 0.35, 0.45 - py * 0.6];
@@ -334,22 +266,16 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
       if (running) return;
       running = true;
       last = performance.now();
-      // Coming back into view after a while: wave again, as if just noticed.
-      if (revealAt >= 0 && last - stoppedAt > WAVE_AGAIN_MS) playWave(last + 350);
       raf = requestAnimationFrame(frame);
     },
     stop(): void {
-      if (running) stoppedAt = performance.now();
       running = false;
       cancelAnimationFrame(raf);
     },
     reveal(): void {
       if (revealAt >= 0) return; // the entrance plays once per scene
       revealAt = performance.now();
-      playWave(revealAt + 900); // the first wave, as the entrance settles
     },
-    wave(): void { playWave(performance.now()); },
-    onWave(cb): void { waveCbs.push(cb); },
     setPointer(x, y): void { tx = x; ty = y; },
     resize: fit,
     onLost(cb): void { lost.push(cb); },
@@ -360,7 +286,6 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
       root.traverse((o) => { if (o instanceof Mesh) (o.material as ShaderMaterial).dispose(); });
       map.dispose();
       depth.dispose();
-      armMap?.dispose();
       renderer.dispose();
     },
   };

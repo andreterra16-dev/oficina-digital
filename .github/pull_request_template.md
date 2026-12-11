@@ -18,4 +18,4 @@
 
 - [ ] Sem dados pessoais, credenciais, `.env` ou endereços internos no diff
 - [ ] Saída do build commitada (`components/`, `index.html`, `prerender/pt.html`)
-- [ ] CHANGELOG e docs atualizados, se a mudança é visível ou muda a arquitetura
+- [ ] CHANGELOG e docs atualizados, se a mudança é visível ou muda a arquitetura (e a revisão em `src/data/revisao.ts`, se é uma fase nova)

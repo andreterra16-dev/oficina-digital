@@ -7,7 +7,7 @@ assets/depth/, and only need regenerating when a character image changes.
     python scripts/depth/make-depth.py
 
 Each map is a small grayscale PNG, white = near the viewer, black = far. There is
-no neural depth model here on purpose: the three character images are simple
+no neural depth model here on purpose: the two character images are simple
 enough (one figure on a plain backdrop) for classic segmentation, and the result
 only has to be *plausible* — it drives a subtle parallax, not a reconstruction.
 
@@ -67,7 +67,7 @@ def save(name: str, depth: np.ndarray) -> None:
 
 def portrait() -> None:
     """Circular portrait: the alpha is only the round crop, so the figure is
-    found the same way as in `contact()` — colour distance from the grey
+    found by colour distance from the grey
     backdrop sampled just inside the circle."""
     a = load("andre-portrait.png", WIDTH)
     h, w = a.shape[:2]
@@ -76,20 +76,6 @@ def portrait() -> None:
     mask = (a[..., 3] > 128) & (np.linalg.norm(rgb - bg, axis=2) > 24)
     mask = keep_big(ndi.binary_closing(ndi.binary_opening(mask, disk(2)), disk(3)), 800)
     save("andre-portrait.png", volume(mask, base=0.34, blur=3.2))
-
-
-def contact() -> None:
-    """Figure on a flat grey backdrop: everything unlike the backdrop's colour."""
-    a = load("andre-retrato-contato.png", WIDTH)
-    rgb = a[..., :3]
-    # Sample the backdrop from the corners and the left/right margins.
-    pts = np.concatenate([rgb[:8, :8].reshape(-1, 3), rgb[:8, -8:].reshape(-1, 3), rgb[-30:, :6].reshape(-1, 3)])
-    bg = np.median(pts, axis=0)
-    diff = np.linalg.norm(rgb - bg, axis=2)
-    mask = diff > 26
-    mask = ndi.binary_opening(mask, disk(2))
-    mask = keep_big(ndi.binary_closing(mask, disk(3)), 600)
-    save("andre-retrato-contato.png", volume(mask, base=0.34, blur=3.2))
 
 
 def hero() -> None:
@@ -125,5 +111,4 @@ def hero() -> None:
 if __name__ == "__main__":
     print("Generating depth maps…")
     portrait()
-    contact()
     hero()

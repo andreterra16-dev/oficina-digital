@@ -15,7 +15,7 @@
 //     content kept as declarative shadow DOM (<template shadowrootmode>), so
 //     they look the same but never boot;
 //   • light-DOM ids become data-pre-id (the elements look elements up by id
-//     while they mount: #boot-overlay, #corte…);
+//     while they mount: #corte…);
 //   • the page's CSS rules that name those tags or ids are copied, rewritten
 //     for the attributes, into the snapshot's own <style>.
 // Scripts and comments are dropped.

@@ -1,8 +1,7 @@
 // <zdog-orbit variant="hero|ring">
 // A handful of small Zdog (flat, pseudo-3D) objects that float beside the
-// character: a cube, a ring, a hexagon, a `</>` glyph and a few "voxel"
-// pixels — the same vocabulary as the page's pixel art and its code-first
-// subject. They sit at fixed spots just outside the card (a path that
+// character: a cube, a ring, a hexagon and a `</>` glyph — the same
+// vocabulary as the page's code-first subject. They sit at fixed spots just outside the card (a path that
 // orbited *through* it would pass over André's face), spin and bob gently,
 // and parallax against the pointer by their depth. Colors come from the page's
 // theme tokens and follow the Warm Forge / Cold Steel switch.
@@ -66,8 +65,6 @@ import Zdog from 'zdog';
     private _reduced = false;
     private _rz = 0;
     private _size = '';
-    private _pulse = 0;
-    private _host: HTMLElement | null = null;
 
     connectedCallback(): void {
       if (this._canvas) return;
@@ -99,10 +96,6 @@ import Zdog from 'zdog';
       this._themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       window.addEventListener('pointermove', this._onPointer, { passive: true });
       document.addEventListener('visibilitychange', this._sync);
-      // A <character-3d> beside this set announces each wave of its hand; the
-      // shapes answer with a short pulse (a quick spin and swell).
-      this._host = this.parentElement;
-      this._host?.addEventListener('character-wave', this._onWave);
     }
 
     disconnectedCallback(): void {
@@ -116,8 +109,6 @@ import Zdog from 'zdog';
       this._themeObserver?.disconnect();
       window.removeEventListener('pointermove', this._onPointer);
       document.removeEventListener('visibilitychange', this._sync);
-      this._host?.removeEventListener('character-wave', this._onWave);
-      this._host = null;
       this._canvas = null;
       this._illo = null;
       this._items = [];
@@ -127,8 +118,6 @@ import Zdog from 'zdog';
       this._tx = (ev.clientX / window.innerWidth) * 2 - 1;
       this._ty = (ev.clientY / window.innerHeight) * 2 - 1;
     };
-
-    private _onWave = (): void => { this._pulse = 1; };
 
     private _color = (t: Token, k = 1): string => {
       const hex = getComputedStyle(document.documentElement).getPropertyValue(t).trim() || '#E4622E';
@@ -154,7 +143,6 @@ import Zdog from 'zdog';
           move: (t) => { a.rotate.y = t * spin; a.rotate.x = t * spin * 0.6; },
         };
       };
-      const voxel = (fx: number, fy: number, z: number, tok: Token, seed: number): Item => cube(fx, fy, z, 9, tok, 0.9 + seed * 0.3);
 
       const ringShape = (fx: number, fy: number, z: number, d: number, tok: Token): Item => {
         const a = new Zdog.Anchor({ addTo: illo });
@@ -195,20 +183,14 @@ import Zdog from 'zdog';
       };
 
       if (ring) {
-        // Compact set for the round portraits: voxels riding just outside the rings.
+        // Compact pair for the round portrait.
         items.push(cube(-0.46, -0.2, 14, 16, '--color-support-amber', 0.8));
         items.push(ringShape(0.42, 0.34, -10, 30, '--color-accent'));
-        items.push(voxel(0.38, -0.4, 20, '--color-support-peach', 0.4));
-        items.push(voxel(-0.4, 0.38, -12, '--color-accent', 0.9));
       } else {
         items.push(cube(-0.42, -0.45, 18, 30, '--color-support-amber', 0.7));
         items.push(glyph(0.43, -0.36, 22, '--color-accent'));
         items.push(ringShape(-0.45, 0.2, -16, 46, '--color-accent'));
         items.push(hexagon(0.44, 0.17, -10, 24, '--color-support-steel'));
-        items.push(voxel(-0.4, 0.44, 24, '--color-support-peach', 0.2));
-        items.push(voxel(0.4, 0.46, 12, '--color-support-amber', 0.6));
-        items.push(voxel(0.05, -0.47, 30, '--color-accent', 1));
-        items.push(voxel(-0.2, -0.46, -12, '--color-support-steel', 0.5));
       }
       this._items = items;
       this._resize();
@@ -259,11 +241,7 @@ import Zdog from 'zdog';
       this._raf = requestAnimationFrame(this._frame);
       const dt = Math.min(0.05, (now - this._last) / 1000 || 0.016);
       this._last = now;
-      this._pulse = Math.max(0, this._pulse - dt / 1.6);
-      const p = this._pulse * this._pulse * (3 - 2 * this._pulse);
-      this._t += dt * (1 + 2.2 * p);
-      const sc = 1 + 0.18 * p;
-      for (const it of this._items) { const v = it.anchor.scale; v.x = v.y = v.z = sc; }
+      this._t += dt;
       const k = 1 - Math.exp(-dt * 4);
       this._px += (this._tx - this._px) * k;
       this._py += (this._ty - this._py) * k;

@@ -4,15 +4,17 @@ As mudanças do site, por etapa. Cada etapa é um pull request com squash merge 
 
 ## Não publicado
 
-Fase 10: documentação oficial e despedida sem borrão.
+Fase 11: a despedida no Blender e uma página com cara própria. Revisão 11 do carimbo.
 
-- **Documentação.** README reorganizado como apresentação, com a referência técnica movida para `docs/`. Novos: arquitetura, registros de decisão (ADR), este changelog, guia de contribuição, licença e templates de PR e issue.
-- **Despedida.** O retrato do contato é recortado do fundo (matte com borda descontaminada) e desenhado sobre um disco parado, nas cores do tema. O borrão do contorno no movimento acabou.
-- **Aceno.** Virou um gesto com começo e fim: ao fim da entrada, ao voltar à tela e com o ponteiro. Os objetos em Zdog respondem com um pulso.
-- **Animações.** Os loops infinitos que repintavam a cada quadro (scanlines, brilho do terminal, batida do mapa) passaram para o compositor ou ficaram estáticos.
+- **Despedida.** O retrato do contato virou um boneco 2.5D com esqueleto no Blender, com cotovelo e pulso que dobram, renderizado em vídeo a 768 px (AV1 com H.264 de reserva), um por tema. Respira em loop e acena com antecipação e acomodação. Sai o Three.js do contato.
+- **Menos efeitos.** Saem a sequência de boot, as scanlines de CRT, o glitch e o brilho dos títulos, a chuva digital, o cursor ASCII, as brasas, os anéis girando e os voxels. As cenas 3D não esperam mais o boot.
+- **Desenho técnico.** Carimbo no rodapé com título, revisão e data (a revisão leva a este changelog). "Fale comigo" vira etiqueta de peça com linha de chamada, e uma cota marca o disco da despedida. Os brilhos genéricos viram linhas finas.
+- **Contraste.** Sem as camadas por cima, o axe passou a medir o terminal e o contato; os textos abaixo de 4,5:1 foram corrigidos.
+- **Textos.** Revisão em PT e EN: menos fórmulas prontas, travessões e repetições.
 
 ## Dezembro de 2026
 
+- **Documentação oficial e despedida sem borrão** (#15). README como apresentação, com a referência técnica em `docs/` (arquitetura, ADRs, changelog, guia de contribuição). Retrato do contato recortado sobre um disco parado, aceno com começo e fim, e os loops infinitos que repintavam a cada quadro movidos para o compositor.
 - **Mapa animado, textos técnicos e página mais leve** (#14). O mapa de projetos ganha animação em CSS guiada pela rolagem. Textos de versionamento mais técnicos. Fontes próprias declaradas no `load`, capas e efeitos carregados perto da tela, orçamento de peso no CI. LCP de ~1,9 s para ~1,4 s num celular lento.
 - **Mapa de projetos e um tom de estudante** (#13). Os projetos viram um mapa com o Salomão Select no centro, com textos revisados.
 - **A página chega pronta** (#12). Retrato pré-renderizado no `index.html`, `<head>` com previews e dados estruturados, acessibilidade (axe sem violações), testes no navegador e CI.
