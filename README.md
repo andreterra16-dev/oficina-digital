@@ -138,8 +138,8 @@ Algumas partes da página são interativas:
 - **Prancheta e fim do expediente** · no "Sobre", a trajetória da engenharia ao código vira uma folha de desenho técnico que se desenha enquanto você rola: uma peça de corte e dobra, com cotas, vira uma janela de software, e a lista de materiais é a própria trajetória. No contato, o expediente da oficina termina: as luzes baixam para um tom quente e uma luminária acende sobre o personagem, que acena se despedindo. A troca de tema também muda a luz das cenas 3D, de forja quente para aço frio, com transição.
 - **Mapa de projetos** · os projetos num desenho técnico: o Salomão Select, projeto principal, é o centro, e os demais saem de uma linha ao lado dele, cada um com o tipo de projeto (site institucional, ferramenta web, landing page…). As linhas se desenham conforme o mapa entra na tela, um sinal percorre a linha principal, o centro pulsa, passar o mouse acende a ligação do projeto e o projeto aberto ganha uma ligação tracejada em movimento, tudo em CSS e parado para quem prefere menos movimento. O Select abre aberto; clicar num projeto (ou usar o teclado) abre o painel dele logo abaixo, com contexto, o que eu fiz, como funciona, o que aprendi, as tecnologias e, no Select e no portal, os números contados no repositório. O endereço vira um link para aquele projeto (`#projeto-<id>`). Sem JavaScript, todos os painéis aparecem, um embaixo do outro.
 - **Por dentro do Salomão Select** · com o Select aberto no mapa, logo abaixo do painel dele, um bloco que abre sob demanda mostra onde a IA entra no produto e onde ela fica de fora de propósito, cada ponto com o ADR que o explica; a triagem que lê o banco inteiro, numa esteira em 3D em que currículos fictícios passam pelos vetores, pelo modelo barato e pelo forte; cinco decisões técnicas em formato de folha técnica, que se desenham com a rolagem; e um Kanban com cards fictícios e a regra de movimento do produto: arraste (ou toque, ou use o teclado) e veja qual ação a coluna pede, ou por que ela recusa o card.
-- **Personagem em 3D** · o meu boneco (na abertura, no "Acabamento" e no contato) ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL por hardware, fica a imagem estática de sempre.
-- **A despedida** · no contato, o personagem é recortado do fundo e se move sozinho sobre um disco parado, sem rastro no contorno. Ele acena quando aparece, quando você volta até ele e quando o ponteiro chega perto, e os objetos em volta respondem com um pulso.
+- **Personagem em 3D** · o meu boneco (na abertura e no "Acabamento") ganha profundidade de verdade: o corpo se destaca do fundo e acompanha o mouse, "respira" e recebe uma luz que se move. Em volta dele flutuam objetos em pseudo-3D (cubo, anel, hexágono, `</>` e pixels em voxel). Em quem prefere menos movimento, ou sem WebGL por hardware, fica a imagem estática de sempre.
+- **A despedida** · no contato, o personagem respira e acena. É um boneco com esqueleto montado no Blender a partir da ilustração: o cotovelo e o pulso dobram, a mão vem um tempo atrás do braço. A animação é renderizada no tamanho em que aparece e chega como um vídeo leve (AV1, ~145 KB). Ele acena quando aparece, quando você volta até ele e quando o ponteiro chega perto.
 
 ### Versionamento e revisão de código gerado por IA
 
@@ -161,7 +161,7 @@ Uma página única, sem servidor, publicada no Netlify. O conteúdo é escrito e
 
 - **Chega pronta.** O `index.html` traz um retrato pré-renderizado da página, legível sem JavaScript e por buscadores. O primeiro conteúdo caiu de ~3,4 s para ~1,4 s num celular lento.
 - **Leve.** O 3D, as capas e os efeitos só baixam perto da tela e nunca para quem desligou o 3D, pede menos movimento ou não tem WebGL por hardware. A primeira tela tem orçamento de peso testado no CI (36 requisições, 300 KB de imagens e fontes).
-- **3D gerado por código.** A oficina é modelada e iluminada no Blender por script, com a luz assada numa textura, e renderizada com Three.js ([docs/oficina-3d.md](docs/oficina-3d.md)). O personagem é uma foto com relevo ([docs/3d-character.md](docs/3d-character.md)).
+- **3D gerado por código.** A oficina é modelada e iluminada no Blender por script, com a luz assada numa textura, e renderizada com Three.js ([docs/oficina-3d.md](docs/oficina-3d.md)). O personagem da abertura é uma foto com relevo ([docs/3d-character.md](docs/3d-character.md)), e o da despedida, um boneco com esqueleto renderizado no Blender ([docs/despedida.md](docs/despedida.md)).
 - **Acessível.** Teclado nos elementos interativos, versão para "reduzir movimento" e modo leitura, e axe sem violações WCAG 2.1 A/AA nos dois temas.
 - **Testada.** Cada PR roda typecheck, build, testes no navegador e a conferência do retrato pré-renderizado.
 
@@ -184,7 +184,8 @@ Depois, sirva a pasta por um servidor estático (por exemplo `npx serve .`) e ab
 | [Arquitetura](docs/arquitetura.md) | Do código ao arquivo publicado: build, pré-renderização, carregamento, componentes, testes |
 | [Decisões (ADR)](docs/decisoes/) | O porquê de cada escolha técnica, com contexto e consequências |
 | [A Oficina 3D](docs/oficina-3d.md) | A cena de corte e dobra, o painel de ferramentas e a linha de triagem |
-| [Personagem 3D](docs/3d-character.md) | O *depth photo*, o recorte e o aceno de despedida |
+| [Personagem 3D](docs/3d-character.md) | O *depth photo* da abertura e do "Acabamento" |
+| [A despedida](docs/despedida.md) | O boneco com esqueleto no Blender e o pipeline de vídeo |
 | [Changelog](CHANGELOG.md) | O que mudou em cada etapa |
 | [Como contribuir](CONTRIBUTING.md) | Ambiente, comandos, convenções e fluxo de PR |
 

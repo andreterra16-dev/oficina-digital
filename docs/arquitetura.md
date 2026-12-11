@@ -98,7 +98,8 @@ O runtime também **troca** os custom elements por novos logo depois de montar. 
 | `oficina-scene` + `oficina-stage` | A oficina 3D de corte e dobra ([oficina-3d.md](oficina-3d.md)). |
 | `painel-ferramentas` + `ferramentas-stage` | O painel de ferramentas 3D da Bancada de IA. |
 | `triagem-linha` + `triagem-stage` | A esteira de triagem do caso do Salomão Select. |
-| `character-3d` + `three-stage` | O personagem em *depth photo* e o aceno de despedida ([3d-character.md](3d-character.md)). |
+| `character-3d` + `three-stage` | O personagem em *depth photo* na abertura e no "Acabamento" ([3d-character.md](3d-character.md)). |
+| `aceno-despedida` | A despedida do contato: vídeos pré-renderizados no Blender ([despedida.md](despedida.md)). |
 | `zdog-orbit` | Objetos flutuantes em pseudo-3D (Zdog) ao lado dos retratos. |
 | `pixel-reveal` | A imagem que se monta em blocos; fallback do personagem. |
 | `pixel-sprite` | Ilustrações 24×24 da Bancada de IA, desenhadas em código. |
@@ -134,7 +135,7 @@ O site é bilíngue e tem dois temas de cor, **Warm Forge** e **Cold Steel**, tr
 - o mapa de projetos: um painel por vez, teclado, link direto, capas só perto da seção;
 - o Kanban pelo teclado;
 - nada de 3D no modo leitura nem com o caso fechado;
-- a despedida como recorte sem fundo, parada para quem prefere menos movimento;
+- a despedida: imagem parada com "reduzir movimento", e com movimento os vídeos do tema atual tocando e acenando;
 - o orçamento de peso da primeira tela (requisições e KB de imagens e fontes);
 - que todo arquivo em `assets/` é usado;
 - o axe sem violações WCAG 2.1 A/AA, nos dois temas.
@@ -158,11 +159,12 @@ src/
   oficina/     as cenas Three.js: oficina, painel de ferramentas, linha de triagem
   types/       tipos do domínio e declarações de bibliotecas sem tipos
 scripts/       build, pré-renderização, card de preview, navegador dos testes;
-               depth/ gera mapas de profundidade e o recorte do retrato que acena;
-               blender/ gera a oficina, as ferramentas e a esteira
+               depth/ gera mapas de profundidade; despedida/ gera a animação do contato
+               (recorte, boneco no Blender, vídeos); blender/ gera a oficina, as ferramentas e a esteira
 docs/          esta documentação
 prerender/     o retrato pré-renderizado (gerado por npm run prerender)
 tests/         testes no navegador
-assets/        imagens; fonts/ (OFL); depth/ (mapas de profundidade); 3d/ (texturas e modelos)
+assets/        imagens; fonts/ (OFL); depth/ (mapas de profundidade); 3d/ (texturas e modelos);
+               despedida/ (os vídeos e a imagem parada do contato)
 components/    saída do build (não editar)
 ```

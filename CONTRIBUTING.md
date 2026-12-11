@@ -7,8 +7,9 @@ Este é um portfólio pessoal, então mudanças de conteúdo partem do autor. Co
 - **Node 22** (o mesmo do CI) e npm.
 - **Edge ou Chromium** para os testes. Localmente os scripts usam o Edge. Com `BROWSER_CHANNEL=` (vazio), usam o Chromium do Playwright: `npx playwright-core install chromium`.
 - **Opcional:**
-  - Python 3 com `pillow numpy scipy`, para regerar os mapas de profundidade e o recorte do retrato (`scripts/depth/`);
-  - Blender, para regerar os modelos 3D (`npm run assets:*`).
+  - Python 3 com `pillow numpy scipy`, para regerar os mapas de profundidade (`scripts/depth/`) e o recorte da despedida (`scripts/despedida/`);
+  - Blender, para regerar os modelos 3D e a despedida (`npm run assets:*`);
+  - ffmpeg, para os vídeos da despedida.
 
 ```bash
 npm ci

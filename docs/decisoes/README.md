@@ -10,8 +10,9 @@ Cada arquivo registra uma decisão técnica deste repositório no formato **cont
 | [0004](0004-oficina-gerada-no-blender-por-script.md) | A oficina modelada e iluminada no Blender, por script | Aceita |
 | [0005](0005-fontes-proprias-declaradas-no-load.md) | Fontes próprias, declaradas depois do `load` | Aceita |
 | [0006](0006-animacoes-de-interface-em-css.md) | Animações de interface em CSS, no compositor | Aceita |
-| [0007](0007-membro-animado-em-camada-rigida.md) | Membro animado em camada rígida, sobre figura recortada | Aceita |
+| [0007](0007-membro-animado-em-camada-rigida.md) | Membro animado em camada rígida, sobre figura recortada | Substituída pela 0009 |
 | [0008](0008-orcamento-de-peso-no-ci.md) | Orçamento de peso testado no CI | Aceita |
+| [0009](0009-despedida-pre-renderizada.md) | Despedida pré-renderizada no Blender, como vídeo | Aceita |
 
 ## Modelo
 

@@ -1,6 +1,6 @@
 # 0007. Membro animado em camada rígida, sobre figura recortada
 
-- **Status:** aceita (ampliada na fase 10)
+- **Status:** substituída pela [0009](0009-despedida-pre-renderizada.md)
 - **Data:** novembro de 2026; recorte em dezembro de 2026
 - **Onde:** `scripts/depth/make-arm.py`, `src/components/three-stage.ts`, [3d-character.md](../3d-character.md)
 
