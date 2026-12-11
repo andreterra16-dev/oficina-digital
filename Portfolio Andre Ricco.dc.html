@@ -99,6 +99,7 @@
 <script src="./components/pixel-sprite.js"></script>
 <script src="./components/git-flow.js"></script>
 <script src="./components/character-3d.js"></script>
+<script src="./components/aceno-despedida.js"></script>
 <script src="./components/zdog-orbit.js"></script>
 <script src="./components/oficina-scene.js"></script>
 <script src="./components/painel-ferramentas.js"></script>
@@ -1485,9 +1486,11 @@
           <div style="position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(var(--rgb-accent),.35);border-top-color:var(--color-accent);border-right-color:transparent;animation:ringSpinBack 12s linear infinite;pointer-events:none"></div>
           <div style="position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(var(--rgb-text-main),.12);animation:ringPulse 4.5s ease-in-out infinite;pointer-events:none"></div>
           <div class="contact-portrait">
-            <character-3d src="./assets/andre-retrato-contato.png" texture="./assets/3d/andre-retrato-contato-base.webp" arm="./assets/3d/andre-retrato-contato-arm.webp" depth="./assets/depth/andre-retrato-contato.png" amp="0.18" sway="1.15" fit="cover" zoom="1.1" wave="0.229,0.299,0.2,7" style="display:block;width:100%;height:100%">
-              <pixel-reveal src="./assets/3d/andre-retrato-contato.webp" pixel-size="24" duration="2.2" replay="false" style="display:block;width:100%;height:100%"></pixel-reveal>
-            </character-3d>
+            <aceno-despedida src="./assets/despedida/" style="display:block;width:100%;height:100%">
+              <!-- loading before src: the runtime sets attributes in order, and an <img> that
+                   gets its src first starts downloading before it learns to be lazy. -->
+              <img loading="lazy" decoding="async" src="./assets/despedida/parado.webp" alt="" width="768" height="768" style="display:block;width:100%;height:100%">
+            </aceno-despedida>
           </div>
           <zdog-orbit variant="ring" style="position:absolute;left:-16%;right:-16%;top:-16%;bottom:-16%;z-index:3"></zdog-orbit>
         </div>

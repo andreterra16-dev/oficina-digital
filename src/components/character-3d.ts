@@ -1,5 +1,4 @@
-// <character-3d src="…png" texture="…webp" depth="…png" amp=".2" sway="1" fit="contain|cover" zoom="1.06"
-//               arm="…webp" wave="pivotU,pivotV,amp,speed">
+// <character-3d src="…png" texture="…webp" depth="…png" amp=".2" sway="1" fit="contain|cover" zoom="1.06">
 //   <pixel-reveal …></pixel-reveal>   ← the fallback, slotted
 // </character-3d>
 //
@@ -22,10 +21,6 @@
 //     with `import()`, so visitors who prefer reduced motion or have no
 //     hardware WebGL 2 never download it.
 //   • The render loop runs only while the element is on screen.
-//   • With an `arm` layer, the figure waves: once as its entrance settles,
-//     again whenever it comes back into view or the pointer reaches it. Each
-//     wave is announced with a bubbling `character-wave` event, which the
-//     <zdog-orbit> beside the portrait answers with a pulse.
 //
 // Everything it adds lives in a shadow root: the DC runtime adopts light-DOM
 // children into React, so the only light-DOM child is the slotted one, which
@@ -138,7 +133,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._ro = new ResizeObserver(() => this._stage?.resize());
       this._ro.observe(this);
       window.addEventListener('pointermove', this._onPointer, { passive: true });
-      this.addEventListener('pointerenter', this._onEnter);
       document.addEventListener('visibilitychange', this._sync);
     }
 
@@ -148,7 +142,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       this._ro?.disconnect();
       clearTimeout(this._showTimer);
       window.removeEventListener('pointermove', this._onPointer);
-      this.removeEventListener('pointerenter', this._onEnter);
       document.removeEventListener('visibilitychange', this._sync);
       this._stage?.stop();
       this._stage = null;
@@ -169,10 +162,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
     private _onPointer = (ev: PointerEvent): void => {
       if (!this._visible) return;
       this._stage?.setPointer((ev.clientX / window.innerWidth) * 2 - 1, (ev.clientY / window.innerHeight) * 2 - 1);
-    };
-
-    private _onEnter = (): void => {
-      if (this.getAttribute('data-state') === 'live') this._stage?.wave();
     };
 
     private _sync = (): void => {
@@ -200,16 +189,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
             sway: parseFloat(this.getAttribute('sway') || '') || 1,
             fit: this.getAttribute('fit') === 'cover' ? 'cover' as const : 'contain' as const,
             zoom: parseFloat(this.getAttribute('zoom') || '') || 1.06,
-            ...this._arm(),
           };
           sh = {
             owner: null,
             promise: (import(/* @vite-ignore */ STAGE_URL) as Promise<typeof import('./three-stage')>)
               .then((mod) => mod.createStage(opts))
-              .then((stage) => {
-                stage.onWave(() => sh!.owner?.dispatchEvent(new CustomEvent('character-wave', { bubbles: true })));
-                return { stage, canvas };
-              }),
+              .then((stage) => ({ stage, canvas })),
           };
           SHARED.set(key, sh);
         }
@@ -232,13 +217,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
       }
     }
 
-    /** `arm="layer.webp"` + `wave="pivotU,pivotV,amp,speed"` — see StageOptions.arm. */
-    private _arm(): { arm?: NonNullable<import('./three-stage').StageOptions['arm']> } {
-      const image = this.getAttribute('arm');
-      const [u, v, amp, speed] = (this.getAttribute('wave') || '').split(',').map(parseFloat);
-      if (!image || [u, v, amp, speed].some((n) => n === undefined || Number.isNaN(n))) return {};
-      return { arm: { image, pivot: [u!, v!], amp: amp!, speed: speed! } };
-    }
 
     /** WebGL unavailable or lost: back to the slotted image, for good. */
     private _fallBack(): void {
