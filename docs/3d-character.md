@@ -10,7 +10,7 @@ Resumo: não existe modelo 3D do André, só ilustrações. Cada imagem vira um 
 | --- | --- |
 | `src/components/character-3d.ts` | O elemento `<character-3d>`: carrega a cena, decide quando ela aparece, cuida de fallback e de visibilidade. Pequeno (~3 KB), sem Three.js. |
 | `src/components/three-stage.ts` | A cena Three.js (shaders, camadas, loop). Módulo ES separado (`components/three-stage.js`, ~540 KB), carregado com `import()`. |
-| `src/components/zdog-orbit.ts` | Objetos flutuantes em Zdog (cubo, anel, hexágono, `</>`, voxels). Independente da cena. |
+| `src/components/zdog-orbit.ts` | Objetos flutuantes em Zdog (cubo, anel, hexágono, `</>`). Independente da cena. |
 | `scripts/depth/make-depth.py` | Gera os mapas de profundidade (`assets/depth/`). |
 | `assets/3d/` | Texturas WebP usadas pela cena (leves). |
 | `assets/depth/` | Mapas de profundidade (cinza; branco = perto). |
@@ -53,9 +53,8 @@ Objetivo: a cena viva é o que o visitante vê se mexendo desde o começo, sem i
 - **Pré-carregamento no `<head>`**: módulo da cena, textura e mapa de profundidade do herói (`modulepreload` + `preload`), só para quem não pede "reduzir movimento".
 - **Boot na hora**: no primeiro frame o elemento já começa a subir a cena (qualquer um até 1,5 viewport abaixo). Os mais distantes esperam um `IntersectionObserver` com margem de 100%.
 - **Cena compartilhada**: o runtime do template (`support.js`) monta o React *depois* de parsear o HTML e troca os `<character-3d>` por elementos novos. Um registro por imagem (`SHARED`) entrega a cena já criada ao elemento que chega, em vez de refazê-la (~1 s a menos). Se ninguém a reivindicar em 5 s, é descartada.
-- **Espera só o boot**: a cena não toca a entrada debaixo da sequência de boot (`#boot-overlay`, ~1,6 s); espera a animação terminar.
 - **`data-state` no host**: `pending` (esperando; o slot fica oculto para não piscar uma imagem estática), `live` (cena visível), `slot` (fallback visível).
-- **Fallback**: o slot aparece se a cena demorar mais de 2,5 s depois do boot, se o WebGL falhar ou o contexto se perder, e é a única coisa vista com "reduzir movimento".
+- **Fallback**: o slot aparece se a cena demorar mais de 2,5 s, se o WebGL falhar ou o contexto se perder, e é a única coisa vista com "reduzir movimento".
 - **Visibilidade**: o loop de render só roda com o elemento na tela e a aba ativa.
 
 ## Orçamento de performance
@@ -100,5 +99,4 @@ Otimizações aplicadas:
 | Borda escura ou clara em volta do recorte | Filtro misturando a cor de pixels transparentes | Texturas com `premultiplyAlpha` (já é o padrão do `three-stage`) |
 | Manchas quadradas na luz | Normal por derivada de tela | Já corrigido: normal amostrada do mapa |
 | Imagem "dobrada" / fantasma | Cena e slot visíveis juntos | Conferir `data-state` (`live` esconde o slot) |
-| Cena aparece só depois do boot | Esperado: ela aguarda `#boot-overlay` | Encurtar a sequência de boot no `.dc.html` |
 | Nada aparece em um navegador antigo | Sem WebGL | Fallback do slot; nada a fazer |

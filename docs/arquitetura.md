@@ -74,7 +74,7 @@ A regra é: **o que não está perto da tela não custa nada.**
   - sem WebGL 2 por hardware (`hasFastWebGL2()` em `src/oficina/quality.ts`);
   - no modo leitura (o botão **3D** do cabeçalho).
 - **Render só visível.** Todo loop de animação em JavaScript para fora da tela e com a aba em segundo plano.
-- **Animações em CSS no compositor.** As infinitas animam só `transform` e `opacity`. Por exemplo, a varredura de scanlines move a camada, não o fundo dela, e por isso não repinta a tela a cada quadro.
+- **Animações em CSS no compositor.** As infinitas animam só `transform` e `opacity`.
 
 Medido num celular simulado (CPU 4× mais lenta, 1,6 Mbps), entre a fase 8 e a fase 9:
 

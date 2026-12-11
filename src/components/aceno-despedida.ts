@@ -17,7 +17,7 @@
 //     clip to the other never jumps. It plays when the video first shows, when
 //     the section comes back into view after a while, and when the pointer
 //     reaches the portrait; one at a time. Each wave dispatches a bubbling
-//     `character-wave` event (the <zdog-orbit> beside it answers with a pulse).
+//     `character-wave` event (the tests listen for it).
 //   • The slotted still has the clips' exact framing; it is all anyone sees
 //     with reduced motion, in reading mode, without JavaScript, or if a video
 //     cannot play (autoplay refused, decoding error). The videos fade in over

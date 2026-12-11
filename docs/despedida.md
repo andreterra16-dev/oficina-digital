@@ -69,7 +69,7 @@ Um visitante baixa **dois** desses vídeos: os do tema atual, no codec que o nav
 
   O vídeo só aparece quando o primeiro quadro está de fato rodando. Como o enquadramento é idêntico, a troca não salta.
 - **Quando acena:** quando o vídeo aparece pela primeira vez, quando o contato volta à tela depois de mais de 1,5 s fora, e quando o ponteiro chega ao retrato. Um aceno por vez. Durante o aceno, a respiração fica parada no primeiro quadro. Ao terminar, os dois clipes mostram o mesmo quadro, e a respiração segue.
-- **`character-wave`:** cada aceno emite esse evento, que sobe pelo DOM. O `<zdog-orbit>` ao lado responde com um pulso.
+- **`character-wave`:** cada aceno emite esse evento, que sobe pelo DOM. Os testes o usam para confirmar o aceno.
 - **Tema:** a troca de tema carrega os clipes do novo tema. A imagem parada cobre a troca até o novo vídeo rodar.
 - **Sem vídeo:** com "reduzir movimento", no modo leitura, sem JavaScript, ou se o navegador recusar o autoplay (economia de energia no iOS), fica a imagem parada.
 - **Pausa:** nada toca fora da tela nem com a aba em segundo plano.

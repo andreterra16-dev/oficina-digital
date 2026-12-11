@@ -65,8 +65,6 @@ import Zdog from 'zdog';
     private _reduced = false;
     private _rz = 0;
     private _size = '';
-    private _pulse = 0;
-    private _host: HTMLElement | null = null;
 
     connectedCallback(): void {
       if (this._canvas) return;
@@ -98,10 +96,6 @@ import Zdog from 'zdog';
       this._themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       window.addEventListener('pointermove', this._onPointer, { passive: true });
       document.addEventListener('visibilitychange', this._sync);
-      // A <character-3d> beside this set announces each wave of its hand; the
-      // shapes answer with a short pulse (a quick spin and swell).
-      this._host = this.parentElement;
-      this._host?.addEventListener('character-wave', this._onWave);
     }
 
     disconnectedCallback(): void {
@@ -115,8 +109,6 @@ import Zdog from 'zdog';
       this._themeObserver?.disconnect();
       window.removeEventListener('pointermove', this._onPointer);
       document.removeEventListener('visibilitychange', this._sync);
-      this._host?.removeEventListener('character-wave', this._onWave);
-      this._host = null;
       this._canvas = null;
       this._illo = null;
       this._items = [];
@@ -126,8 +118,6 @@ import Zdog from 'zdog';
       this._tx = (ev.clientX / window.innerWidth) * 2 - 1;
       this._ty = (ev.clientY / window.innerHeight) * 2 - 1;
     };
-
-    private _onWave = (): void => { this._pulse = 1; };
 
     private _color = (t: Token, k = 1): string => {
       const hex = getComputedStyle(document.documentElement).getPropertyValue(t).trim() || '#E4622E';
@@ -251,11 +241,7 @@ import Zdog from 'zdog';
       this._raf = requestAnimationFrame(this._frame);
       const dt = Math.min(0.05, (now - this._last) / 1000 || 0.016);
       this._last = now;
-      this._pulse = Math.max(0, this._pulse - dt / 1.6);
-      const p = this._pulse * this._pulse * (3 - 2 * this._pulse);
-      this._t += dt * (1 + 2.2 * p);
-      const sc = 1 + 0.18 * p;
-      for (const it of this._items) { const v = it.anchor.scale; v.x = v.y = v.z = sc; }
+      this._t += dt;
       const k = 1 - Math.exp(-dt * 4);
       this._px += (this._tx - this._px) * k;
       this._py += (this._ty - this._py) * k;

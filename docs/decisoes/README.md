@@ -13,6 +13,7 @@ Cada arquivo registra uma decisão técnica deste repositório no formato **cont
 | [0007](0007-membro-animado-em-camada-rigida.md) | Membro animado em camada rígida, sobre figura recortada | Substituída pela 0009 |
 | [0008](0008-orcamento-de-peso-no-ci.md) | Orçamento de peso testado no CI | Aceita |
 | [0009](0009-despedida-pre-renderizada.md) | Despedida pré-renderizada no Blender, como vídeo | Aceita |
+| [0010](0010-desenho-tecnico-no-lugar-de-efeitos.md) | Linguagem de desenho técnico no lugar dos efeitos de terminal | Aceita |
 
 ## Modelo
 
