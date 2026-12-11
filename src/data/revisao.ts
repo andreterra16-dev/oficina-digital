@@ -3,7 +3,7 @@
  *  phase's CHANGELOG entry: a git hash would change the build output on every
  *  commit, and the build output is committed (and checked by the CI). */
 export const REVISAO = {
-  numero: 11,
+  numero: 12,
   data: { pt: '11/12/2026', en: '2026-12-11' },
   /** Machine-readable date for `<time datetime>`. */
   iso: '2026-12-11',

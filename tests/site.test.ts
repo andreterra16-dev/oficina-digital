@@ -55,7 +55,8 @@ describe('the page', () => {
     test(`renders in ${lang} without errors`, async () => {
       const { page, errors } = await open({ lang });
       const text = await page.locator('#topo').innerText();
-      assert.match(text, /André Ricco Terra/);
+      // innerText is what is drawn: the titles are set in capitals.
+      assert.match(text, /André Ricco Terra/i);
       assert.match(text, lang === 'pt' ? /ETAPA 01/ : /STAGE 01/);
       assert.equal(await page.evaluate(() => document.documentElement.lang), lang === 'pt' ? 'pt-BR' : 'en');
       for (const id of ['topo', 'corte', 'ia', 'projetos', 'sobre', 'contato', 'select-caso']) {
@@ -87,7 +88,7 @@ describe('the pre-rendered snapshot', () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(url, { waitUntil: 'load' });
-    assert.match(await page.locator('#pre').innerText(), /Oficina Digital/);
+    assert.match(await page.locator('#pre').innerText(), /Oficina Digital/i);
     assert.equal(await page.locator('x-dc').evaluate((el) => getComputedStyle(el).display), 'none');
     await ctx.close();
   });

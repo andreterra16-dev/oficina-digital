@@ -59,7 +59,7 @@ const ZONES: ReadonlyArray<{ id: BranchId; tools: readonly string[] }> = [
 const GAP = 0.07;       // between neighbouring tools
 const ZONE_GAP = 0.12;  // extra space between branches
 const TAPE_H = 0.05;    // strip of coloured tape above each branch
-const TAG_W = 0.17, TAG_H = 0.052;
+const TAG_W = 0.19, TAG_H = 0.06; // room for an 8-letter name ("Postgres") at the tags' type size
 const ROW_GAP = 0.09;   // between rows
 const ROW_EXTRA = TAPE_H + 0.03 + 0.03 + TAG_H + ROW_GAP; // a row = tallest tool + this
 const MARGIN = 0.07;    // around the content, in view
@@ -78,6 +78,8 @@ export interface Painel {
    *  `replay` (a repeated click) re-plays the lift even if already selected. */
   select(id: string, replay: boolean): void;
   setPalette(p: Palette): void;
+  /** The names on the tags and tapes, by skill id (missing ids show the id). */
+  setLabels(labels: Readonly<Record<string, string>>): void;
   /** Normalised pointer in [-1, 1] over the canvas, or null when it leaves. */
   setPointer(p: { x: number; y: number } | null): void;
   /** The skill id under a normalised point, if any. */
@@ -130,6 +132,9 @@ function holeTile(): CanvasTexture {
   return t;
 }
 
+/** The tags' and tape's lettering: the page's monospace. */
+const TAG_FONT = '"Martian Mono", ui-monospace, monospace';
+
 /** Text on a small canvas, for tags and tape. */
 function label(text: string, w: number, h: number, bg: string, fg: string, size: number, align: 'left' | 'center', stripe?: string): CanvasTexture {
   const c = document.createElement('canvas');
@@ -139,7 +144,11 @@ function label(text: string, w: number, h: number, bg: string, fg: string, size:
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
   g.fillStyle = fg;
-  g.font = `700 ${size}px "JetBrains Mono", ui-monospace, monospace`;
+  // Shrunk to fit: a long name ("PostgreSQL") keeps its margins.
+  const room = (align === 'left' ? w - h * 0.9 : w * 0.84 - (stripe ? h * 0.18 : 0));
+  g.font = `700 ${size}px ${TAG_FONT}`;
+  const wide = g.measureText(text).width;
+  if (wide > room) g.font = `700 ${Math.floor(size * room / wide)}px ${TAG_FONT}`;
   if (stripe) { g.fillStyle = stripe; g.fillRect(0, 0, h * 0.18, h); g.fillStyle = fg; }
   g.textAlign = align;
   g.textBaseline = 'middle';
@@ -267,11 +276,12 @@ export async function createPainel(opts: PainelOptions): Promise<Painel> {
   const branch: Record<BranchId, Color> = { ia: new Color(), web: new Color(), dados: new Color() };
   const css = (c: Color): string => hex(c.clone().convertLinearToSRGB());
   let palette = opts.palette;
+  let names: Readonly<Record<string, string>> = {};
   const tagTextures: Texture[] = [];
   const paintTape = (tape: Mesh, z: BranchId): void => {
     // Canvas sized to the strip, so the text keeps its proportions.
     const px = Math.min(2048, Math.round((tape.scale.x / TAPE_H) * 48));
-    const tex = label(`# ${z}`, px, 48, css(branch[z]), '#14110e', 34, 'left');
+    const tex = label(names[z] ?? `# ${z}`, px, 48, css(branch[z]), '#14110e', 34, 'left');
     tagTextures.push(tex);
     const m = tape.material as MeshBasicMaterial;
     m.map = tex;
@@ -290,10 +300,13 @@ export async function createPainel(opts: PainelOptions): Promise<Painel> {
     fade.set(key.color, new Color().setRGB(...p.lamp), instant);
     fade.set(ambient.color, new Color().setRGB(...p.ambient).lerp(new Color(1, 1, 1), 0.5), instant);
     for (const t of tools) for (const m of t.handles) fade.set(m.color, branch[t.zone], instant);
+    paintTags();
+  };
+  const paintTags = (): void => {
     tagTextures.forEach((t) => t.dispose());
     tagTextures.length = 0;
     for (const t of tools) {
-      const tex = label(t.id, 300, 92, '#ece6d8', '#16130f', 58, 'center', css(branch[t.zone]));
+      const tex = label(names[t.id] ?? t.id, 336, 106, '#ece6d8', '#16130f', 60, 'center', css(branch[t.zone]));
       tagTextures.push(tex);
       (t.tag.material as MeshBasicMaterial).map = tex;
       (t.tag.material as MeshBasicMaterial).needsUpdate = true;
@@ -504,6 +517,7 @@ export async function createPainel(opts: PainelOptions): Promise<Painel> {
       tools.filter((t) => t.zone === id).forEach((t, i) => { t.swingV += 2.2 * (i % 2 ? -1 : 1); });
     },
     setPalette(p): void { applyPalette(p); },
+    setLabels(l): void { names = l; paintTags(); },
     setPointer(p): void { pointer = p; },
     pick(x, y): string | null { return toolAt(x, y)?.id ?? null; },
     frame,

@@ -5,7 +5,7 @@
 button{font:inherit;color:inherit}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;margin:0 0 14px}
 .hint{margin:0;max-width:64ch;color:var(--color-text-sec);font-size:14px;line-height:1.55}
-.mono,.reset,.cancel,h6,.verdict b,.card small,.status,.cap{font-family:'JetBrains Mono',monospace}
+.mono,.reset,.cancel,h6,.verdict b,.card small,.status,.cap{font-family:var(--font-mono)}
 .reset,.cancel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid rgba(var(--rgb-text-main),.22);border-radius:4px;padding:9px 14px;cursor:pointer}
 .reset:hover,.cancel:hover{border-color:var(--color-accent);color:var(--color-accent)}
 .reset:focus-visible,.cancel:focus-visible,.card:focus-visible,.col:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}

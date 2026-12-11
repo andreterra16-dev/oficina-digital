@@ -1,6 +1,6 @@
 # 0005. Fontes próprias, declaradas depois do `load`
 
-- **Status:** aceita
+- **Status:** aceita (ajustada pela [0011](0011-tipografia-de-oficina.md): fontes novas, e a dos títulos é declarada logo no `<head>`)
 - **Data:** dezembro de 2026
 - **Onde:** `assets/fonts/`, `<head>` do `Portfolio Andre Ricco.dc.html`
 

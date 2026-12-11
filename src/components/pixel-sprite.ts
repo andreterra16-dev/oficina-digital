@@ -84,7 +84,7 @@ import { SPRITES, SPRITE_SIZE, type PaletteKey, type SpriteTone } from '../data/
         const sr = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
         const st = document.createElement('style');
         st.textContent = ':host{display:block;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}'
-          + 'span{position:absolute;left:8px;bottom:6px;font:9.5px/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--color-text-muted);pointer-events:none;font-variant-numeric:tabular-nums}';
+          + 'span{position:absolute;left:8px;bottom:6px;font:9.5px/1 var(--font-mono);letter-spacing:.08em;color:var(--color-text-muted);pointer-events:none;font-variant-numeric:tabular-nums}';
         const cv = document.createElement('canvas');
         const count = document.createElement('span');
         count.setAttribute('aria-hidden', 'true');

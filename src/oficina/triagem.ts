@@ -260,14 +260,14 @@ export async function createTriagem(init: StageInit): Promise<Triagem> {
     g.fillStyle = accentCss;
     g.fillRect(2, 14, 6, H - 28);
     g.textBaseline = 'middle';
-    g.font = `600 ${Math.round(H * 0.2)}px "JetBrains Mono", ui-monospace, monospace`;
+    g.font = `600 ${Math.round(H * 0.2)}px "Martian Mono", ui-monospace, monospace`;
     g.fillStyle = accentCss;
     g.fillText(`0${i + 1}`, 26, H * 0.32);
     g.fillStyle = '#f1eadd';
-    g.font = `600 ${Math.round(H * 0.24)}px "JetBrains Mono", ui-monospace, monospace`;
+    g.font = `600 ${Math.round(H * 0.24)}px "Martian Mono", ui-monospace, monospace`;
     g.fillText(labels[i] ?? '', 26 + H * 0.42, H * 0.32, W - 52 - H * 0.42);
     g.fillStyle = '#a69c8c';
-    g.font = `500 ${Math.round(H * 0.22)}px "JetBrains Mono", ui-monospace, monospace`;
+    g.font = `500 ${Math.round(H * 0.22)}px "Martian Mono", ui-monospace, monospace`;
     g.fillText(counterText(i), 26, H * 0.7, W - 52);
     p.tex.needsUpdate = true;
   };
@@ -316,7 +316,7 @@ export async function createTriagem(init: StageInit): Promise<Triagem> {
       g.arc(cx, cy, r, 0, Math.PI * 2);
       g.stroke();
       g.fillStyle = refused ? 'rgba(40,38,34,.45)' : '#28261f';
-      g.font = `700 ${Math.round(r * 0.95)}px "JetBrains Mono", ui-monospace, monospace`;
+      g.font = `700 ${Math.round(r * 0.95)}px "Martian Mono", ui-monospace, monospace`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(String(score), cx, cy + 1);

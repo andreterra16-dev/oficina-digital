@@ -17,6 +17,18 @@ import type { Painel } from '../oficina/ferramentas';
 
 let sel = '';
 let nonce = '';
+let labels = '';
+
+/** The `labels` attribute: JSON, skill id → the name on its tag. */
+function parseLabels(json: string): Record<string, string> {
+  try {
+    const v: unknown = JSON.parse(json);
+    if (!v || typeof v !== 'object') return {};
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  } catch {
+    return {};
+  }
+}
 
 defineLazyStage<Painel>({
   tag: 'painel-ferramentas',
@@ -25,7 +37,7 @@ defineLazyStage<Painel>({
   create: async (url, init) => ((await import(/* @vite-ignore */ url)) as typeof import('./ferramentas-stage')).createPainel(init),
   event: 'oficina-skill',
   label: 'painel-ferramentas',
-  observed: ['sel', 'nonce'],
+  observed: ['sel', 'nonce', 'labels'],
   sync(painel, el, changed) {
     const s = clean(el.getAttribute('sel'));
     const n = clean(el.getAttribute('nonce'));
@@ -34,6 +46,8 @@ defineLazyStage<Painel>({
     const replay = changed === 'nonce' && !!n && n !== nonce;
     if (s) sel = s;
     if (n) nonce = n;
+    const l = el.getAttribute('labels') ?? '';
+    if (l !== labels || changed === null) { labels = l; painel?.setLabels(parseLabels(l)); }
     painel?.select(sel, replay);
   },
 });
