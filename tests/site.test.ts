@@ -4,8 +4,10 @@
 // keyboard, the project map opens one project at a time (by mouse, keyboard
 // or a shared link) and loads its covers only near the section, the 3D stays
 // away from those who don't get it, the farewell plays its pre-rendered clips
-// (or stays still for reduced motion), the page stays within its weight budget
-// with no unused file in assets/, and axe finds no WCAG 2.1 A/AA violation.
+// (or stays still for reduced motion), the opening terminal shows once and gets
+// out of the way, the command terminal runs from the keyboard, a missing
+// address gets the 404 page, the page stays within its weight budget with no
+// unused file in assets/, and axe finds no WCAG 2.1 A/AA violation.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -50,6 +52,16 @@ async function open(
   return { page, errors, requests };
 }
 
+/** axe's WCAG 2.1 A/AA violations on the page, as "rule (count)". */
+async function axeViolations(page: Page): Promise<string[]> {
+  await page.addScriptTag({ path: path.join(root, 'node_modules', 'axe-core', 'axe.min.js') });
+  return page.evaluate(async () => {
+    const axe = (window as unknown as { axe: { run(ctx: Document, o: object): Promise<{ violations: Array<{ id: string; nodes: unknown[] }> }> } }).axe;
+    const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+    return r.violations.map((v) => `${v.id} (${v.nodes.length})`);
+  });
+}
+
 describe('the page', () => {
   for (const lang of ['pt', 'en'] as const) {
     test(`renders in ${lang} without errors`, async () => {
@@ -59,7 +71,7 @@ describe('the page', () => {
       assert.match(text, /André Ricco Terra/i);
       assert.match(text, lang === 'pt' ? /ETAPA 01/ : /STAGE 01/);
       assert.equal(await page.evaluate(() => document.documentElement.lang), lang === 'pt' ? 'pt-BR' : 'en');
-      for (const id of ['topo', 'corte', 'ia', 'projetos', 'sobre', 'contato', 'select-caso']) {
+      for (const id of ['topo', 'corte', 'ia', 'projetos', 'sobre', 'contato', 'select-caso', 'por-dentro']) {
         assert.ok(await page.locator(`#${id}`).count(), `#${id} is missing`);
       }
       const raw = await page.evaluate(() => document.getElementById('dc-root')!.innerText.includes('{{'));
@@ -272,6 +284,108 @@ describe('the farewell video', () => {
   });
 });
 
+describe('the opening terminal', () => {
+  /** A full-motion page, on its first load of the session. */
+  async function fresh(hash = ''): Promise<Page> {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(url + '?oficina=off' + hash, { waitUntil: 'commit' });
+    return page;
+  }
+  const state = (page: Page): Promise<string | null> => page.evaluate(() => document.documentElement.getAttribute('data-abertura'));
+
+  test('shows once per session, then lifts by itself', async () => {
+    const page = await fresh();
+    await page.waitForSelector('#abertura', { state: 'visible' });
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-abertura') === 'off', null, { timeout: 5000 });
+    assert.equal(await page.locator('#abertura').isVisible(), false);
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForSelector('#abertura', { state: 'attached' });
+    assert.equal(await state(page), 'off');
+    await page.context().close();
+  });
+
+  test('a key lifts it at once', async () => {
+    const page = await fresh();
+    await page.waitForSelector('#abertura', { state: 'visible' });
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-abertura') === 'off', null, { timeout: 900 });
+    await page.context().close();
+  });
+
+  test('stays out of shared links and reduced motion', async () => {
+    const page = await fresh('#projeto-select');
+    await page.waitForSelector('#abertura', { state: 'attached' });
+    assert.equal(await state(page), 'off');
+    await page.context().close();
+    const { page: calm } = await open();
+    assert.equal(await calm.locator('#abertura').isVisible(), false);
+    await calm.context().close();
+  });
+});
+
+describe('the command terminal', () => {
+  const isOpen = (page: Page): Promise<boolean> =>
+    page.evaluate(() => !!document.querySelector('terminal-comandos')?.shadowRoot?.querySelector('dialog')?.open);
+  /** Opens the terminal, types `q` and runs the best match. */
+  async function run(page: Page, q: string): Promise<void> {
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type(q);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+  }
+
+  test('opens from the keyboard, finds by name, and runs', async () => {
+    const { page, errors } = await open();
+    await page.keyboard.press('/');
+    assert.ok(await isOpen(page), '"/" did not open it');
+    assert.deepEqual(await axeViolations(page), []);
+    await page.keyboard.press('Escape');
+    assert.equal(await isOpen(page), false);
+
+    await run(page, 'hiring');
+    assert.equal(await page.evaluate(() => location.hash), '#projeto-hiring');
+    assert.ok(await page.locator('#projeto-hiring').isVisible());
+
+    await run(page, 'tema');
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'alternate');
+
+    await run(page, 'react');
+    assert.match(await page.locator('#ia-command-doc').innerText(), /React/);
+
+    await run(page, 'sobre');
+    assert.equal(await page.evaluate(() => document.activeElement?.closest('section')?.id), 'sobre');
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  });
+
+  test('the header button opens it too', async () => {
+    const { page } = await open();
+    await page.locator('header [data-cmd-open]').click();
+    assert.ok(await isOpen(page));
+    await page.context().close();
+  });
+});
+
+describe('the 404 page', () => {
+  test('answers a missing address, in the terminal, with working links', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const res = await page.goto(url + 'nao-existe/<b>x</b>', { waitUntil: 'load' });
+    assert.equal(res?.status(), 404);
+    assert.match(await page.locator('h1').innerText(), /nao-existe\/<b>x<\/b>/);
+    assert.equal(await page.locator('h1 b').count(), 0, 'the address was drawn as markup');
+    const targets = await page.$$eval('main a', (as) => as.map((a) => a.getAttribute('href') ?? ''));
+    const ids = targets.filter((h) => h.startsWith('/#')).map((h) => h.slice(2));
+    assert.ok(ids.length >= 5);
+    const { page: home } = await open();
+    for (const id of ids) assert.ok(await home.locator(`#${id}`).count(), `#${id} is missing on the page`);
+    await home.context().close();
+    assert.deepEqual(await axeViolations(page), []);
+    await ctx.close();
+  });
+});
+
 describe('weight', () => {
   /** Every file under assets/, relative to the repository root. */
   async function assetFiles(dir = 'assets'): Promise<string[]> {
@@ -324,13 +438,7 @@ describe('accessibility (axe, WCAG 2.1 A/AA)', () => {
       const { page } = await open({ lang, theme });
       await page.locator('#select-caso > summary').click();
       await page.waitForTimeout(300);
-      await page.addScriptTag({ path: path.join(root, 'node_modules', 'axe-core', 'axe.min.js') });
-      const violations = await page.evaluate(async () => {
-        const axe = (window as unknown as { axe: { run(ctx: Document, o: object): Promise<{ violations: Array<{ id: string; nodes: unknown[] }> }> } }).axe;
-        const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-        return r.violations.map((v) => `${v.id} (${v.nodes.length})`);
-      });
-      assert.deepEqual(violations, []);
+      assert.deepEqual(await axeViolations(page), []);
       await page.context().close();
     });
   }

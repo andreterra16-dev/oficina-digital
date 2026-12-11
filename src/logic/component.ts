@@ -9,6 +9,7 @@ import { TRANSLATIONS } from '../data/translations';
 import { pranchetaLabels } from '../data/prancheta';
 import { REVISAO } from '../data/revisao';
 import { selectCaseView, type SelectCaseView } from '../data/select-caso';
+import { comandosView } from '../data/comandos';
 import type {
   ComponentProps,
   ComponentState,
@@ -113,6 +114,8 @@ interface RenderVals {
   revisao: { numero: string; data: string; iso: string; href: string; label: string };
   /** The pegboard's tag names, as JSON (<painel-ferramentas labels>). */
   painelLabels: string;
+  /** The command terminal's labels and commands, as JSON (<terminal-comandos labels>). */
+  comandos: string;
   /** The about section's drawing sheet labels, as JSON (<prancheta-trajetoria labels>). */
   pranchetaLabels: string;
   /** Salomão Select's case, inside (#select-caso), in the active language. */
@@ -243,6 +246,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
   private _move: ((ev: MouseEvent) => void) | null = null;
   private _scroll: (() => void) | null = null;
   private _toolPick: ((ev: Event) => void) | null = null;
+  private _command: ((ev: Event) => void) | null = null;
   private _hashChange: (() => void) | null = null;
   private _nearProjects: (() => void) | null = null;
 
@@ -294,11 +298,26 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
 
     // A tool clicked on the 3D pegboard (<painel-ferramentas>) selects its
     // skill exactly like a click on the terminal's command chip.
+    // The command terminal (<terminal-comandos>) picks one the same way and is
+    // answered in the terminal, brought into view wherever the visitor is.
     this._toolPick = (ev: Event): void => {
-      const id = (ev as CustomEvent<{ id?: unknown }>).detail?.id;
-      if (typeof id === 'string' && SKILLS.some((s) => s.id === id)) this._selectSkill(id, 'painel');
+      const d = (ev as CustomEvent<{ id?: unknown; from?: unknown }>).detail;
+      const id = d?.id;
+      if (typeof id !== 'string' || !SKILLS.some((s) => s.id === id)) return;
+      if (d?.from === 'comandos') {
+        this._selectSkill(id, 'terminal');
+        this._keepSpriteInView();
+      } else this._selectSkill(id, 'painel');
     };
     document.addEventListener('oficina-skill', this._toolPick);
+    // The command terminal's settings: the header's three buttons.
+    this._command = (ev: Event): void => {
+      const acao = (ev as CustomEvent<{ acao?: unknown }>).detail?.acao;
+      if (acao === 'tema') this.toggleTheme();
+      else if (acao === 'idioma') this.toggleLang();
+      else if (acao === 'leitura') this.toggleReading();
+    };
+    document.addEventListener('oficina-comando', this._command);
     // A shared link to a project (`#projeto-<id>`) opens it. The browser
     // looked for that id before the page was rendered, so bring the panel
     // into view now; later hash changes (back/forward) open theirs too.
@@ -354,6 +373,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     if (this._move) window.removeEventListener('mousemove', this._move);
     if (this._scroll) window.removeEventListener('scroll', this._scroll);
     if (this._toolPick) document.removeEventListener('oficina-skill', this._toolPick);
+    if (this._command) document.removeEventListener('oficina-comando', this._command);
     if (this._hashChange) window.removeEventListener('hashchange', this._hashChange);
     if (this._nearProjects) window.removeEventListener('scroll', this._nearProjects);
   }
@@ -599,6 +619,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
         label: (t['footerBlockRevLink'] ?? '').replace('{n}', String(REVISAO.numero)),
       },
       pranchetaLabels: JSON.stringify(pranchetaLabels(lang)),
+      comandos: JSON.stringify(comandosView(lang, whatsAppLink(t['contactWhatsAppMessage'] ?? ''))),
       selectCase: selectCaseView(lang),
       pickProject: this.pickProject,
       pickSkill: this.pickSkill,
