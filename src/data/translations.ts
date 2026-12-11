@@ -28,7 +28,7 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   heroTitle1: { pt: 'Oficina ', en: 'Digital ' },
   heroTitle2: { pt: 'Digital', en: 'Workshop' },
   heroSubtitle: { pt: 'Desenvolvedor web e estudante de IA aplicada. Trabalho com React, Next.js, Node e dados, e aprendo construindo projetos reais.', en: 'Web developer and student of applied AI. I work with React, Next.js, Node and data, and I learn by building real projects.' },
-  heroParagraph: { pt: 'Este é o meu portfólio, montado como uma oficina. Descendo a página, nesta ordem: de onde eu vim, as ferramentas que uso no dia a dia, os projetos que construí e um pouco sobre mim.', en: 'This is my portfolio, laid out as a workshop. Scrolling down, in this order: where I come from, the tools I use every day, the projects I have built and a little about me.' },
+  heroParagraph: { pt: 'Este é o meu portfólio, montado como uma oficina. Na ordem: de onde vim, as ferramentas do dia a dia, os projetos e um pouco sobre mim.', en: 'This is my portfolio, laid out as a workshop. In order: where I come from, my everyday tools, the projects and a little about me.' },
   heroCtaAssembly: { pt: 'Ver os projetos', en: 'See the projects' },
   heroCtaWorkbench: { pt: 'Ver as ferramentas', en: 'See the tools' },
   heroStat1Label: { pt: 'Foco de estudo', en: 'Study focus' },
