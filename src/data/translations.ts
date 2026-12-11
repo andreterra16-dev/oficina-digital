@@ -150,4 +150,9 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   contactFloatingCta: { pt: 'Fale comigo', en: 'Get in touch' },
   footerCopyright: { pt: '© 2026 André Ricco Terra', en: '© 2026 André Ricco Terra' },
   footerTagline: { pt: 'Oficina digital · desenvolvimento web e estudos em IA', en: 'Digital workshop · web development and AI studies' },
+  // the footer's title block (carimbo): field labels
+  footerBlockSheet: { pt: 'título', en: 'title' },
+  footerBlockRev: { pt: 'revisão', en: 'revision' },
+  footerBlockDate: { pt: 'data', en: 'date' },
+  footerBlockRevLink: { pt: 'Revisão {n}: o que mudou (changelog)', en: 'Revision {n}: what changed (changelog)' },
 };

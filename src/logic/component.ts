@@ -7,6 +7,7 @@ import { logoMark } from './logo-mark';
 import { whatsAppLink } from './whatsapp';
 import { TRANSLATIONS } from '../data/translations';
 import { pranchetaLabels } from '../data/prancheta';
+import { REVISAO } from '../data/revisao';
 import { selectCaseView, type SelectCaseView } from '../data/select-caso';
 import type {
   ComponentProps,
@@ -108,6 +109,8 @@ interface RenderVals {
   selectOpen: 'true' | 'false';
   /** "Counted in the repository on …" under the figures. */
   statsNote: string;
+  /** The footer's title block: the page's revision (src/data/revisao.ts). */
+  revisao: { numero: string; data: string; iso: string; href: string; label: string };
   /** The about section's drawing sheet labels, as JSON (<prancheta-trajetoria labels>). */
   pranchetaLabels: string;
   /** Salomão Select's case, inside (#select-caso), in the active language. */
@@ -569,6 +572,13 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       projectPanels: this.projectPanels(lang),
       selectOpen: this.state.project === 'select' ? 'true' : 'false',
       statsNote: (t['projectNumbersNote'] ?? '') + ' ' + STATS_COUNTED_ON[lang] + '.',
+      revisao: {
+        numero: String(REVISAO.numero).padStart(2, '0'),
+        data: REVISAO.data[lang],
+        iso: REVISAO.iso,
+        href: REVISAO.changelog,
+        label: (t['footerBlockRevLink'] ?? '').replace('{n}', String(REVISAO.numero)),
+      },
       pranchetaLabels: JSON.stringify(pranchetaLabels(lang)),
       selectCase: selectCaseView(lang),
       pickProject: this.pickProject,
