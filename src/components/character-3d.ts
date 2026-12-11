@@ -7,13 +7,12 @@
 //
 //   • The live scene is meant to be what everyone sees *from the start*, so
 //     it loads eagerly (as soon as the element is within a viewport of the
-//     screen, not when it scrolls in), waits only for the boot overlay to
-//     clear, and then plays its own entrance — the picture assembling from
+//     screen, not when it scrolls in), and plays its own entrance — the picture assembling from
 //     tiles — straight into the live, parallaxing figure.
 //   • The slotted child — in the page, the <pixel-reveal> — is the fallback:
 //     it's all anyone sees when WebGL is unavailable or only in software, the
 //     context is lost, or the visitor prefers reduced motion, and it is shown if the live scene
-//     isn't ready within 2.5s of the boot overlay ending (slow network), after
+//     isn't ready within 2.5s (slow network), after
 //     which the live scene fades over it whenever it does arrive. While the
 //     scene is expected, the slot stays hidden, so nothing flashes a still
 //     image and then swaps it for the animation.
@@ -39,24 +38,6 @@ import { hasFastWebGL2 } from '../oficina/quality';
   // so remember where this file came from to find its sibling module.
   const SELF = (document.currentScript as HTMLScriptElement | null)?.src;
   const STAGE_URL = SELF ? new URL('three-stage.js', SELF).href : './components/three-stage.js';
-
-  /** Resolves once the page's boot overlay (a one-shot CSS animation on
-   *  `#boot-overlay`) has finished, so the entrance plays when it can be seen
-   *  rather than underneath it. The overlay only starts animating once the
-   *  page's template has rendered, so wait for that first; give up after 3s
-   *  (no overlay, or its animation was collapsed) rather than hold the scene back. */
-  function bootDone(): Promise<void> {
-    return new Promise((resolve) => {
-      const t0 = performance.now();
-      const tick = (): void => {
-        const anims = document.getElementById('boot-overlay')?.getAnimations?.() ?? [];
-        if (anims.length) { void Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => resolve()); return; }
-        if (performance.now() - t0 > 3000) { resolve(); return; }
-        requestAnimationFrame(tick);
-      };
-      tick();
-    });
-  }
 
   const CSS = `
 :host{display:block;position:relative}
@@ -172,12 +153,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
     private async _boot(): Promise<void> {
       const key = this.getAttribute('src'), depth = this.getAttribute('depth');
       if (!key || !depth) return;
-      const booted = bootDone();
-      // Slow connection: 2.5s after the boot overlay, show the slotted fallback
-      // instead of an empty frame; the live scene still takes over when it arrives.
-      void booted.then(() => {
-        this._showTimer = setTimeout(() => { if (this.getAttribute('data-state') === 'pending') this.setAttribute('data-state', 'slot'); }, 2500);
-      });
+      // Slow connection: after 2.5s, show the slotted fallback instead of an
+      // empty frame; the live scene still takes over when it arrives.
+      this._showTimer = setTimeout(() => { if (this.getAttribute('data-state') === 'pending') this.setAttribute('data-state', 'slot'); }, 2500);
       try {
         let sh = SHARED.get(key);
         if (!sh) {
@@ -206,7 +184,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
         stage.onLost(() => this._fallBack());
         this._stage = stage;
         stage.resize();
-        await booted;
         if (this._failed || sh.owner !== this) return;
         clearTimeout(this._showTimer);
         this.setAttribute('data-state', 'live');

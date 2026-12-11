@@ -81,8 +81,6 @@ function loadTheme(): 'default' | 'alternate' {
  *  `{{ name }}` interpolation and `sc-for`/`sc-if` in the template must have
  *  a matching key here. */
 interface RenderVals {
-  cursorOn: boolean;
-  cursorDensity: number;
   heroPixelSize: number;
   /** The Bancada de IA terminal's `$ help` command list, grouped by branch —
    *  see `terminalCommandGroups()`. */
@@ -270,10 +268,8 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
       const pct = Math.max(0, Math.min(100, Math.round((window.scrollY / max) * 100)));
       if (this.railFill.current) this.railFill.current.style.height = pct + '%';
       if (this.railPct.current) this.railPct.current.textContent = String(pct).padStart(2, '0') + '%';
-      // Same "past the hero" threshold ascii-cursor.ts already fades its
-      // own intensity at (vh * .85) — reusing it means the header name
-      // fades in right around when the hero's big name heading has
-      // scrolled out, not some independently-tuned point.
+      // The header name fades in once the hero's big name heading has
+      // scrolled out (~85% of a screen).
       if (this.headerName.current) this.headerName.current.style.opacity = window.scrollY > window.innerHeight * .85 ? '1' : '0';
     };
     this._scroll = (): void => {
@@ -518,7 +514,7 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
             color: b.color,
             active,
             style: 'display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:7px 10px;border-radius:3px;cursor:pointer;font-family:inherit;'
-              + 'background:' + (active ? 'rgba(' + b.rgb + ',.16)' : 'transparent') + ';'
+              + 'background:' + (active ? 'rgba(' + b.rgb + ',.08)' : 'transparent') + ';'
               + 'border:1px solid ' + (active ? 'rgba(' + b.rgb + ',.5)' : 'transparent') + ';'
               + 'transition:background .2s,border-color .2s;',
           };
@@ -543,8 +539,6 @@ class Component extends DCLogic<ComponentProps, ComponentState> {
     }
 
     return {
-      cursorOn: this.props.cursorEnabled !== false,
-      cursorDensity: this.props.cursorDensity ?? 20,
       heroPixelSize: this.props.revealPixelSize ?? 28,
       terminalCommands: this.terminalCommandGroups(lang, sel.id),
       langCode: lang,

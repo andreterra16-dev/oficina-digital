@@ -22,13 +22,6 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   headerReadingToggle: { pt: '3D · modo leitura (liga e desliga a oficina em 3D)', en: '3D · reading mode (turns the 3D workshop on and off)' },
   railLabel: { pt: 'percurso', en: 'progress' },
 
-  // boot sequence — decorative terminal intro, plays once per page load
-  bootLine1: { pt: 'iniciando oficina_digital.sys', en: 'booting oficina_digital.sys' },
-  bootLine2: { pt: 'carregando a bancada de ferramentas', en: 'loading the tool bench' },
-  bootLine3: { pt: 'organizando os projetos', en: 'arranging the projects' },
-  bootLine4: { pt: 'aplicando tema e idioma', en: 'applying theme & language' },
-  bootReady: { pt: 'oficina aberta — bem-vindo(a).', en: 'workshop open — welcome.' },
-
   // hero section
   heroStage: { pt: 'Etapa 01 · planta', en: 'Stage 01 · blueprint' },
   heroStatus: { pt: 'oficina aberta', en: 'workshop open' },

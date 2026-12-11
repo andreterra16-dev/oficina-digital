@@ -1,8 +1,7 @@
 // <zdog-orbit variant="hero|ring">
 // A handful of small Zdog (flat, pseudo-3D) objects that float beside the
-// character: a cube, a ring, a hexagon, a `</>` glyph and a few "voxel"
-// pixels — the same vocabulary as the page's pixel art and its code-first
-// subject. They sit at fixed spots just outside the card (a path that
+// character: a cube, a ring, a hexagon and a `</>` glyph — the same
+// vocabulary as the page's code-first subject. They sit at fixed spots just outside the card (a path that
 // orbited *through* it would pass over André's face), spin and bob gently,
 // and parallax against the pointer by their depth. Colors come from the page's
 // theme tokens and follow the Warm Forge / Cold Steel switch.
@@ -154,7 +153,6 @@ import Zdog from 'zdog';
           move: (t) => { a.rotate.y = t * spin; a.rotate.x = t * spin * 0.6; },
         };
       };
-      const voxel = (fx: number, fy: number, z: number, tok: Token, seed: number): Item => cube(fx, fy, z, 9, tok, 0.9 + seed * 0.3);
 
       const ringShape = (fx: number, fy: number, z: number, d: number, tok: Token): Item => {
         const a = new Zdog.Anchor({ addTo: illo });
@@ -195,20 +193,14 @@ import Zdog from 'zdog';
       };
 
       if (ring) {
-        // Compact set for the round portraits: voxels riding just outside the rings.
+        // Compact pair for the round portrait.
         items.push(cube(-0.46, -0.2, 14, 16, '--color-support-amber', 0.8));
         items.push(ringShape(0.42, 0.34, -10, 30, '--color-accent'));
-        items.push(voxel(0.38, -0.4, 20, '--color-support-peach', 0.4));
-        items.push(voxel(-0.4, 0.38, -12, '--color-accent', 0.9));
       } else {
         items.push(cube(-0.42, -0.45, 18, 30, '--color-support-amber', 0.7));
         items.push(glyph(0.43, -0.36, 22, '--color-accent'));
         items.push(ringShape(-0.45, 0.2, -16, 46, '--color-accent'));
         items.push(hexagon(0.44, 0.17, -10, 24, '--color-support-steel'));
-        items.push(voxel(-0.4, 0.44, 24, '--color-support-peach', 0.2));
-        items.push(voxel(0.4, 0.46, 12, '--color-support-amber', 0.6));
-        items.push(voxel(0.05, -0.47, 30, '--color-accent', 1));
-        items.push(voxel(-0.2, -0.46, -12, '--color-support-steel', 0.5));
       }
       this._items = items;
       this._resize();

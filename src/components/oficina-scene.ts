@@ -38,21 +38,6 @@ import type { Lang, OficinaStage, Tier } from '../oficina/types';
 
   const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 
-  /** Resolves once the boot overlay's one-shot animation has finished (or
-   *  after 3s without one), so the lights come on where they can be seen. */
-  function bootDone(): Promise<void> {
-    return new Promise((resolve) => {
-      const t0 = performance.now();
-      const tick = (): void => {
-        const anims = document.getElementById('boot-overlay')?.getAnimations?.() ?? [];
-        if (anims.length) { void Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => resolve()); return; }
-        if (performance.now() - t0 > 3000) { resolve(); return; }
-        requestAnimationFrame(tick);
-      };
-      tick();
-    });
-  }
-
   // ------------------------------------------------------------ the controller
 
   let element: OficinaScene | null = null;
@@ -133,7 +118,7 @@ import type { Lang, OficinaStage, Tier } from '../oficina/types';
       window.addEventListener('pointermove', onPointer, { passive: true });
       window.addEventListener('resize', onResize);
       raf = requestAnimationFrame(loop);
-      void bootDone().then(() => { if (stage === s) s.switchOn(); });
+      s.switchOn();
     } catch (err) {
       console.warn('[oficina] scene unavailable, showing the plain page.', err);
       if (gen === generation) teardown();

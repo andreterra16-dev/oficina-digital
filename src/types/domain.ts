@@ -217,7 +217,5 @@ export interface ComponentState {
 
 /** `Component`'s props — the DC editor schema declared in the `.dc.html`'s `data-props` attribute. */
 export interface ComponentProps {
-  cursorEnabled?: boolean;
-  cursorDensity?: number;
   revealPixelSize?: number;
 }
