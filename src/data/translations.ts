@@ -19,6 +19,7 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   headerCta: { pt: 'Contato', en: 'Contact' },
   headerLangToggle: { pt: 'Mudar idioma', en: 'Switch language' },
   headerThemeToggle: { pt: 'Alterar tema', en: 'Switch theme' },
+  headerCommands: { pt: 'Terminal de comandos (Ctrl+K ou /)', en: 'Command terminal (Ctrl+K or /)' },
   headerReadingToggle: { pt: '3D · modo leitura (liga e desliga a oficina em 3D)', en: '3D · reading mode (turns the 3D workshop on and off)' },
   railLabel: { pt: 'percurso', en: 'progress' },
 
@@ -144,6 +145,20 @@ export const TRANSLATIONS: Record<string, I18nString> = {
   aboutStat3Caption: { pt: 'atuação', en: 'role' },
 
   // contact section & footer
+  // the spec sheet (#por-dentro): what a reader can check in the repository
+  specLabel: { pt: 'Ficha técnica', en: 'Spec sheet' },
+  specTitle: { pt: 'Por dentro deste site', en: 'Inside this site' },
+  specBuiltLabel: { pt: 'Feito com', en: 'Built with' },
+  specBuilt: { pt: 'TypeScript, Three.js e GSAP. As cenas 3D são modeladas no Blender por script, e a despedida é um vídeo pré-renderizado.', en: 'TypeScript, Three.js and GSAP. The 3D scenes are modeled in Blender by script, and the farewell is a pre-rendered video.' },
+  specTestedLabel: { pt: 'Testado', en: 'Tested' },
+  specTested: { pt: 'A cada mudança, testes num navegador de verdade: os dois idiomas, o teclado, a acessibilidade (WCAG 2.1 AA) nos dois temas e o peso da página.', en: 'On every change, tests in a real browser: both languages, the keyboard, accessibility (WCAG 2.1 AA) in both themes and the page weight.' },
+  specLightLabel: { pt: 'Leve', en: 'Light' },
+  specLight: { pt: 'A página chega pré-renderizada, e o 3D carrega só para quem pode rodá-lo. Num celular lento simulado, o maior elemento aparece em cerca de 1,4 s (medido em dezembro de 2026).', en: 'The page arrives pre-rendered, and the 3D loads only for those who can run it. On a simulated slow phone, the largest element shows in about 1.4 s (measured in December 2026).' },
+  specDocsLabel: { pt: 'Documentado', en: 'Documented' },
+  specDocsArch: { pt: 'Arquitetura', en: 'Architecture' },
+  specDocsAdr: { pt: 'Decisões (ADRs)', en: 'Decisions (ADRs)' },
+  specDocsCi: { pt: 'Testes no CI', en: 'CI test runs' },
+  specDocsCode: { pt: 'Código', en: 'Code' },
   contactBadge: { pt: 'fim do percurso', en: 'end of the tour' },
   contactTitle: { pt: 'Vamos conversar?', en: 'Shall we talk?' },
   contactCtaWhatsApp: { pt: 'Conversar no WhatsApp', en: 'Chat on WhatsApp' },

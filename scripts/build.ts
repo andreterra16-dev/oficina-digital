@@ -40,7 +40,7 @@ const GENERATED_BANNER =
   '// Edit the .ts source and re-run the build instead; hand edits here will be overwritten.\n';
 
 /** Standalone custom elements: no cross-file imports, bundled as a self-registering IIFE. */
-const COMPONENTS: readonly string[] = ['pixel-reveal', 'pixel-sprite', 'git-flow', 'character-3d', 'aceno-despedida', 'zdog-orbit', 'oficina-scene', 'painel-ferramentas', 'prancheta-trajetoria', 'fim-expediente', 'select-kanban', 'triagem-linha'];
+const COMPONENTS: readonly string[] = ['pixel-reveal', 'pixel-sprite', 'git-flow', 'character-3d', 'aceno-despedida', 'zdog-orbit', 'oficina-scene', 'painel-ferramentas', 'prancheta-trajetoria', 'fim-expediente', 'select-kanban', 'triagem-linha', 'terminal-comandos'];
 
 async function buildComponents(): Promise<void> {
   for (const name of COMPONENTS) {
@@ -207,7 +207,7 @@ const PRERENDER_BOOT = `<style>x-dc{display:none!important}html[data-pre="off"] 
  *  at `/index.html` — they don't know to look for a file named
  *  `Portfolio Andre Ricco.dc.html` with a space and a custom extension in
  *  it. `index.html` is the same page plus, when `prerender/pt.html` exists
- *  (`npm run prerender`), the pre-rendered snapshot right after <body>; the
+ *  (`npm run prerender`), the pre-rendered snapshot right after #abertura; the
  *  .dc.html itself stays the editable source, without it. */
 async function writeIndexHtml(html: string): Promise<void> {
   const indexPath = path.join(root, 'index.html');
@@ -215,8 +215,10 @@ async function writeIndexHtml(html: string): Promise<void> {
   let out = html;
   if (snapshot) {
     if (snapshot.includes('<x-dc') || snapshot.includes('</x-dc')) throw new Error('prerender/pt.html must not contain <x-dc>');
-    if (!/<body>\r?\n/.test(html)) throw new Error('Could not find <body> in the page');
-    out = out.replace(/<body>\r?\n/, (m) => m + PRERENDER_BOOT + snapshot);
+    // Right after the opening terminal (#abertura), which comes first in
+    // <body> so it is on the very first paint, before the snapshot is parsed.
+    if (!/<!-- \/abertura -->\r?\n/.test(html)) throw new Error('Could not find the end of #abertura in the page');
+    out = out.replace(/<!-- \/abertura -->\r?\n/, (m) => m + PRERENDER_BOOT + snapshot);
     // The page's CSS lives in the template's <helmet>, after the snapshot in
     // the document: copied into <head> (fresh from the source on every
     // build), the snapshot paints styled from the first frame, and the

@@ -52,7 +52,7 @@ Tudo o que o build gera fica commitado. O CI confere que a saída bate com o có
 O runtime monta a página no navegador a partir do template. Sem nada mais, até o React renderizar não haveria nada para ler. Por isso o `index.html` traz um **retrato estático** da página:
 
 1. `npm run prerender` abre a página num navegador headless (português, tema padrão, sem 3D) e guarda o DOM renderizado em `prerender/pt.html`.
-2. O build coloca esse retrato no começo do `<body>`, num `#pre`.
+2. O build coloca esse retrato no começo do `<body>`, num `#pre`, logo depois da abertura (`#abertura`).
 3. O retrato é inerte:
    - não tem scripts;
    - os elementos próprios viram `<div>` com shadow DOM declarativo;
@@ -66,6 +66,7 @@ Título, descrição, card de preview e dados estruturados ficam no `<head>` est
 
 A regra é: **o que não está perto da tela não custa nada.**
 
+- **Abertura** (`#abertura`, [ADR 0012](decisoes/0012-abertura-e-terminal-de-comandos.md)). HTML e CSS estáticos no começo do `<body>`, então está no primeiro desenho; um script de poucas linhas no `<head>` só decide se ela aparece (uma vez por sessão, nunca num `#hash` nem com "reduzir movimento"). As cenas carregam por baixo, sem esperar por ela.
 - **Fontes próprias** (`assets/fonts/`, só o subconjunto latino, licença OFL). Big Shoulders (títulos), Instrument Sans (texto) e Martian Mono (terminal e rótulos), em `--font-display` e `--font-mono`. As de texto e de terminal são declaradas no evento `load`; até lá o texto usa Arial, de largura quase igual, e o maior desenho da tela (LCP) não espera por ela. A dos títulos é declarada logo no `<head>`, sem pré-carregamento ([ADR 0011](decisoes/0011-tipografia-de-oficina.md)).
 - **Capas dos projetos.** Só são pintadas quando o visitante se aproxima do mapa (`<html data-projetos-near>`), ou sempre, sem JavaScript.
 - **`<pixel-reveal>` e `<zdog-orbit>`.** Só preparam o desenho perto da tela.
@@ -155,7 +156,7 @@ Localmente os scripts usam o Edge. `BROWSER_CHANNEL=` usa o Chromium do Playwrig
 src/
   data/        conteúdo: textos, projetos, habilidades, passos do GitHub flow, ilustrações em pixel
   logic/       estado e comportamento da página (component.ts)
-  components/  custom elements (um arquivo publicado cada)
+  components/  custom elements (um arquivo publicado cada), inclusive o terminal de comandos
   oficina/     as cenas Three.js: oficina, painel de ferramentas, linha de triagem
   types/       tipos do domínio e declarações de bibliotecas sem tipos
 scripts/       build, pré-renderização, card de preview, navegador dos testes;
@@ -167,4 +168,5 @@ tests/         testes no navegador
 assets/        imagens; fonts/ (OFL); depth/ (mapas de profundidade); 3d/ (texturas e modelos);
                despedida/ (os vídeos e a imagem parada do contato)
 components/    saída do build (não editar)
+404.html       a página de endereço não encontrado (estática, servida pela Netlify)
 ```

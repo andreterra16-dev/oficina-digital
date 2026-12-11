@@ -1,6 +1,6 @@
 # 0010. Linguagem de desenho técnico no lugar dos efeitos de terminal
 
-- **Status:** aceita
+- **Status:** aceita (a abertura em terminal volta, revista, na [0012](0012-abertura-e-terminal-de-comandos.md))
 - **Data:** dezembro de 2026
 - **Onde:** `Portfolio Andre Ricco.dc.html`, `src/data/revisao.ts`, `src/components/zdog-orbit.ts`
 
